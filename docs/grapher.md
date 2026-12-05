@@ -783,6 +783,19 @@ Un `ENDIF` oublié après un `IF` vrai n'est pas signalé : le reste s'exécute 
   (10 Ko pour `DESSIN`, 30 Ko pour `SPRITES`) : il faut la place sur la disquette pendant
   la traduction. ASM met moins d'une minute pour `MOTIFS`.
 
+- **Allègement sur le PC** (`tools/grxopt.py ENTREE.ASM SORTIE.ASM`) : retire d'un
+  `NOM.ASM` complet (traduit sans `GRX.LIB`) les instructions inutiles, sans toucher à
+  GRXASM ; la sortie s'assemble par xa. Adresses de page zéro des bibliothèques définies
+  en tête (les accès à `g_ev` et `g_et` du programme passent de 3 à 2 octets), opérande de
+  gauche de `/` et `%` mis droit dans `g_et` au lieu de la pile, copie directe au lieu du
+  détour par `g_ev` (`A = B`), multiplication par 2 ou 4 par décalages, addition d'une
+  constante en ligne, sauts jamais exécutés, branchements courts quand la cible est à
+  portée, routines que plus rien n'appelle. Gain mesuré sur les programmes d'essai et les
+  exemples : 2,3 % des octets en moyenne, 10 % pour `CLOCK` (4 485 à 4 033), 13 % pour un
+  programme fait de conditions et de calculs ; le temps d'exécution change peu (il est
+  surtout passé dans les bibliothèques). `tools/test_grxopt.py` exécute l'original et
+  l'allégé dans le 6502 simulé et compare affichage, mémoire et variables.
+
 ### 12.1 Pour un Oric seul (`/O`)
 
     A>GRXASM CARTE /O

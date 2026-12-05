@@ -760,6 +760,19 @@ An `ENDIF` forgotten after a true `IF` is not reported: the rest runs normally.
   room is needed on the disk during translation. ASM takes less than a minute for
   `PATTERNS`.
 
+- **Trimming on the PC** (`tools/grxopt.py INPUT.ASM OUTPUT.ASM`): removes the useless
+  instructions from a complete `NAME.ASM` (translated without `GRX.LIB`), leaving GRXASM
+  untouched; the output assembles with xa. Zero-page addresses of the libraries defined
+  first (the program's accesses to `g_ev` and `g_et` go from 3 to 2 bytes), left operand
+  of `/` and `%` put straight into `g_et` instead of the stack, direct copy instead of the
+  detour through `g_ev` (`A = B`), multiplication by 2 or 4 by shifts, addition of a
+  constant inline, jumps never executed, short branches when the target is in range,
+  routines nothing calls any more. Gain measured on the test programs and the examples:
+  2.3% of the bytes on average, 10% for `CLOCK` (4,485 to 4,033), 13% for a program made
+  of conditions and calculations; execution time changes little (it is mostly spent in
+  the libraries). `tools/test_grxopt.py` runs the original and the trimmed program in the
+  simulated 6502 and compares display, memory and variables.
+
 ### 12.1 For a bare Oric (`/O`)
 
     A>GRXASM MAP /O

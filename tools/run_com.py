@@ -21,6 +21,10 @@ Variables :
   PROF=adr      chronomètre la routine à cette adresse (hexa) : cycle de
                 départ et durée de chaque appel, écrits dans PROF_OUT
                 (défaut : prof.txt)
+  HORLOGE=0     le compteur 50 Hz avance d'un cran à chaque lecture
+                (lda $021B) au lieu de suivre les cycles ; FINTOUCHES=n : fin au n-ième appel
+                de CONST ou CONIN du BIOS (pour comparer deux versions d'un
+                programme au même point, tools/test_grxopt.py)
 Le compteur 50 Hz ($021B) avance toutes les 20 000 cycles (sans le coût
 de l'interruption)."""
 import sys, os
@@ -106,12 +110,19 @@ def main():
     pstart = None
     lastpc = 0
     nexttick = 20000
+    horloge = os.environ.get('HORLOGE', '1') != '0'
+    fintouches = int(os.environ.get('FINTOUCHES', '0'))
+    ntouches = 0
     while True:
         if m.processorCycles >= nexttick:
             nexttick += 20000
+            if not horloge: nexttick = 1 << 62
             t = (mem[0x21B] | mem[0x21C] << 8) + 1
             mem[0x21B] = t & 255; mem[0x21C] = (t >> 8) & 255
         pc = m.pc
+        if not horloge and mem[pc] == 0xAD and mem[pc+1] == 0x1B and mem[pc+2] == 0x02:
+            t = (mem[0x21B] | mem[0x21C] << 8) + 1
+            mem[0x21B] = t & 255; mem[0x21C] = (t >> 8) & 255
         if prof is not None:
             if pc == prof and pstart is None:
                 pstart = (m.processorCycles, m.sp)
@@ -119,6 +130,9 @@ def main():
                 calls.append((pstart[0], m.processorCycles - pstart[0])); pstart = None
         if pc == 0xFFF0: break
         if pc == 0xFFF3: print('\n*BRK* non intercepté'); break
+        if fintouches and pc in (0xC006, 0xC009):
+            ntouches += 1
+            if ntouches >= fintouches: print('[fin des touches]'); break
         if pc in (0x203, 0xC006, 0xC009, 0xC00C, 0xC02D):
             a = m.a
             if pc == 0xC00C: out.append(chr(a))
