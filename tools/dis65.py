@@ -32,7 +32,12 @@ ouvre un commentaire :
   hi    2E05 2FA5              lda #<L2FA5 ; en 2E05 l'octet haut : lda #>L2FA5
   lo    12C7 1370 -1           octet bas de 1370 - 1 (adresse de retour empilée,
   hi    12C4 1370 -1           le RTS y ajoute 1) : lda #<L1370-1
+                               ou pointeur vers l'octet d'avant, pour une
+                               routine qui avance avant de lire)
   rem   2FA5 texte             commentaire écrit devant cette adresse
+  no    0F17 [0F2C ...]        candidats lus et reconnus faux : ceux dont la
+                               ligne commence par une de ces adresses (et
+                               les lignes proposées avec) ne reviennent plus
   symbols FICHIER | none       noms connus (défaut : atmos_sym.txt, ROM 1.1 et
                                VIA ; aucun pour un .COM)
 
@@ -144,6 +149,7 @@ class Desc:
         self.noms = {}              # adresse -> nom
         self.rems = {}              # adresse -> [textes]
         self.lohi = {}              # adresse de l'instruction -> ("<" | ">", cible, 0 | 1)
+        self.non = set()            # candidats reconnus faux (première adresse de la ligne)
         self.sym = None             # None : défaut ; "" : aucun ; sinon chemin
         for no, ligne in enumerate(open(chemin, encoding="utf-8"), 1):
             try:
@@ -239,6 +245,10 @@ class Desc:
             if len(p) > 2 and p[2] != "-1":
                 raise Erreur("%s : seul « -1 » peut suivre la cible" % cle)
             self.lohi[hexa(p[0])] = ("<" if cle == "lo" else ">", hexa(p[1]), len(p) - 2)
+        elif cle == "no":
+            if not p:
+                raise Erreur("no : une adresse au moins")
+            self.non |= {hexa(q) for q in p}
         elif cle == "symbols":
             arg(1)
             self.sym = "" if p[0].lower() == "none" else os.path.join(self.dossier, p[0])
@@ -692,6 +702,12 @@ class Dis:
             return self.inf(t) and self.code[t - self.base] != 2 \
                 and self.zone[t - self.base] is None
 
+        def avant(t):
+            """t est-il le dernier octet de code devant une donnée ?"""
+            return self.inf(t) and self.code[t - self.base] and donnee(t + 1)
+
+        AVANT = "pointeur vers l'octet d'avant ? (la routine avance-t-elle avant de lire ?)"
+
         out = {}
         for a in sorted(normales):
             ch = [a]
@@ -712,6 +728,11 @@ class Dis:
                     out[ch[0]] = ["lo %04X %04X" % (ch[0], t),
                                   "hi %04X %04X      ; A et %s avant %s $%04X : pointeur ?"
                                   % (ch[1], t, i[1][0][2].upper(), i[2][0].upper(), i[2][2])]
+                elif avant(t) and ch[1] not in self.d.lohi:
+                    out[ch[0]] = ["lo %04X %04X -1" % (ch[0], t + 1),
+                                  "hi %04X %04X -1   ; A et %s avant %s $%04X : %s"
+                                  % (ch[1], t + 1, i[1][0][2].upper(), i[2][0].upper(),
+                                     i[2][2], AVANT)]
             if len(ch) < 4:
                 continue
             paire = {"lda": "sta", "ldx": "stx", "ldy": "sty"}
@@ -747,6 +768,10 @@ class Dis:
                 if but and routine(t) and t not in self.inst:
                     l.append("entry %04X          ; rangé en $%04X : %s" % (t, v, but))
                 elif not but and not donnee(t):
+                    if avant(t):
+                        out[ch[0]] = ["lo %04X %04X -1" % (ch[bas], t + 1),
+                                      "hi %04X %04X -1   ; rangé en $%04X : %s"
+                                      % (ch[haut], t + 1, v, AVANT)]
                     continue
                 l += ["lo %04X %04X" % (ch[bas], t),
                       "hi %04X %04X      ; rangé en $%04X%s"
@@ -764,10 +789,26 @@ class Dis:
             j = self.inst.get(a - 3)
             if j and j[0] == "jsr" and j[2] not in self.d.inlines:
                 derriere[j[2]] = derriere.get(j[2], 0) + 1
+        self.ecartes = 0
+        non = self.d.non
+
+        def refuse(ls):
+            """une des lignes proposées ensemble commence-t-elle par une adresse de « no » ?"""
+            for l in ls:
+                w = l.split()
+                if len(w) > 1 and re.match(r"[0-9A-Fa-f]{1,4}$", w[1]) and int(w[1], 16) in non:
+                    return True
+            return False
         for t, n in sorted(derriere.items()):
+            if t in non:
+                self.ecartes += 1
+                continue
             lignes.append("%-24s; suite arrêtée juste derrière un JSR $%04X (%d fois) : "
                           "texte qui le suit ?" % ("inline %04X" % t, t, n))
         for a in sorted(out):
+            if refuse(out[a]):
+                self.ecartes += 1
+                continue
             for l in out[a]:
                 t, _, c = l.partition(";")
                 l = "%-24s; %s" % (t.rstrip(), c.strip()) if c else t.rstrip()
@@ -886,6 +927,8 @@ def main():
             print("candidats (à vérifier, puis à copier dans %s) :" % d.nomdis)
             for l in c:
                 print("  " + l)
+        if dis.ecartes:
+            print("%d candidat(s) écarté(s) par « no »" % dis.ecartes)
     sys.exit(0 if bon else 1)
 
 

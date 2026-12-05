@@ -16,6 +16,9 @@ juste quand on le modifie.
    à part), un bloc lu dans un .TAP, et les erreurs de description.
 4. Texte derrière un JSR (inline), adresse de retour empilée (lo/hi ... -1),
    zone data nommée : proposés, déclarés, et le source décalé reste juste.
+5. Pointeur vers l'octet d'avant (lo/hi ... -1 proposés quand deux constantes
+   visent le dernier octet de code devant une donnée), candidat écarté par
+   « no ».
 """
 import os
 import shutil
@@ -344,7 +347,44 @@ print   rts
     open(os.path.join(d, "ro1.s"), "w").write(inserer(INL))
     dit(xa(d, "r1.s", "r1.bin") == xa(d, "ro1.s", "ro1.bin") != None,
         "ce source décalé d'un octet : égal à l'original décalé (retour en $7101, haut changé)")
+    # pointeur vers l'octet d'avant (la routine avance avant de lire), et « no »
+    AV = """        *= $7200
+start   lda #<(msg-1)
+        sta $02
+        lda #>(msg-1)
+        sta $03
+        jsr show
+        lda #$19
+        sta $10
+        lda #$72
+        sta $11
+        rts
+show    iny
+        lda ($02),y
+        rts
+msg     .byt "AB",0
+"""
+    open(os.path.join(d, "avo.s"), "w").write(AV)
+    xa(d, "avo.s", "av.bin")
+    open(os.path.join(d, "av.dis"), "w").write("file av.bin 7200\nentry 7200\n")
+    rc, sortie = dis65(d, "av.dis")
+    dit(rc == 0 and "lo 7200 7218 -1" in sortie and "hi 7204 7218 -1" in sortie
+        and "octet d'avant" in sortie and "lo 720B 7219" in sortie,
+        "pointeur vers l'octet d'avant proposé (cible : dernier octet de code)", sortie)
+    open(os.path.join(d, "av.dis"), "a").write(
+        "lo 7200 7218 -1\nhi 7204 7218 -1\ntext 7218-721A Msg\nno 720B ; une couleur\n")
+    rc, sortie = dis65(d, "av.dis")
+    src = open(os.path.join(d, "av.s"), encoding="utf-8").read()
+    dit(rc == 0 and "fichier identique" in sortie and "720B" not in sortie
+        and "1 candidat(s) écarté(s)" in sortie and "lda #<Msg-1" in src
+        and "lda #>Msg-1" in src and "lda #$19" in src,
+        "lo/hi -1 vers une donnée écrits Msg-1 ; candidat écarté par « no »", sortie)
+    open(os.path.join(d, "av1.s"), "w", encoding="utf-8").write(inserer(src))
+    open(os.path.join(d, "avo1.s"), "w").write(inserer(AV))
+    dit(xa(d, "av1.s", "av1.bin") == xa(d, "avo1.s", "avo1.bin") != None,
+        "ce source décalé d'un octet : égal à l'original décalé")
     for texte, message in (
+            ("file r.bin 70E0\nno\n", "une adresse au moins"),
             ("file r.bin 70E0\nlo 70F0 7100 +1\n", "seul « -1 »"),
             ("file r.bin 70E0\ndata 70F6-70F7 >a\ndata 70F9-70F9 >a\n", "deux zones séparées"),
             ("file r.bin 70E0\ntext 70F6-70F9 T >a\n", "paramètre"),

@@ -417,6 +417,7 @@ commentaire.
     hi    2E05 2FA5              celle en 2E05, l'octet haut
     lo    12C7 1370 -1           octet bas de 1370 - 1 : adresse de retour empilée
     rem   4936 quatre directions commentaire écrit devant cette adresse
+    no    0F17 0F2C              candidats reconnus faux : ne reviennent plus
     symbols FICHIER | none       noms connus
 
 - **Points d'entrée** : sans limite. Sans aucun `entry`, le début du fichier ; dès qu'il y
@@ -466,10 +467,15 @@ commentaire.
     à une routine ; la cible peut être dans une zone `data` ou `text` déclarée) ;
   - `lda #` / `pha` / `lda #` / `pha` dont la valeur plus 1 est une routine du fichier :
     `hi … -1`, `lo … -1`, et `entry` (adresse de retour empilée) ;
+  - deux constantes, rangées ou passées comme ci-dessus, qui visent le dernier octet de
+    code devant une donnée : `lo … -1`, `hi … -1` sur l'octet suivant (pointeur vers
+    l'octet d'avant, pour une routine qui avance avant de lire) ;
   - une suite arrêtée par un code non documenté juste derrière un `JSR` : `inline` sur la
     routine appelée.
   Une table déclarée fait suivre du code nouveau, qui peut donner d'autres candidats :
-  on relance jusqu'à ce qu'il n'en reste plus d'utile.
+  on relance jusqu'à ce qu'il n'en reste plus d'utile. Un candidat lu et reconnu faux
+  s'écarte par `no ADR [ADR…]` (la première adresse de sa ligne) : il ne revient plus,
+  et dis65 dit combien sont écartés.
 - **Autres messages** : les suites arrêtées par un code non documenté (un point d'entrée
   faux, ou des données derrière un `JSR` qu'aucune zone ne déclare) ; un `name` hors du
   fichier qu'aucune instruction ne vise (nom faux, ou adresse construite autrement).
