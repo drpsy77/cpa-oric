@@ -49,12 +49,13 @@ def main():
     def setfcb(a, name):
         mem[a:a+36] = bytes(36)
         n, _, e = name.partition('.')
+        if '*' in n: n = n[:n.index('*')].ljust(8, '?')      # jokers, comme le CCP
+        if '*' in e: e = e[:e.index('*')].ljust(3, '?')
         mem[a+1:a+9] = n.ljust(8)[:8].encode(); mem[a+9:a+12] = e.ljust(3)[:3].encode()
     words = args.split()
     setfcb(0x45C, words[0] if words else '')
-    if len(words) > 1:                  # FCB2 : 16 octets, comme le CCP
-        f1 = bytes(mem[0x45C:0x46C])
-        setfcb(0x46C, words[1]); mem[0x47C:0x480] = bytes(4); mem[0x45C:0x46C] = f1
+    f1 = bytes(mem[0x45C:0x46C])        # FCB2 : 16 octets, comme le CCP (vide : espaces)
+    setfcb(0x46C, words[1] if len(words) > 1 else ''); mem[0x47C:0x480] = bytes(4); mem[0x45C:0x46C] = f1
     mem[0x480] = len(args); mem[0x481:0x481+len(args)] = args.encode()
     # ligne de commande d'origine ($F670, ORIG_LINE) : programme et paramètres
     orig = (os.path.splitext(os.path.basename(prog))[0] + ' ' + ' '.join(sys.argv[3:])).encode()
@@ -69,7 +70,8 @@ def main():
     dma = 0x480
     out = []
     def fname(a):
-        n = mem[a+1:a+9].decode().strip(); e = mem[a+9:a+12].decode().strip()
+        n = bytes(c & 127 for c in mem[a+1:a+9]).decode().strip()
+        e = bytes(c & 127 for c in mem[a+9:a+12]).decode().strip()
         return os.path.join(d, n + ('.' + e if e else ''))
     def lookup(p):
         for f in os.listdir(d):
@@ -104,6 +106,19 @@ def main():
                 for y in range(ya, yb + 1): gline(xa, y, xb, y)
             else:
                 gline(xa, ya, xb, ya); gline(xa, yb, xb, yb); gline(xa, ya, xa, yb); gline(xb, ya, xb, yb)
+    found = []                          # noms rendus par les fonctions 17 et 18
+    def search(a):                      # fichiers du dossier qui répondent au FCB
+        pat = bytes(mem[a+1:a+12]); res = []
+        for f in sorted(os.listdir(d)):
+            n, _, e = f.upper().partition('.')
+            if len(n) > 8 or len(e) > 3 or not os.path.isfile(os.path.join(d, f)): continue
+            k = (n.ljust(8) + e.ljust(3)).encode()
+            if all(p in (63, c) for p, c in zip(pat, k)): res.append(k)
+        return res
+    def entry():                        # entrée de répertoire suivante dans le DMA
+        if not found: return 0xFF
+        mem[dma:dma+32] = bytes([0]) + found.pop(0) + bytes(20)
+        return 0
     steps = 0
     prof = int(os.environ['PROF'], 16) if os.environ.get('PROF') else None
     calls = []
@@ -162,6 +177,9 @@ def main():
                     if p: os.remove(p)
                 elif x == 22:
                     files[adr] = [fname(adr), b'', 0, bytearray()]
+                elif x == 17: found[:] = search(adr); m.a = entry()
+                elif x == 18: m.a = entry()
+                elif x == 30: pass  # attributs : rien
                 elif x == 23:       # renommage : ancien nom en FCB, nouveau en FCB+16
                     p = lookup(fname(adr))
                     if p: os.replace(p, fname(adr + 16))

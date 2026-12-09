@@ -71,6 +71,8 @@ Autres programmes de la disquette :
 - `DEBUG.COM NOM`, le moniteur, désassembleur et pas à pas.
 - `STAT.COM`, `MEM.COM`, `POKE.COM`, `GO.COM`, `XDO.COM`, décrits ci-dessus.
 - `EXPORT.COM`, `IMPORT.COM`, `USBDIR.COM` : échange de fichiers avec la clé USB du LOCI.
+- `TXTASCII.COM fic [dest]` : met en ASCII un texte venu du Mac ou de Windows (voir « Texte
+  du Mac ou de Windows : TXTASCII »).
 - `MKTAP.COM NOM fic adr [/R]...` : fichier `.TAP` pour l'Oric sous BASIC, code machine,
   données ou programme BASIC écrit dans EDIT (voir « Publier pour l'Oric sous BASIC »).
 - `UNTAP.COM NOM [n|*]` : les blocs d'un `.TAP`, programme BASIC rendu en texte, code en
@@ -241,7 +243,7 @@ jusqu'à 26 caractères en plein écran). RETURN entre dans un dossier, ou remon
 un fichier, il le montre. La clé est une passerelle : on y copie (Copier vers `USB:`, ou vers
 la colonne de la clé) et on en copie, mais on n'y efface ni ne renomme rien. Depuis la clé, un
 nom long est ramené en 8 + 3 (comme IMPORT) ; `/T` à la fin de la réponse (ou menu « Copier
-texte... ») change un LF seul en CR LF et une tabulation en un espace. Vers la clé, les `^Z` de fin sont retirés (comme
+texte... ») met le texte en ASCII comme TXTASCII (accents retirés, LF seul en CR LF, tabulation en espace). Vers la clé, les `^Z` de fin sont retirés (comme
 EXPORT) et un `.DSK` est refusé.
 
 Copier vers le lecteur de la liste sans changer de nom (`A:` quand la liste est celle de A:)
@@ -277,7 +279,7 @@ tous les fichiers.
 rubriques. Tout y est **protégé** (R/O) : un `ERA *.*` ou un nom complété par ESC ne peut
 rien effacer. Pour remplacer une commande par une nouvelle version : `SET COPY.COM RW`, puis
 la copier. `DIR` y montre les applications (HELP, CMDER, EDIT, HEX, VOIR, VSYNC, GRAPHER,
-GRXASM, GRXPACK, EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, USBDIR, USBMOUNT)
+GRXASM, GRXPACK, EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT)
 et README.TXT ; CPA.BNK (des parties du système chargées quand elles servent, ci-dessous), les
 commandes de base (TYPE, ERA, REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO),
 MEM, POKE, GO, le script USBCD.BAT, ATMOS.SYM (les noms de la ROM pour DIS), les huit bibliothèques (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, ORIC.INC) et EDIT.CFG (modifiable) y sont **cachés** (SYS) :
@@ -300,7 +302,7 @@ tant qu'il n'a pas laissé la place à GSAVE, GLOAD ou un tracé). Il est sur to
 **Disquettes par usage.** `build.sh` fabrique aussi quatre disquettes amorçables : chacune
 démarre seule et porte ses outils (un seul lecteur suffit). Sur chacune, CPA.BNK, les commandes
 de base (TYPE, ERA, REN, SET, STAT, COPY, HELP, FORMAT, DISKCOPY, XDO, VOIR, CMDER), la clé USB
-(EXPORT, IMPORT, USBDIR, USBMOUNT, le script USBCD.BAT), TERM et XFER sont protégés et
+(EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT, le script USBCD.BAT), TERM et XFER sont protégés et
 **cachés** (SYS) : `DIR` ne montre que l'outil de la disquette et les fichiers de travail,
 `DIRS` montre tout. EDIT y est partout, protégé et visible. Chacune s'ouvre sur un accueil :
 `AUTO.BAT` (`CLS`, `TYPE ACCUEIL.TXT`) affiche ce que fait l'invite `A>`, ESC (complétion et
@@ -539,7 +541,7 @@ du LOCI (une clé FAT, celle qui porte souvent `cpa.dsk`), sans passer par le PC
 |---|---|
 | `EXPORT fic [nom]` | copie le fichier de CP/A `fic` sur la clé, sous le nom `nom` (par défaut, `fic` tel qu'il a été tapé, minuscules gardées, dans le répertoire courant) |
 | `EXPORT afn [dossier]` | avec des jokers (`*.LOG`, `B:*.*`) : chaque fichier sous son nom, en minuscules si le modèle a été tapé en minuscules, dans le répertoire courant ou le dossier donné ; un `.DSK` est sauté, ESC arrête entre deux fichiers |
-| `IMPORT nom [fic] [/T]` | copie le fichier `nom` de la clé dans CP/A, sous le nom `fic` (par défaut, le nom de la clé sans son chemin, coupé à 8 + 3 caractères ; `B:` seul : ce nom-là sur le lecteur B:) ; avec des jokers (`JEU*.TXT`), le seul fichier qui y répond ; `/T` : texte, un LF seul (fin de ligne du Mac, de Linux) devient CR LF et une tabulation (que l'Oric n'a pas) un espace — indispensable pour un `.LOG` écrit sur le Mac, que `CHARGE` de LOGO ne lit qu'en CR LF |
+| `IMPORT nom [fic] [/T]` | copie le fichier `nom` de la clé dans CP/A, sous le nom `fic` (par défaut, le nom de la clé sans son chemin, coupé à 8 + 3 caractères ; `B:` seul : ce nom-là sur le lecteur B:) ; avec des jokers (`JEU*.TXT`), le seul fichier qui y répond ; `/T` : texte, mis en ASCII comme par TXTASCII (ci-dessous) : accents retirés, un LF seul (fin de ligne du Mac, de Linux) devient CR LF et une tabulation (que l'Oric n'a pas) un espace — indispensable pour un `.LOG` écrit sur le Mac, que `CHARGE` de LOGO ne lit qu'en CR LF |
 | `USBDIR [chemin]` | liste le dossier (le répertoire courant par défaut) : nom et taille, `<REP>` pour un dossier, puis le chemin complet et le nombre d'éléments (`2:/JEUX : 12 element(s)`) ; `USBDIR *.DSK` : les noms qui répondent au modèle |
 | `USBDIR /S` | les supports : `0:` (mémoire interne du LOCI) et les clés USB, avec leur taille ; `*` : celui du répertoire courant |
 | `USBCD rep` | `rep` devient le répertoire courant, écrit en retour (un script : `USBDIR /C $1`) ; `USBCD` seul : CMDER sur la clé, répertoires seuls, ESC une fois arrivé |
@@ -617,6 +619,49 @@ matériel, l'Oricutron de l'atelier simule cette interface sur un dossier du PC 
 `ORIC_LOCI=dossier` (voir « Outils »), ou la ligne `loci = '~/Oric/loci'` dans `oricutron.cfg`
 (le dossier doit exister, avec son sous-dossier `int` pour `0:` ; plusieurs clés : ses
 sous-dossiers `usb1` à `usb8`, `docs/atelier.md`).
+
+## Texte du Mac ou de Windows : TXTASCII
+
+L'Oric n'affiche que l'ASCII : dans un texte écrit sur un Mac ou sous Windows, chaque lettre
+accentuée arrive en un ou deux octets de `$80` et plus, montrés en vidéo inverse. TXTASCII
+met un texte de la disquette en ASCII, quel que soit le chemin par lequel il est arrivé
+(clé USB, XFER, image de disquette faite sur le PC). L'option `/T` d'IMPORT et de la copie
+depuis la clé de CMDER fait le même travail pendant la copie.
+
+    TXTASCII fic [dest]
+
+| Paramètre | Rôle |
+|---|---|
+| `fic` | le texte, lecteur facultatif ; jokers admis (`TXTASCII *.TXT`) |
+| `dest` | nom du texte converti, lecteur seul (`TXTASCII *.TXT B:` garde les noms) ou modèle (`TXTASCII *.TXT *.ASC`, comme COPY) ; absent, ou le fichier lui-même : le fichier est remplacé |
+
+| Dans le texte | Devient |
+|---|---|
+| lettres accentuées, cédille (`é`, `ç`, `ñ`, `Ü`...) | la lettre seule (`e`, `c`, `n`, `U`) |
+| `œ`, `æ`, `ß`, `þ` (et leurs majuscules) | `oe`, `ae`, `ss`, `th` |
+| guillemets et apostrophes typographiques (`«`, `»`, `“`, `”`, `’`) | `"` ou `'` |
+| tirets longs, points de suspension, puce | `-`, `...`, `*` |
+| espaces insécables et fines | espace |
+| `€`, `©`, `®`, `™`, `°`, `£`, `§`, `×`, `÷` | `EUR`, `(c)`, `(r)`, `TM`, `o`, `L`, `S`, `x`, `/` |
+| accents séparés de leur lettre (textes « décomposés » du Mac), marque de début de fichier (BOM) | retirés |
+| tout autre caractère (grec, cyrillique, Europe centrale, émojis...) | un `?` par caractère |
+| LF seul (fin de ligne du Mac, de Linux) | CR LF |
+| tabulation | espace |
+
+    A>TXTASCII LETTRE.TXT
+    A:LETTRE.TXT : 15 changement(s)
+    1 fichier(s) converti(s)
+
+- Le texte est lu en UTF-8 ; un octet de `$80` et plus qui n'est pas de l'UTF-8 est lu comme
+  du Windows-1252, caractère par caractère (un texte peut mêler les deux).
+- Fichier remplacé : le texte est écrit sous `NOM.$$$`, puis prend le nom du fichier (il faut
+  la place d'une copie) ; son attribut SYS est gardé. S'il n'y a rien à changer, le fichier
+  n'est pas touché (`rien a changer`) ; un second passage ne change donc rien.
+- Un fichier protégé (R/O) est laissé (`fichier protege`), comme une destination protégée.
+- Le texte s'arrête au premier `^Z` ; le dernier enregistrement est complété par des `^Z`.
+- TXTASCII est fait pour des textes : un programme ou une image qu'il convertirait serait
+  abîmé (`TXTASCII *.*` est à éviter sur une disquette qui n'a pas que des textes).
+- ESC arrête entre deux fichiers.
 
 ## Publier pour l'Oric sous BASIC : MKTAP
 
@@ -858,7 +903,7 @@ La liaison peut aussi s'ouvrir à la main par TERM (`ATDT-192.168.1.20:2323`, pu
 |---|---|
 | `XFER E fic [nom]` | envoie `fic` (lecteur facultatif) ; sur le serveur, il s'appelle `nom`, ou `fic` sans le lecteur ; un nom tapé tout en majuscules y est écrit en minuscules ; un fichier du même nom y est remplacé |
 | `XFER R fic [nom]` | reçoit `nom` (ou `fic`, sans tenir compte des majuscules) et l'écrit dans `fic` |
-| `/T` | texte : à l'envoi vers l'Oric, le serveur passe les fins de ligne LF du Mac en CR LF, une tabulation en espace, et le texte en ASCII (UTF-8 du Mac, ou Windows-1252) : accents et cédille retirés (`é` -> `e`, `ç` -> `c`), lettres liées dépliées (`œ` -> `oe`, `æ` -> `ae`), guillemets et tirets typographiques simplifiés, `?` pour le reste ; dans l'autre sens, CR LF en LF |
+| `/T` | texte : à l'envoi vers l'Oric, le serveur passe les fins de ligne LF du Mac en CR LF, une tabulation en espace, et le texte en ASCII (UTF-8 du Mac, ou Windows-1252) : accents et cédille retirés (`é` -> `e`, `ç` -> `c`), lettres liées dépliées (`œ` -> `oe`, `æ` -> `ae`), guillemets et tirets typographiques simplifiés, `?` pour le reste (comme TXTASCII) ; dans l'autre sens, CR LF en LF |
 | `@hote` | compose d'abord le numéro du serveur (« Les hôtes : HOSTS » ; port 2323 par défaut) ; à mettre en dernier ; un `@hote` sur une liaison déjà ouverte la raccroche et rappelle |
 | ESC | annule le transfert en cours |
 
@@ -1702,7 +1747,7 @@ Ce qui sert avant de modifier un programme. Le système : `docs/systeme.md`.
   place en `$03B0-$03B7`, après l'opération 0 (au démarrage d'une disquette, le firmware y
   laisse autre chose) ; sans LOCI, ces adresses sont celles du VIA. Chemins sans lecteur : la
   première clé montée. Casse d'origine prise dans `ORIG_LINE`. `^Z` retirés à l'EXPORT,
-  ajoutés à l'IMPORT ; `/T` change LF seul en CR LF et TAB en un espace. Un `.DSK` est refusé à l'EXPORT (on
+  ajoutés à l'IMPORT ; `/T` : texte en ASCII (`progs/asc_inc.s`, ci-dessous). Un `.DSK` est refusé à l'EXPORT (on
   écraserait l'image en service). Transferts par enregistrements de 128 octets. API de la MIA
   (`$03A0-$03B9`) : `loci-rom/src/asminc/loci.inc`.
 - **MKTAP** vérifie tous les blocs (taille par la fonction 35, dernier enregistrement lu par

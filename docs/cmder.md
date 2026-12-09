@@ -3,7 +3,7 @@
 Gestionnaire de fichiers en plein écran : une ou deux colonnes, disquettes A: à D: et clé USB
 du LOCI. Liste triable et filtrable, marquage, Voir, Copier, Déplacer, Renommer, Effacer,
 Attributs, tailles exactes ; copie avec un seul lecteur ; sur la clé, Dupliquer et Monter. Un
-`.COM` (17 889 octets, 9 blocs), rien de résident. C'est d'abord un outil de liste et de tri ; pour copier une disquette entière,
+`.COM` (18 689 octets, 10 blocs), rien de résident. C'est d'abord un outil de liste et de tri ; pour copier une disquette entière,
 DISKCOPY est plus rapide.
 
 ## 1. Appel
@@ -191,8 +191,9 @@ Après toute opération : répertoire(s) relu(s), curseur gardé sur le même fi
 (comme EXPORT et IMPORT : `^Z` retirés à l'envoi, ajoutés à l'arrivée, noms ramenés en 8 + 3
 avec `_` pour un caractère interdit, `.DSK` refusé à l'envoi, fichier de la clé remplacé sans
 question). Vers la clé, la réponse `USB:rep` est relative au répertoire de la colonne USB (ou,
-sans elle, au répertoire courant de CP/A) ; `USB:` seul : ce répertoire-là. `/T` à la fin de la réponse de Copier (ou `Copier texte...`) change un LF seul en
-CR LF et une tabulation (TAB) en un espace. Déplacer d'une disquette vers la clé, pas
+sans elle, au répertoire courant de CP/A) ; `USB:` seul : ce répertoire-là. `/T` à la fin de la réponse de Copier (ou `Copier texte...`) met le texte en ASCII, comme TXTASCII
+(`docs/manuel.md` : accents retirés, autres caractères simplifiés, LF seul en CR LF,
+tabulation en espace ; bibliothèque `progs/asc_inc.s`). Déplacer d'une disquette vers la clé, pas
 l'inverse. Pas d'attributs sur la clé (`Cle USB : pas d'attributs`), pas de copie de
 répertoire entier. Sur la clé, des fichiers seulement (`Fichiers seulement` pour un
 répertoire) :

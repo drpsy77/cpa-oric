@@ -60,8 +60,9 @@ Détail du fonctionnement interne : `docs/systeme.md`. Mode d'emploi : `docs/man
 | HELP | 17 766 | aide par mot (17 534 en anglais) : `HELP COPY`, `HELP DIS` montrent la page du groupe de la commande ; `HELP GRAPHER PLOT`, `HELP LOGO REPETE` celle d'un mot du vocabulaire de GRAPHER ou de LOGO ; 28 pages de deux écrans au plus (trois pour CMDER), compressées ; toute commande y a son mot (contrôlé par `build.sh`) | `manuel.md` |
 | TYPE, ERA, REN, SET, STAT, COPY | 177 à 1 033 | fichiers | `manuel.md` |
 | FORMAT, DISKCOPY | 1 828, 1 694 | disquettes, avec un seul lecteur | `manuel.md` |
-| CMDER | 18 025 | gestionnaire de fichiers plein écran, deux colonnes, clé USB (supports, répertoires seuls, renommer, effacer, dupliquer, monter ; nom des disquettes dans les en-têtes) ; fixe le répertoire courant de la clé | `cmder.md` |
-| EXPORT, IMPORT, USBDIR | 3 046, 3 381, 2 961 | échange avec la clé USB du LOCI, relatif au répertoire courant de CP/A (`0:CPA.CWD`) ; jokers ; `USBDIR /S` : supports ; `USBCD rep` (`USBDIR /C`) : change de répertoire, `USBCD` seul : CMDER | `manuel.md`, `usb.md` |
+| CMDER | 18 689 | gestionnaire de fichiers plein écran, deux colonnes, clé USB (supports, répertoires seuls, renommer, effacer, dupliquer, monter ; nom des disquettes dans les en-têtes) ; fixe le répertoire courant de la clé | `cmder.md` |
+| EXPORT, IMPORT, USBDIR | 3 046, 4 075, 2 961 | échange avec la clé USB du LOCI, relatif au répertoire courant de CP/A (`0:CPA.CWD`) ; jokers ; `IMPORT /T` : texte mis en ASCII ; `USBDIR /S` : supports ; `USBCD rep` (`USBDIR /C`) : change de répertoire, `USBCD` seul : CMDER | `manuel.md`, `usb.md` |
+| TXTASCII | 1 877 | met en ASCII un texte venu du Mac ou de Windows (UTF-8 ou Windows-1252 : accents retirés, signes typographiques simplifiés, LF seul en CR LF, tabulation en espace) ; sur place ou vers un autre fichier, jokers ; même bibliothèque (`asc_inc.s`) que `IMPORT /T` et la copie en texte de CMDER | `manuel.md` |
 | USBMOUNT | 4 032 | monte, montre, éjecte les images de disquette (B: à D:) et la cassette de la clé ; `/B` : démarre le BASIC 1.1 du LOCI sur la cassette | `manuel.md`, `usb.md` |
 | MKTAP | 4 171 | fichier `.TAP` pour l'Oric sous BASIC (`CLOAD""`) : un bloc par fichier, démarrage automatique (bloc `/R` en `$0503` au plus tôt) ou chargeur BASIC ; programme BASIC en texte (`.BAS`) codé comme la ROM 1.1, notation `{hh}` | `manuel.md`, `oric-basic.md` |
 | UNTAP | 3 329 | les blocs d'un `.TAP` : liste ; programme BASIC rendu en texte (`.BAS`, que MKTAP recode à l'identique, lignes vérifiées), code en `.BIN` ; noms vides ou en double, ROM 1.0 (`/1`) | `manuel.md`, `oric-basic.md` |
@@ -85,15 +86,15 @@ Détail du fonctionnement interne : `docs/systeme.md`. Mode d'emploi : `docs/man
 
 Disquettes, une par usage, chacune amorçable et munie de ses outils (un seul lecteur
 suffit) : `cpa.dsk` (système : tous les programmes sauf LOGO, toute l'aide, aucun exemple ;
-324 Ko libres), `cpa-anim.dsk` (la démonstration, 280 Ko libres), `cpa-logo.dsk` (LOGO seul,
-502 Ko libres, pour la plateforme LOGO à venir), `cpa-exemples.dsk` (exemples de GRAPHER et
-d'ASM, 286 Ko libres), `cpa-notes.dsk` (écrire, 550 Ko libres) ; `CPA.BNK` (2 560 octets,
+320 Ko libres), `cpa-anim.dsk` (la démonstration, 276 Ko libres), `cpa-logo.dsk` (LOGO seul,
+498 Ko libres, pour la plateforme LOGO à venir), `cpa-exemples.dsk` (exemples de GRAPHER et
+d'ASM, 282 Ko libres), `cpa-notes.dsk` (écrire, 546 Ko libres) ; `CPA.BNK` (2 560 octets,
 caché) sur chacune, et `cpa-projet.dsk` (vierge,
 sans système : le travail en B:, 658 Ko) ; les quatre disquettes d'usage s'ouvrent sur un
 accueil (`AUTO.BAT`, `ACCUEIL.TXT` : l'invite, ESC, FUNCT, HELP, puis quoi taper) ; chacune a sa jumelle anglaise (`cpa-en.dsk`,
 `cpa-examples-en.dsk`... `cpa-project-en.dsk`) ; contenu dans `docs/manuel.md`.
 
-**Mesure** : 1 646 points de fonction IFPUG et 390 points d'algorithmes ; détail, lignes,
+**Mesure** : 1 653 points de fonction IFPUG et 391 points d'algorithmes ; détail, lignes,
 octets et documentation dans `docs/points-de-fonction.md`.
 
 **Sur le vrai matériel** : versions anglaise et française essayées en entier sur Oric

@@ -74,6 +74,8 @@ Other programs on the disk:
 - `DEBUG.COM NAME`, the monitor, disassembler and single-stepper.
 - `STAT.COM`, `MEM.COM`, `POKE.COM`, `GO.COM`, `XDO.COM`, described above.
 - `EXPORT.COM`, `IMPORT.COM`, `USBDIR.COM`: file exchange with the LOCI's USB stick.
+- `TXTASCII.COM file [dest]`: turns a text from a Mac or Windows into ASCII (see "Text from
+  a Mac or Windows: TXTASCII").
 - `MKTAP.COM NAME file adr [/R]...`: `.TAP` file for the Oric under BASIC, machine code, data
   or a BASIC program written in EDIT (see "Publishing for the Oric under BASIC").
 - `UNTAP.COM NAME [n|*]`: the blocks of a `.TAP`, BASIC program as text, code as `.BIN` (see
@@ -234,7 +236,7 @@ to 26 characters in full screen). RETURN enters a folder, or goes up on `..`; on
 shows it. The stick is a gateway: you copy to it (Copy to `USB:`, or to the stick's panel) and
 from it, but you neither erase nor rename anything on it. From the stick, a long name is
 brought down to 8 + 3 (like IMPORT); `/T` at the end of the answer (or the "Copy as text..."
-menu item) turns a lone LF into CR LF and a tab into a space. Towards the stick, the trailing
+menu item) turns the text into ASCII as TXTASCII does (accents removed, lone LF into CR LF, tab into a space). Towards the stick, the trailing
 `^Z`s are removed (like EXPORT) and a `.DSK` is refused.
 
 Copying to the list's drive without changing the name (`A:` when the list is that of A:) means
@@ -268,7 +270,7 @@ byte 9 of the FCB = R/O, of byte 10 = SYS). `STAT *.*` shows the attributes of a
 Everything on it is **read-only** (R/O): an `ERA *.*` or a name completed with ESC cannot
 erase anything. To replace a command with a new version: `SET COPY.COM RW`, then copy it.
 `DIR` shows the applications (HELP, CMDER, EDIT, HEX, VOIR, VSYNC, GRAPHER, GRXASM, GRXPACK,
-EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, USBDIR, USBMOUNT) and README.TXT;
+EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT) and README.TXT;
 CPA.BNK
 (parts of the system loaded when they are used, below), the basic
 commands (TYPE, ERA, REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO), MEM, POKE, GO, the script
@@ -291,7 +293,7 @@ is on every bootable disk; for a disk made by `DISKCOPY A: B: /S`, also copy `CP
 
 **Disks by use.** `build.sh` also makes four bootable disks: each one starts on its own and
 carries its tools (one drive is enough). On each one, CPA.BNK, the basic commands (TYPE, ERA, REN, SET,
-STAT, COPY, HELP, FORMAT, DISKCOPY, XDO, VOIR, CMDER), the USB stick (EXPORT, IMPORT, USBDIR,
+STAT, COPY, HELP, FORMAT, DISKCOPY, XDO, VOIR, CMDER), the USB stick (EXPORT, IMPORT, TXTASCII, USBDIR,
 USBMOUNT, the script USBCD.BAT), TERM and XFER are read-only and **hidden** (SYS): `DIR` only
 shows the disk's tool and the working files, `DIRS` shows everything. EDIT is on every disk,
 read-only and visible. Each one opens on a welcome screen: `AUTO.BAT` (`CLS`, `TYPE WELCOME.TXT`)
@@ -522,7 +524,7 @@ On an Oric fitted with a LOCI, three commands copy files between CP/A and the LO
 |---|---|
 | `EXPORT file [name]` | copies the CP/A file `file` to the stick, under the name `name` (by default, `file` as typed, lower case kept, in the current directory) |
 | `EXPORT afn [folder]` | with wildcards (`*.LOG`, `B:*.*`): each file under its own name, in lower case if the pattern was typed in lower case, in the current directory or the given folder; a `.DSK` is skipped, ESC stops between two files |
-| `IMPORT name [file] [/T]` | copies the file `name` from the stick into CP/A, under the name `file` (by default, the stick's name without its path, cut to 8 + 3 characters; `B:` alone: that name on drive B:); with wildcards (`GAME*.TXT`), the only file that matches; `/T`: text, a lone LF (Mac or Linux line ending) becomes CR LF and a tab (which the Oric does not have) a space — essential for a `.LOG` written on the Mac, which LOGO's `LOAD` only reads with CR LF |
+| `IMPORT name [file] [/T]` | copies the file `name` from the stick into CP/A, under the name `file` (by default, the stick's name without its path, cut to 8 + 3 characters; `B:` alone: that name on drive B:); with wildcards (`GAME*.TXT`), the only file that matches; `/T`: text, turned into ASCII as TXTASCII does (below): accents removed, a lone LF (Mac or Linux line ending) becomes CR LF and a tab (which the Oric does not have) a space — essential for a `.LOG` written on the Mac, which LOGO's `LOAD` only reads with CR LF |
 | `USBDIR [path]` | lists the folder (the current directory by default): name and size, `<DIR>` for a folder, then the full path and the number of items (`2:/GAMES : 12 item(s)`); `USBDIR *.DSK`: the names that match the pattern |
 | `USBDIR /S` | the devices: `0:` (the LOCI's internal memory) and the USB sticks, with their size; `*`: the current directory's one |
 | `USBCD dir` | `dir` becomes the current directory, written back (a script: `USBDIR /C $1`); `USBCD` alone: CMDER on the stick, directories only, ESC once there |
@@ -597,6 +599,49 @@ the workshop's Oricutron simulates this interface on a folder of the PC: `ORIC_L
 (see "Tools"), or the line `loci = '~/Oric/loci'` in `oricutron.cfg` (the folder must exist,
 with its subfolder `int` for `0:`; several sticks: its subfolders `usb1` to `usb8`,
 `docs/atelier.md`).
+
+## Text from a Mac or Windows: TXTASCII
+
+The Oric only shows ASCII: in a text written on a Mac or under Windows, each accented letter
+arrives as one or two bytes of `$80` and above, shown in inverse video. TXTASCII turns a
+text of the disk into ASCII, whichever way it came (USB stick, XFER, disk image made on the
+PC). The `/T` option of IMPORT and of CMDER's copy from the stick does the same work during
+the copy.
+
+    TXTASCII file [dest]
+
+| Parameter | Role |
+|---|---|
+| `file` | the text, optional drive; wildcards allowed (`TXTASCII *.TXT`) |
+| `dest` | name of the converted text, drive alone (`TXTASCII *.TXT B:` keeps the names) or pattern (`TXTASCII *.TXT *.ASC`, as with COPY); absent, or the file itself: the file is replaced |
+
+| In the text | Becomes |
+|---|---|
+| accented letters, cedilla (`é`, `ç`, `ñ`, `Ü`...) | the letter alone (`e`, `c`, `n`, `U`) |
+| `œ`, `æ`, `ß`, `þ` (and their capitals) | `oe`, `ae`, `ss`, `th` |
+| typographic quotes and apostrophes (`«`, `»`, `“`, `”`, `’`) | `"` or `'` |
+| long dashes, ellipsis, bullet | `-`, `...`, `*` |
+| non-breaking and thin spaces | space |
+| `€`, `©`, `®`, `™`, `°`, `£`, `§`, `×`, `÷` | `EUR`, `(c)`, `(r)`, `TM`, `o`, `L`, `S`, `x`, `/` |
+| accents separated from their letter ("decomposed" Mac texts), byte order mark (BOM) | removed |
+| any other character (Greek, Cyrillic, Central Europe, emojis...) | one `?` per character |
+| lone LF (Mac or Linux line ending) | CR LF |
+| tab | space |
+
+    A>TXTASCII LETTER.TXT
+    A:LETTER.TXT : 15 change(s)
+    1 file(s) converted
+
+- The text is read as UTF-8; a byte of `$80` and above that is not UTF-8 is read as
+  Windows-1252, character by character (a text may mix both).
+- File replaced: the text is written as `NAME.$$$`, then takes the file's name (room for a
+  copy is needed); its SYS attribute is kept. If there is nothing to change, the file is not
+  touched (`nothing to change`); a second pass therefore changes nothing.
+- A read-only file (R/O) is left alone (`file protected`), and so is a read-only destination.
+- The text stops at the first `^Z`; the last record is padded with `^Z`s.
+- TXTASCII is made for texts: a program or a picture it converted would be damaged
+  (`TXTASCII *.*` is to be avoided on a disk that holds more than texts).
+- ESC stops between two files.
 
 ## Publishing for the Oric under BASIC: MKTAP
 
@@ -829,7 +874,7 @@ The link can also be opened by hand with TERM (`ATDT-192.168.1.20:2323`, then CT
 |---|---|
 | `XFER S file [name]` | sends `file` (optional drive); on the server it is called `name`, or `file` without the drive; a name typed all in capitals is written there in lower case; a file of the same name is replaced |
 | `XFER R file [name]` | receives `name` (or `file`, case-insensitive) and writes it into `file` |
-| `/T` | text: when sending to the Oric, the server turns the Mac's LF line endings into CR LF, a tab into a space, and the text into ASCII (the Mac's UTF-8, or Windows-1252): accents and cedilla removed (`é` -> `e`, `ç` -> `c`), ligatures spelled out (`œ` -> `oe`, `æ` -> `ae`), typographic quotes and dashes simplified, `?` for the rest; the other way, CR LF into LF |
+| `/T` | text: when sending to the Oric, the server turns the Mac's LF line endings into CR LF, a tab into a space, and the text into ASCII (the Mac's UTF-8, or Windows-1252): accents and cedilla removed (`é` -> `e`, `ç` -> `c`), ligatures spelled out (`œ` -> `oe`, `æ` -> `ae`), typographic quotes and dashes simplified, `?` for the rest (as TXTASCII does); the other way, CR LF into LF |
 | `@host` | first dials the server ("Hosts: HOSTS"; port 2323 by default); put it last; an `@host` on a link already open hangs it up and calls again |
 | ESC | cancels the transfer in progress |
 
@@ -1652,7 +1697,7 @@ What is useful before changing a program. The system: `docs/systeme.md` (in Fren
   places at `$03B0-$03B7`, after operation 0 (when a disk boots, the firmware leaves something
   else there); without a LOCI, these addresses are those of the VIA. Paths without a drive: the
   first mounted stick. Original case taken from `ORIG_LINE`. `^Z` removed on EXPORT, added on
-  IMPORT; `/T` changes a lone LF into CR LF and TAB into a space. A `.DSK` is refused on EXPORT
+  IMPORT; `/T`: text to ASCII (`progs/asc_inc.s`, below). A `.DSK` is refused on EXPORT
   (it would overwrite the image in use). Transfers in 128-byte records. MIA API
   (`$03A0-$03B9`): `loci-rom/src/asminc/loci.inc`.
 - **MKTAP** checks every block (size by function 35, last record read by function 33 to

@@ -9,9 +9,11 @@
 ;    fic  fichier de CP/A (lecteur facultatif) ; par défaut, le nom de
 ;         la clé sans son chemin, coupé à 8 + 3 caractères ; B: seul :
 ;         ce nom-là, sur le lecteur B:
-;    /T   texte : un LF seul (fin de ligne du Mac, de Linux) devient
-;         CR LF, la fin de ligne de CP/A ; une tabulation (TAB, 9)
-;         devient un espace (l'Oric n'a pas de tabulation)
+;    /T   texte (asc_inc.s, comme TXTASCII) : accents retirés et autres
+;         caractères hors de l'ASCII simplifiés (UTF-8 ou Windows-1252) ;
+;         un LF seul (fin de ligne du Mac, de Linux) devient CR LF, la
+;         fin de ligne de CP/A ; une tabulation (TAB, 9) devient un
+;         espace (l'Oric n'a pas de tabulation)
 ;  Un fichier de CP/A du même nom est remplacé. Le dernier
 ;  enregistrement est complété par des ^Z ($1A), comme le font EDIT et
 ;  mkdisk.py. En cas d'erreur, le fichier commencé est effacé.
@@ -24,7 +26,7 @@ w2      = $11
 text    = $12           ; 1 = /T
 fd      = $13
 rp      = $14           ; position dans rec
-last    = $15           ; dernier octet lu (pour /T)
+dx      = $15           ; position dans asc_ob (drain)
 n       = $16           ; octets dans iobuf
 i       = $17
 pp      = $18           ; 2 octets : nom à analyser
@@ -189,11 +191,11 @@ made    lda #<rec
         jsr BDOS
         lda #0
         sta rp
-        sta last
         sta tot
         sta tot+1
         sta tot+2
         sta tot+3
+        jsr asc_init
 
 rd      lda fd                  ; 128 octets de la clé
         jsr usb_read
@@ -208,28 +210,23 @@ byte    cpy n
         sty i
         lda iobuf,y
         ldx text
-        beq put
-        cmp #9                  ; TAB -> un espace
-        bne nt
-        lda #32
-        bne put
-nt      cmp #10
-        bne put
-        ldx last                ; LF seul -> CR LF
-        cpx #13
-        beq put
-        lda #13
+        bne txt
         jsr putb
         bcs full
-        lda #10
-put     sta last
-        jsr putb
+        bcc nb
+txt     jsr asc_in              ; /T : en ASCII, LF seul -> CR LF
+        jsr drain
         bcs full
-        ldy i
+nb      ldy i
         iny
         bne byte
 
-eof     lda rp                  ; dernier enregistrement, complété de ^Z
+eof     lda text
+        beq e2
+        jsr asc_end             ; suite UTF-8 inachevée
+        jsr drain
+        bcs full
+e2      lda rp                  ; dernier enregistrement, complété de ^Z
         beq done
         ldy rp
         lda #$1A
@@ -293,6 +290,24 @@ t       inx
         jmp wr_rec
 ok      clc
         rts
+.)
+
+; drain : écrit ce que asc_in a rendu (asc_ob) -> C=1 si le disque est
+;   plein
+drain
+.(
+        ldx #0
+l       cpx asc_on
+        beq ok
+        lda asc_ob,x
+        stx dx
+        jsr putb
+        bcs r
+        ldx dx
+        inx
+        bne l
+ok      clc
+r       rts
 .)
 
 ; wr_rec : écrit rec (enregistrement suivant) -> C=1 si erreur
@@ -454,6 +469,7 @@ badc    .asc "*?.,;:<>=[]|/",$5C,$22
 
 #include "import.msg"
 
+#include "asc_inc.s"
 #include "ljok_inc.s"
 #include "loci.msg"         ; avant loci_inc.s, dont les tampons suivent la fin
 #include "loci_inc.s"

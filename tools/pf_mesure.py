@@ -52,8 +52,8 @@ COMPOSANTS = [
     ("EDS",  ["progs/edsprite.s", "progs/msg/*/edsprite.msg", "progs/mou_inc.s"]),
     ("VOIR", ["progs/voir.s", "progs/anim.inc", "progs/hires.inc", "progs/msg/*/voir.msg",
               "progs/msg/*/anim.msg"]),
-    ("USB",  ["progs/export.s", "progs/import.s", "progs/usbdir.s", "progs/usbmount.s", "progs/loci_inc.s", "progs/ljok_inc.s", "progs/lmnt_inc.s",
-              "progs/msg/*/export.msg", "progs/msg/*/import.msg", "progs/msg/*/usbdir.msg", "progs/msg/*/usbmount.msg",
+    ("USB",  ["progs/export.s", "progs/import.s", "progs/usbdir.s", "progs/usbmount.s", "progs/txtascii.s", "progs/asc_inc.s", "progs/loci_inc.s", "progs/ljok_inc.s", "progs/lmnt_inc.s",
+              "progs/msg/*/export.msg", "progs/msg/*/import.msg", "progs/msg/*/usbdir.msg", "progs/msg/*/usbmount.msg", "progs/msg/*/txtascii.msg",
               "progs/msg/*/loci.msg", "progs/term.s", "progs/msg/*/term.msg", "progs/acia_inc.s", "progs/msg/*/acia.msg",
               "progs/xfer.s", "progs/msg/*/xfer.msg", "progs/remote.s", "progs/msg/*/remote.msg",
               "progs/mktap.s", "progs/bas_tab.s", "progs/msg/*/mktap.msg", "progs/bcr_inc.s",
@@ -84,7 +84,7 @@ ORDRE = [c for _, l in GROUPES for c in l]
 # programmes .COM de chaque composant (octets)
 COMS = {"SYS": [n.upper() for n in SYS_COM if n != "helptab"], "EDIT": ["EDIT"],
         "GRA": ["GRAPHER", "GRXASM", "GRXPACK"], "LOGO": ["LOGO"], "CMD": ["CMDER"], "HEX": ["HEX"], "EDS": ["EDSPRITE"],
-        "VOIR": ["VOIR"], "USB": ["EXPORT", "IMPORT", "USBDIR", "MKTAP", "UNTAP", "DIS"], "ASM": ["ASM"],
+        "VOIR": ["VOIR"], "USB": ["EXPORT", "IMPORT", "TXTASCII", "USBDIR", "MKTAP", "UNTAP", "DIS"], "ASM": ["ASM"],
         "DBG": ["DEBUG"], "EX": ["HELLO", "GTEST"]}
 
 # documentation : fichier -> composant ; manuel.md est découpé par section (## ...)

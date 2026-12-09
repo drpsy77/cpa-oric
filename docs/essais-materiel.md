@@ -389,6 +389,14 @@ ci-dessous « Vérifié » ; le reste essayé seulement dans Oricutron, ROM BASI
 
 ### B. Même logique que dans l'émulateur
 
+**Texte en ASCII** (TXTASCII, `IMPORT /T`, « Copier texte... » de CMDER ; essayé dans le 6502
+simulé, `tools/test_txtascii.py`, et dans Oricutron) : mettre sur la clé un texte écrit sur le
+Mac (accents, `œ`, guillemets `«»`, apostrophe `’`, `€`, fins de ligne LF) ; `IMPORT texte.txt
+/T`, puis `TYPE` : lettres sans accents, `oe`, `"`, `'`, `EUR`, lignes à leur place, aucun
+caractère en vidéo inverse. Le même sans `/T`, puis `TXTASCII TEXTE.TXT` : `n changement(s)`,
+même affichage ; une seconde fois : `rien a changer`. Dans CMDER, « Copier texte... » depuis
+la colonne USB : même résultat.
+
 **Accueil des disquettes d'usage** (`AUTO.BAT`, `ACCUEIL.TXT`) : démarrer à froid sur
 `cpa-exemples.dsk` (puis anim, logo, notes, et une anglaise) : l'accueil s'affiche en entier,
 sans pause, et l'invite `A>` revient dessous.

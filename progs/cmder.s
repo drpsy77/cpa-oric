@@ -160,8 +160,8 @@ usedh   = $87           ; blocs occupés : poids fort (échangé par zswap)
 ptype   = $94           ; 1 = la colonne montre la clé USB du LOCI
 ufd     = $95           ; descripteur d'un fichier ou répertoire de la clé
 urp     = $96           ; copie depuis la clé : position dans l'enregistrement
-ulast   = $97           ;   dernier octet (/T)
-textf   = $98           ; 1 = /T : LF seul -> CR LF, TAB -> espace
+ulast   = $97           ;   position dans iobuf (/T)
+textf   = $98           ; 1 = /T : texte en ASCII (asc_inc.s)
 dd      = $99           ; 1 = la liste de la clé commence par « .. »
 ucut    = $9A           ; 1 = plus de 128 entrées (liste coupée)
 ctext   = $9B           ; 1 = « Copier texte... » (/T proposé)
@@ -6028,8 +6028,8 @@ rp      lda #<m_copied
 r2      jmp report
 .)
 
-; ucopy_in : clé (colonne active) -> disquette ; /T : LF seul -> CR LF,
-; TAB -> espace ;
+; ucopy_in : clé (colonne active) -> disquette ; /T : texte en ASCII
+; (asc_inc.s : accents retirés, LF seul -> CR LF, TAB -> espace) ;
 ; dernier enregistrement complété par des ^Z (comme IMPORT)
 ucopy_in
 .(
@@ -6103,16 +6103,17 @@ ok1     bcs nf
         ldy #E_RANK
         lda (ep),y
         jsr u_name
-        bcs ue
+        bcs ue1
         lda #<ufull
         ldy #>ufull
         ldx #O_RDONLY
         jsr usb_open
-        bcs ue
-        sta ufd
+        bcc uo
+ue1     jmp ue
+uo      sta ufd
         lda #0
         sta urp
-        sta ulast
+        jsr asc_init
 rl      lda ufd
         jsr usb_read
         bcs ue2
@@ -6120,26 +6121,27 @@ rl      lda ufd
         beq eof
         sta ucnt
         ldx #0
-by      jsr u_getc          ; octet lu (/T : TAB -> un espace)
-        cmp #10                 ; /T : LF seul -> CR LF
-        bne em
+by      lda iobuf,x
         ldy textf
-        beq em
-        ldy ulast
-        cpy #13
-        beq em
-        lda #13
+        bne tx
         jsr emit
         bcs full
-        lda #10
-em      sta ulast
-        jsr emit
+        bcc nb
+tx      stx ulast               ; /T : en ASCII
+        jsr asc_in
+        jsr u_drain
         bcs full
-        inx
+        ldx ulast
+nb      inx
         cpx ucnt
         bne by
         jmp rl
-eof     lda urp                 ; dernier enregistrement : ^Z
+eof     lda textf
+        beq e2
+        jsr asc_end             ; suite UTF-8 inachevée
+        jsr u_drain
+        bcs full
+e2      lda urp                 ; dernier enregistrement : ^Z
         beq cls
 z       lda #$1A
         jsr emit
@@ -6169,16 +6171,19 @@ ue      jsr kill_dst
         jmp u_end
 .)
 
-; u_getc : A = iobuf,X ; avec /T, une tabulation (TAB, 9) devient un
-; espace (l'Oric n'a pas de tabulation)
-u_getc
+; u_drain : écrit ce que asc_in a rendu (asc_ob) -> C=1 si le disque
+; est plein
+u_drain
 .(
-        lda iobuf,x
-        ldy textf
-        beq r
-        cmp #9
-        bne r
-        lda #" "
+        ldx #0
+l       cpx asc_on
+        beq ok
+        lda asc_ob,x
+        jsr emit
+        bcs r
+        inx
+        bne l
+ok      clc
 r       rts
 .)
 
@@ -7383,6 +7388,7 @@ d1      lda #1
 
 ; Clé USB du LOCI : bibliothèques communes (page zéro $30-$3B, tampons
 ; args, iobuf, dirent après elles)
+#include "asc_inc.s"
 #include "lmnt_inc.s"
 #include "lcwp_inc.s"
 #include "loci.msg"         ; avant loci_inc.s, dont les tampons suivent la fin

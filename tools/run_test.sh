@@ -15,6 +15,7 @@
 #            SORTIE.png (capture), SORTIE.log
 #
 # Variables :
+#   ORIC_ATTENTE=n    attente du vidage, en dixièmes de seconde (3000 : 5 min)
 #   DSK=fichier.dsk   démarre sur cette disquette (copiée : l'original ne change pas)
 #   DSKB, DSKC, DSKD  disquettes des lecteurs B: à D: (copiées en SORTIE.b.dsk...)
 #   DSKSWAP=f.dsk     seconde disquette du lecteur A: (copiée en SORTIE.swap.dsk) :
@@ -77,7 +78,7 @@ SDL_AUDIODRIVER=dummy ORIC_KEYS="$KEYS" ORIC_KEYS_AT=${ORIC_KEYS_AT:-100} \
   ./Oricutron-sdl2 -m atmos -w "$@" > "$OUT.log" 2>&1 &
 PID=$!
 i=0
-while [ ! -f "$OUT.mem" ] && [ $i -lt 3000 ]; do
+while [ ! -f "$OUT.mem" ] && [ $i -lt ${ORIC_ATTENTE:-3000} ]; do
   kill -0 $PID 2>/dev/null || break   # émulateur arrêté (ROM absente...)
   sleep 0.1; i=$((i+1))
 done

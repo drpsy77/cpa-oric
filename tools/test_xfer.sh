@@ -56,7 +56,7 @@ K="${K}xfer r readme.txt\n||||"
 K="${K}xfer r b:stop.bin gros.bin\n||\033||||"
 K="${K}dir b:\n|"
 KEYS=$(printf "$K")
-DSK="$T/a.dsk" DSKB=build/cpa-projet.dsk ORIC_KEYS_AT=400 ORIC_WARP=1 \
+DSK="$T/a.dsk" DSKB=build/cpa-projet.dsk ORIC_KEYS_AT=400 ORIC_WARP=1 ORIC_ATTENTE=6000 \
   ORIC_CFG="serial = 'modem'" tools/run_test.sh "$KEYS" 60000 "$T/o" >/dev/null 2>&1 || true
 kill $SRV 2>/dev/null || true
 python3 tools/screen.py "$T/o.mem" > "$T/screen.txt" 2>/dev/null || true

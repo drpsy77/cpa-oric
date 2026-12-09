@@ -22,17 +22,17 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 | HEX | 7 | 0 | 6 | 0 | 6 | **19** | 5 | **24** |
 | EDSPRITE | 14 | 5 | 51 | 8 | 6 | **84** | 21 | **105** |
 | VOIR | 0 | 10 | 3 | 0 | 6 | **19** | 12 | **31** |
-| USB | 28 | 10 | 38 | 28 | 12 | **116** | 27 | **143** |
+| USB | 28 | 10 | 41 | 28 | 12 | **119** | 28 | **147** |
 | ASM | 0 | 5 | 0 | 4 | 0 | **9** | 15 | **24** |
 | DEBUG | 21 | 5 | 28 | 9 | 12 | **75** | 13 | **88** |
-| *Applications* | *175* | *57* | *457* | *125* | *120* | ***934*** | *245* | ***1179*** |
+| *Applications* | *175* | *57* | *460* | *125* | *120* | ***937*** | *246* | ***1183*** |
 | Exemples | 7 | 10 | 27 | 64 | 6 | **114** | 17 | **131** |
-| Outillage PC | 7 | 15 | 39 | 150 | 21 | **232** | 53 | **285** |
-| **Total** | **234** | **87** | **709** | **391** | **225** | **1646** | **390** | **2036** |
+| Outillage PC | 7 | 15 | 39 | 154 | 21 | **236** | 53 | **289** |
+| **Total** | **234** | **87** | **712** | **395** | **225** | **1653** | **391** | **2044** |
 
-Points ajustés (indicatif, § 9) : 1 646 × 1,05 ≈ 1 728.
+Points ajustés (indicatif, § 9) : 1 653 × 1,05 ≈ 1 736.
 
-Nombre de fonctions comptées : 33 ILF, 17 EIF, 225 EI, 95 EO, 75 EQ.
+Nombre de fonctions comptées : 33 ILF, 17 EIF, 226 EI, 96 EO, 75 EQ.
 <!-- synthese:fin -->
 
 Lecture (comptage de référence) :
@@ -600,7 +600,7 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | VOIR.A03 | HIRES.INC : segment et cercle | `hires.inc` | 3 |
 | VOIR.A04 | HIRES.INC : écran texte au programme (LORES), texte, attributs, chargement et sauvegarde | `hires.inc` | 1 |
 
-### 4.7 USB, série et cassette (EXPORT, IMPORT, USBDIR, TERM, XFER, REMOTE, MKTAP, UNTAP, DIS)
+### 4.7 USB, série et cassette (EXPORT, IMPORT, TXTASCII, USBDIR, TERM, XFER, REMOTE, MKTAP, UNTAP, DIS)
 
 | Id | Fonction | Type | RET/FTR | DET | Cplx | PF |
 |---|---|---|---:|---:|---|---:|
@@ -630,6 +630,7 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | USB.T18 | UNTAP : liste des blocs d'un `.TAP` (synchronisation, rebut sauté, nom vide ou illisible, type, adresses, `/R`, bloc coupé) | EQ | 1 | 7 | F | 3 |
 | USB.T19 | UNTAP : extraction d'un bloc ou de tous (BASIC rendu en texte, notation `{hh}`, lignes vérifiées par recodage, reste du bloc en `.BIN`, code en `.BIN`, noms vides ou en double, ROM 1.0) | EO | 2 | 10 | M | 5 |
 | USB.T20 | DIS : code machine vers un source qu'ASM réassemble à l'identique (adresse de chargement, `/E`, vecteurs ; code suivi, données en `.asc`, `.dsb`, `.byt` ; étiquettes, `Lxxxx+n`, noms d'`ATMOS.SYM` déclarés ou en étiquette ; `.byt` pour l'absolu sur la page zéro et le code qui se chevauche) | EO | 2 | 12 | M | 5 |
+| USB.T21 | TXTASCII : texte du Mac ou de Windows mis en ASCII (jokers, destination ou fichier remplacé par `NOM.$$$`, laissé s'il n'y a rien à changer, R/O laissé, SYS gardé, compte des changements) ; même conversion par `IMPORT /T` et la copie en texte de CMDER | EI | 1 | 6 | F | 3 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -646,6 +647,7 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | USB.A11 | Dialogue Hayes : lignes du modem reconnues à leurs deux premières lettres (écho sauté), échappement `+++` encadré de silences, délais au compteur 50 Hz ; ligne de commande vidée et réponses en retard jetées avant `AT` | `acia_inc.s` | 1 |
 | USB.A12 | Programme BASIC rendu en texte comme `LIST`, avec le découpage du codage (chaîne, `DATA`, `REM`) ; chaque ligne recodée par la routine de MKTAP (`bcr_inc.s`) et comparée ; notation `{hh}` | `untap.s`, `bcr_inc.s` | 3 |
 | USB.A13 | Désassemblage réassemblable : suivi du code par une carte « à suivre » balayée (sans pile), instructions qui se chevauchent, cible au milieu d'une instruction, formes qu'ASM choisirait autrement (page zéro), cache d'enregistrements à correspondance directe (le fichier n'a pas à tenir en mémoire) | `dis.s` | 3 |
+| USB.A14 | Texte en ASCII : UTF-8 décodé octet par octet, repli sur Windows-1252 pour une suite invalide ou coupée, tables (Latin-1, signes typographiques, textes de plusieurs lettres), accents séparés et BOM retirés, LF seul et tabulation | `asc_inc.s` | 1 |
 
 ### 4.8 ASM
 
@@ -854,6 +856,7 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 | OUT.T53 | `passerelle.py` : fichiers de la passerelle (WireGuard du VPS et de la maison, Apache en lecture seule, services du démon et de la vitrine, mode d'emploi), clés gardées | EO | 1 | 9 | F | 4 |
 | OUT.T54 | `mk_lib.py` : bibliothèques précompilées `GRX.LIB` (`--verifie` : lien complet == xa, CP/A et `/O`) | EO | 2 | 4 | F | 4 |
 | OUT.T55 | `test_lib.sh` : programmes traduits par `GRX.LIB` (ASM.COM) == par les `.INC` (xa) | EO | 2 | 3 | F | 4 |
+| OUT.T57 | `test_txtascii.py` : TXTASCII.COM contre `ascii_oric` du serveur XFER et un modèle (deux codages, textes au hasard, jokers) | EO | 2 | 3 | F | 4 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -884,30 +887,30 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 <!-- mesures:debut -->
 | Composant | Fichiers | Code | Commentaires | Vides | Générées | % comment. | Octets produits | Code / PF | Octets / PF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 193 | 11 % | 42 933 | 33 | 117 |
+| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 204 | 11 % | 43 049 | 33 | 118 |
 | EDIT | 4 | 3 535 | 195 | 127 | 5 | 5 % | 8 704 | 50 | 123 |
 | GRAPHER + GRXASM | 26 | 16 563 | 1 367 | 510 | 0 | 8 % | 40 466 | 65 | 159 |
 | LOGO | 12 | 9 450 | 627 | 319 | 853 | 6 % | 20 005 | 48 | 102 |
-| CMDER | 3 | 7 299 | 368 | 225 | 0 | 5 % | 18 025 | 81 | 200 |
+| CMDER | 3 | 7 305 | 368 | 225 | 0 | 5 % | 18 689 | 81 | 208 |
 | HEX | 3 | 1 621 | 96 | 63 | 0 | 6 % | 3 840 | 85 | 202 |
 | EDSPRITE | 4 | 5 018 | 299 | 146 | 0 | 6 % | 10 460 | 60 | 125 |
 | VOIR | 7 | 1 481 | 191 | 65 | 0 | 11 % | 3 353 | 78 | 176 |
-| USB | 40 | 10 011 | 942 | 368 | 0 | 9 % | 22 014 | 86 | 190 |
+| USB | 44 | 10 708 | 1 027 | 398 | 0 | 9 % | 24 585 | 90 | 207 |
 | ASM | 4 | 3 041 | 153 | 86 | 70 | 5 % | 7 322 | 338 | 814 |
 | DEBUG | 4 | 2 427 | 135 | 87 | 0 | 5 % | 6 490 | 32 | 87 |
 | Exemples | 36 | 1 174 | 77 | 61 | 0 | 6 % | 244 | 10 | 2 |
-| Outillage PC | 211 | 15 322 | 2 040 | 1 201 | 0 | 12 % | — | 66 | — |
-| **Total** | 424 | 89 028 | 7 977 | 3 829 | 3 121 | 8 % | 183 856 | 54 | 112 |
+| Outillage PC | 216 | 16 278 | 3 184 | 1 377 | 0 | 16 % | — | 69 | — |
+| **Total** | 433 | 90 687 | 9 206 | 4 035 | 3 132 | 9 % | 187 207 | 55 | 113 |
 
 Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, chargeur d'amorçage 768 ; le reste : les commandes `.COM` du système. Exemples : HELLO et GTEST seulement (les `.GRX` et `.LOG` sont interprétés) ; données binaires des exemples (`.ANI`, `.HIZ`, `.SPR`, `.GIF`) : 71 815 octets.
 
 | Composant | Documentation (lignes) | Aide de HELP (entrées) | Doc / PF | Commits |
 |---|---:|---:|---:|---:|
-| Système et commandes | 1 828 | 88 | 5,0 | 129 |
+| Système et commandes | 1 872 | 89 | 5,1 | 132 |
 | EDIT | 94 | 19 | 1,3 | 14 |
-| GRAPHER + GRXASM | 1 157 | 75 | 4,5 | 48 |
+| GRAPHER + GRXASM | 1 169 | 75 | 4,6 | 49 |
 | LOGO | 350 | 67 | 1,8 | 26 |
-| CMDER | 234 | 26 | 2,6 | 19 |
+| CMDER | 235 | 26 | 2,6 | 19 |
 | HEX | 34 | 10 | 1,8 | 4 |
 | EDSPRITE | 171 | 13 | 2,0 | 8 |
 | VOIR | 78 | — | 4,1 | 13 |
@@ -915,16 +918,16 @@ Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, 
 | ASM | 63 | 17 | 7,0 | 7 |
 | DEBUG | 40 | 17 | 0,5 | 3 |
 | Exemples | 0 | — | 0,0 | 30 |
-| Outillage PC | 368 | — | 1,6 | 180 |
-| Transverse (projet) | 2 801 | — | — | 146 |
-| Traduction anglaise (docs/en) | 3 305 | — | — | 76 |
-| **Total** | 10 603 | 345 | 6,4 | 310 |
+| Outillage PC | 369 | — | 1,6 | 186 |
+| Transverse (projet) | 2 919 | — | — | 151 |
+| Traduction anglaise (docs/en) | 3 356 | — | — | 79 |
+| **Total** | 10 830 | 346 | 6,6 | 316 |
 
 Lignes de documentation : lignes non vides de `docs/*.md` (`manuel.md` réparti par section), `README.md`, `CLAUDE.md` ; aide de HELP : entrées de `tools/gen_readme_txt.py`. Un commit compte pour chaque composant qu'il touche (la colonne ne s'additionne pas).
 
-Historique : 310 commits du 2026-10-04 au 2026-11-21.
+Historique : 316 commits du 2026-10-04 au 2026-12-05.
 
-Réutilisation : 63 347 lignes de code écrites dans `progs/`, 74 619 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
+Réutilisation : 64 024 lignes de code écrites dans `progs/`, 75 815 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
 <!-- mesures:fin -->
 
 ## 8. Qualité
@@ -1007,6 +1010,7 @@ Total 40 : facteur 0,65 + 0,01 × 40 = **1,05**.
 | 2026-11-20 | DIS | 0.9 | 1 638 | 386 | 2 024 | 307 | `DIS.COM` : code machine vers un source qu'ASM réassemble à l'identique (code suivi, étiquettes, noms d'`ATMOS.SYM`) ; tables partagées avec DEBUG (`dis_inc.s`) ; `test_dis.py` (tous les `.COM`, la ROM 1.1) |
 | 2026-11-20 | boucles en ligne | 0.9 | 1 638 | 389 | 2 027 | 308 | GRXASM : `FOR` et `REPEAT` de pas ou de compte constant et conditions de `IF` et `WHILE` traduits en ligne, sans `g_forok`, `g_forstep` ni `g_cmp` (un banc de 10 000 tours : 10,8 fois moins d'instructions) ; tests `boucles` et `cond` ; fond de la démonstration de la vitrine par table de couleurs |
 | 2026-11-20 | GRXPACK | 0.9 | 1 646 | 390 | 2 036 | 310 | `GRXPACK.COM` et `tools/grxpack.py` : programme `.GRX` compact pour l'interprété (commentaires, lignes vides, espaces inutiles), `/L n` pour retrouver la ligne de la source ; `test_grxpack.py` (même fichier que la référence, même `.COM` une fois traduit, même sortie interprétée) |
+| 2026-12-07 | TXTASCII | 0.9 | 1 653 | 391 | 2 044 | 316 | `TXTASCII.COM` : texte du Mac ou de Windows mis en ASCII (UTF-8 et Windows-1252, accents retirés, LF seul en CR LF, TAB en espace) ; même conversion par `/T` d'IMPORT et de CMDER (`asc_inc.s`) ; `test_txtascii.py` (même résultat que le serveur XFER) |
 
 ## 11. Comparaisons
 

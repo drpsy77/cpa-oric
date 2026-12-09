@@ -139,6 +139,7 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
     tools/test_mktap.sh              # MKTAP.COM == tools/mktap.py, then CLOAD under BASIC 1.1
     python3 tools/test_bas.py        # .BAS: mktap.py encoding == ROM 1.1 (simulated 6502)
     python3 tools/test_untap.py      # UNTAP.COM == tools/untap.py, BASIC round trip through mktap.py
+    python3 tools/test_txtascii.py   # TXTASCII.COM (asc_inc.s) == ascii_oric of xfer_server.py, both encodings, wildcards
     python3 tools/test_grxpack.py    # GRXPACK.COM == tools/grxpack.py; compact program == original (GRXASM, GRAPHER)
     python3 tools/test_help.py       # HELP.COM: each word leads to its page (fr, en; simulated 6502)
     python3 tools/test_dis.py        # DIS.COM: reassembled source (xa, ASM.COM) == file, .COMs and ROM 1.1
@@ -171,6 +172,7 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
 | `fp_inc.s` | in addition: `python3 tools/test_fp.py` |
 | MKTAP.COM, `tools/mktap.py`, `progs/bas_tab.s`, `progs/bcr_inc.s` | in addition: `tools/test_mktap.sh` (also runs `tools/test_bas.py`) and `python3 tools/test_untap.py` |
 | UNTAP.COM, `tools/untap.py` | in addition: `python3 tools/test_untap.py` (~3 min) |
+| TXTASCII.COM, `progs/asc_inc.s` (also in IMPORT and CMDER), `ascii_oric` of `tools/xfer_server.py` | in addition: `python3 tools/test_txtascii.py` (~1 min); for IMPORT and CMDER, an Oricutron trial of a `/T` copy (`ORIC_LOCI`) |
 | GRXPACK.COM, `tools/grxpack.py`, or the way GRAPHER and GRXASM read a line (spaces, `;`, a command with free text) | in addition: `python3 tools/test_grxpack.py` (long: each program is translated twice; `cas` or names as arguments for a targeted run) |
 | HELP.COM, `tools/gen_readme_txt.py` (help), a command added | in addition: `python3 tools/gen_readme_txt.py`, then `python3 tools/test_help.py` (~2 min; `--tout`: all the words) |
 | DIS.COM, `progs/dis_inc.s`, `progs/asm_tab.s`, `tools/atmos_sym.txt` | in addition: `python3 tools/test_dis.py` (~10 min; `.COM` names as arguments for a targeted run) |

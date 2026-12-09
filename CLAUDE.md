@@ -42,6 +42,7 @@ après `./build.sh`, `git status` montre si une image a changé.
     python3 tools/test_fs.py                             # fichiers : fin de fichier, ajout (6502 simulé)
     python3 tools/test_mou.py                            # souris du LOCI (mou_inc.s, 6502 simulé)
     python3 tools/test_untap.py                          # UNTAP (.TAP lus), aller-retour BASIC par MKTAP
+    python3 tools/test_txtascii.py                       # TXTASCII, asc_inc.s (texte en ASCII) == xfer_server.py
     python3 tools/test_dis.py                            # DIS : source réassemblé == fichier (.COM, ROM 1.1)
     python3 tools/test_dis65.py                          # dis65.py (PC) : source réassemblé == fichier, tables d'adresses
     python3 tools/test_grxopt.py [NOM...]                # grxopt.py (PC) : programme traduit allégé == original (long)

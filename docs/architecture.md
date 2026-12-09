@@ -137,6 +137,7 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
     tools/test_mktap.sh              # MKTAP.COM == tools/mktap.py, puis CLOAD sous BASIC 1.1
     python3 tools/test_bas.py        # .BAS : codage de mktap.py == ROM 1.1 (6502 simulé)
     python3 tools/test_untap.py      # UNTAP.COM == tools/untap.py, aller-retour BASIC par mktap.py
+    python3 tools/test_txtascii.py   # TXTASCII.COM (asc_inc.s) == ascii_oric de xfer_server.py, deux codages, jokers
     python3 tools/test_dis.py        # DIS.COM : source réassemblé (xa, ASM.COM) == fichier, .COM et ROM 1.1
     python3 tools/test_dis65.py      # dis65.py (PC) : source réassemblé == fichier ; tables : source décalé == original décalé
     python3 tools/test_grxopt.py     # grxopt.py (PC) : programme traduit allégé == original (affichage, mémoire, variables)
@@ -170,6 +171,7 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
 | `fp_inc.s` | en plus : `python3 tools/test_fp.py` |
 | MKTAP.COM, `tools/mktap.py`, `progs/bas_tab.s`, `progs/bcr_inc.s` | en plus : `tools/test_mktap.sh` (lance aussi `tools/test_bas.py`) et `python3 tools/test_untap.py` |
 | UNTAP.COM, `tools/untap.py` | en plus : `python3 tools/test_untap.py` (~3 min) |
+| TXTASCII.COM, `progs/asc_inc.s` (aussi dans IMPORT et CMDER), `ascii_oric` de `tools/xfer_server.py` | en plus : `python3 tools/test_txtascii.py` (~1 min) ; pour IMPORT et CMDER, essai Oricutron d'une copie `/T` (`ORIC_LOCI`) |
 | GRXPACK.COM, `tools/grxpack.py`, ou la lecture d'une ligne par GRAPHER et GRXASM (espaces, `;`, commande au texte libre) | en plus : `python3 tools/test_grxpack.py` (long : chaque programme est traduit deux fois ; `cas` ou des noms en argument pour un essai ciblé) |
 | HELP.COM, `tools/gen_readme_txt.py` (aide), une commande ajoutée | en plus : `python3 tools/gen_readme_txt.py`, puis `python3 tools/test_help.py` (~2 min ; `--tout` : tous les mots) |
 | DIS.COM, `progs/dis_inc.s`, `progs/asm_tab.s`, `tools/atmos_sym.txt` | en plus : `python3 tools/test_dis.py` (~10 min ; noms de `.COM` en argument pour un essai ciblé) |

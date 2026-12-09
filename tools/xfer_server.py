@@ -241,11 +241,16 @@ SPECIAL = {
 def ascii_oric(text):
     """Texte Unicode -> ASCII de l'Oric : accents et cédille retirés (é -> e,
     ç -> c), lettres liées dépliées (œ -> oe, æ -> ae), guillemets et tirets
-    typographiques simplifiés ; ce qui reste hors ASCII devient « ? »."""
+    typographiques simplifiés, accents séparés (textes décomposés du Mac)
+    retirés ; ce qui reste hors ASCII devient « ? ». TXTASCII, IMPORT /T et
+    CMDER font de même sur l'Oric (progs/asc_inc.s, tools/test_txtascii.py)
+    pour le Latin-1, le Windows-1252 et les signes de SPECIAL."""
     out = []
     for ch in text:
         if ch in SPECIAL:
             out.append(SPECIAL[ch])
+        elif 0x300 <= ord(ch) < 0x370:
+            pass
         elif ord(ch) < 128:
             out.append(ch)
         else:

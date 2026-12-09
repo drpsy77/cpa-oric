@@ -65,7 +65,7 @@ NOTATION_EN = [
 PAGES = [
  ("AIDE", "CP/A 0.9 - AIDE", ["HELP"], [
   ("HELP mot", "la page d'une commande ou d'un sujet : HELP COPY, HELP DIS (le debut du mot suffit)"),
-  ("FICHIERS", "DIR DIRS TYPE ERA REN COPY STAT SET"),
+  ("FICHIERS", "DIR DIRS TYPE ERA REN COPY STAT SET TXTASCII"),
   ("DISQUES", "B: FORMAT DISKCOPY"),
   ("ECRAN", "CLS PAPER INK PAGE VER SPLIT TEXT GCLS GSAVE GLOAD VOIR VSYNC"),
   ("SCRIPTS", "DO XDO AUTO.BAT ECHO PAUSE PUT"),
@@ -83,7 +83,7 @@ PAGES = [
   ("GRAPHER", "dessin et jeux (HELP GRAPHER mot : HELP GRAPHER PLOT) ; GRXASM GRXPACK"),
   ("LOGO", "LOGO LOGOTR (HELP LOGO mot : HELP LOGO REPETE)"),
  ], []),
- ("FICHIERS", "FICHIERS", ["DIR", "DIRS", "TYPE", "ERA", "REN", "COPY", "STAT", "SET"], [
+ ("FICHIERS", "FICHIERS", ["DIR", "DIRS", "TYPE", "ERA", "REN", "COPY", "STAT", "SET", "TXTASCII"], [
   ("DIR [afn]", "liste des fichiers"),
   ("DIRS [afn]", "idem, fichiers SYS compris"),
   ("TYPE fic", "affiche un texte"),
@@ -92,6 +92,7 @@ PAGES = [
   ("COPY src [dst]", "copie, jokers admis : COPY *.COM B:, COPY *.TXT *.BAK, COPY B:*.LOG"),
   ("STAT [d:][afn]", "taille : enreg., blocs de 2 Ko, octets ; At : R protege, S systeme ; seul : place libre"),
   ("SET afn [opt]", "attributs : RO RW SYS DIR (sans opt : les affiche)"),
+  ("TXTASCII afn [dst]", "texte du Mac ou de Windows en ASCII : accents retires, LF seul -> CR LF, TAB -> espace ; sans dst : le fichier est remplace"),
   ("CMDER [d:][afn]", "gestionnaire de fichiers plein ecran : trier, filtrer, marquer, voir, copier... (HELP CMDER)"),
   ("DIRS *.COM", "tous, caches (SYS) compris"),
  ], []),
@@ -166,7 +167,7 @@ PAGES = [
   ("^I ^W ^Z", "autre colonne / echanger / plein ecran"),
   ("CMDER USB:[ch]", "cle du LOCI (A: USB: : 2 colonnes) ; RETURN entre, .. remonte ; fixe le repertoire courant"),
   ("/R", "(USB) repertoires seuls"),
-  ("/T", "(copie de la cle) LF seul -> CR LF, TAB -> espace"),
+  ("/T", "(copie de la cle) texte en ASCII : accents retires, LF seul -> CR LF, TAB -> espace"),
   ("haut bas", "fichier precedent / suivant"),
   ("<- ->", "page precedente / suivante (aussi SHIFT haut / bas)"),
   ("< >", "premier / dernier fichier (aussi CTRL haut / bas)"),
@@ -192,7 +193,7 @@ PAGES = [
   ("EXPORT fic [nom]", "fic -> cle (nom : par defaut fic, minuscules gardees)"),
   ("EXPORT afn [dos]", "jokers : chaque fichier sous son nom, dans le dossier dos"),
   ("IMPORT nom [fic]", "cle -> fic (par defaut : nom coupe a 8.3 ; B: seul : sur B:)"),
-  ("/T", "(IMPORT) texte : LF seul -> CR LF, TAB -> espace"),
+  ("/T", "(IMPORT) texte en ASCII, comme TXTASCII"),
   ("USBDIR [ch]", "liste ; /S : supports"),
   ("DOS/X *.DSK", "depuis le repertoire courant ; jokers"),
   ("..  /X  2:/X", "parent ; racine ; cle 2: (0: LOCI)"),
@@ -471,7 +472,7 @@ PAGES = [
 PAGES_EN = [
  ("HELP", "CP/A 0.9 - HELP", [], [
   ("HELP word", "the page of a command or of a topic: HELP COPY, HELP DIS (the start of the word is enough)"),
-  ("FILES", "DIR DIRS TYPE ERA REN COPY STAT SET"),
+  ("FILES", "DIR DIRS TYPE ERA REN COPY STAT SET TXTASCII"),
   ("DISKS", "B: FORMAT DISKCOPY"),
   ("SCREEN", "CLS PAPER INK PAGE VER SPLIT TEXT GCLS GSAVE GLOAD VOIR VSYNC"),
   ("SCRIPTS", "DO XDO AUTO.BAT ECHO PAUSE PUT"),
@@ -489,7 +490,7 @@ PAGES_EN = [
   ("GRAPHER", "drawing and games (HELP GRAPHER word: HELP GRAPHER PLOT); GRXASM GRXPACK"),
   ("LOGO", "LOGO LOGOTR (HELP LOGO word: HELP LOGO REPEAT)"),
  ], []),
- ("FILES", "FILES", ["DIR", "DIRS", "TYPE", "ERA", "REN", "COPY", "STAT", "SET"], [
+ ("FILES", "FILES", ["DIR", "DIRS", "TYPE", "ERA", "REN", "COPY", "STAT", "SET", "TXTASCII"], [
   ("DIR [afn]", "list of files"),
   ("DIRS [afn]", "same, SYS files included"),
   ("TYPE file", "shows a text"),
@@ -498,6 +499,7 @@ PAGES_EN = [
   ("COPY src [dst]", "copy, wildcards allowed: COPY *.COM B:, COPY *.TXT *.BAK, COPY B:*.LOG"),
   ("STAT [d:][afn]", "size: records, 2 KB blocks, bytes; At: R read-only, S system; alone: free space"),
   ("SET afn [opt]", "attributes: RO RW SYS DIR (no opt: shows them)"),
+  ("TXTASCII afn [dst]", "text from a Mac or Windows to ASCII: accents removed, LF alone -> CR LF, TAB -> space; no dst: the file is replaced"),
   ("CMDER [d:][afn]", "full-screen file manager: sort, filter, mark, view, copy... (HELP CMDER)"),
   ("DIRS *.COM", "all of them, hidden (SYS) included"),
  ], []),
@@ -572,7 +574,7 @@ PAGES_EN = [
   ("^I ^W ^Z", "other panel / swap / full screen"),
   ("CMDER USB:[path]", "the LOCI's stick (A: USB:: 2 panels); RETURN enters, .. goes up; leaves the current directory"),
   ("/R", "(USB) directories only"),
-  ("/T", "(copy from the stick) LF alone -> CR LF, TAB -> space; menu Copy as text"),
+  ("/T", "(copy from the stick) text to ASCII: accents removed, LF alone -> CR LF, TAB -> space; menu Copy as text"),
   ("up down", "previous / next file"),
   ("<- ->", "previous / next page (also SHIFT up / down)"),
   ("< >", "first / last file (also CTRL up / down)"),
@@ -598,7 +600,7 @@ PAGES_EN = [
   ("EXPORT file [name]", "file -> stick (name: file by default, lower case kept)"),
   ("EXPORT afn [dir]", "wildcards: each file under its name, in folder dir"),
   ("IMPORT name [file]", "stick -> file (default: name cut to 8.3; B: alone: on B:)"),
-  ("/T", "(IMPORT) text: LF alone -> CR LF, TAB -> space"),
+  ("/T", "(IMPORT) text to ASCII, as TXTASCII does"),
   ("USBDIR [path]", "list; /S: devices"),
   ("DIR/X *.DSK", "from the current directory; wildcards"),
   ("..  /X  2:/X", "parent; root; stick 2: (0: LOCI)"),

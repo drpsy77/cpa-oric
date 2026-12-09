@@ -167,7 +167,7 @@ disque build/cpa.dsk build/cpa-en.dsk --ro --sys $SYS_CACHES $INCS --rw files/ed
 # protégés et visibles, les exemples modifiables (ASM HELLO réécrit
 # HELLO.COM, LOGO réécrit DEMO.LOG).
 BASE="$P/CPA.BNK $P/TYPE.COM $P/ERA.COM $P/REN.COM $P/SET.COM $P/STAT.COM $P/COPY.COM $P/HELP.COM
-  $P/FORMAT.COM $P/DISKCOPY.COM $P/XDO.COM $P/EXPORT.COM $P/IMPORT.COM $P/USBDIR.COM $P/USBMOUNT.COM
+  $P/FORMAT.COM $P/DISKCOPY.COM $P/XDO.COM $P/EXPORT.COM $P/IMPORT.COM $P/TXTASCII.COM $P/USBDIR.COM $P/USBMOUNT.COM
   $P/TERM.COM $P/XFER.COM $P/REMOTE.COM $P/CMDER.COM files/usbcd.bat"
 # Chacune s'ouvre sur son accueil : AUTO.BAT (CLS, TYPE ACCUEIL.TXT) et
 # files/accueil/NOM/accueil.txt, modifiables et visibles (effacer AUTO.BAT

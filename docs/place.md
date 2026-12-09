@@ -70,8 +70,10 @@ multiple de 2 048) :
   GRX.INC (12 492 octets sur la disquette, CR LF, marques `;@` et messages compris) prend 7
   blocs, 1 844 octets libres dans le dernier ; GRX.LIB (32 174, 32 115 en anglais) prend
   16 blocs, 594 octets libres dans le dernier. HELP (13 113) prend 7 blocs, 1 223 octets libres dans le dernier (12 931 en anglais, 7
-  blocs). CMDER (18 025) prend 9 blocs, 407 octets libres dans le dernier ;
-  EXPORT, IMPORT, USBDIR 2 blocs chacun (le code commun de `loci_inc.s` : ~1,7 Ko) ;
+  blocs). CMDER (18 689) prend 10 blocs, 1 791 octets libres dans le dernier (le
+  texte en ASCII de `asc_inc.s`, ~690 octets, lui a fait passer le seuil des 9 blocs) ;
+  EXPORT, IMPORT, USBDIR 2 blocs chacun (le code commun de `loci_inc.s` : ~1,7 Ko ; IMPORT,
+  4 075 avec `asc_inc.s`, est à 21 octets du seuil, 33 en anglais) ; TXTASCII (1 877) 1 bloc ;
   USBMOUNT (4 032) prend 2 blocs, 64 octets libres (87 en anglais) ; MKTAP (4 079)
   aussi, à 17 octets près (57 en anglais). EDSPRITE (8 967) prend
   5 blocs, 1 273 octets libres dans le dernier. Les disquettes se spécialisent plutôt

@@ -6,8 +6,8 @@
 
 Full-screen file manager: one or two panels, disks A: to D: and the LOCI's USB stick. A list
 you can sort and filter, marking, View, Copy, Move, Rename, Erase, Attributes, exact sizes;
-copying with a single drive; on the stick, Duplicate and Mount. A `.COM` (17,727 bytes,
-9 blocks), nothing resident. It is first of all a
+copying with a single drive; on the stick, Duplicate and Mount. A `.COM` (18,523 bytes,
+10 blocks), nothing resident. It is first of all a
 tool for listing and sorting; to copy a whole disk, DISKCOPY is faster.
 
 ## 1. Starting it
@@ -192,8 +192,9 @@ After every operation: directory (or directories) read again, cursor kept on the
 EXPORT and IMPORT: `^Z` removed when sending, added on arrival, names brought down to 8 + 3
 with `_` for a forbidden character, `.DSK` refused when sending, file on the stick replaced
 without asking). Towards the stick, the answer `USB:dir` is relative to the USB panel's
-directory (or, without one, to CP/A's current directory); `USB:` alone: that directory. `/T` at the end of the Copy answer (or `Copy as text...`) turns a lone LF into
-CR LF and a tab (TAB) into a space. Move from a disk to the stick, not the other way. No
+directory (or, without one, to CP/A's current directory); `USB:` alone: that directory. `/T` at the end of the Copy answer (or `Copy as text...`) turns the text into ASCII, as TXTASCII does
+(`docs/en/manuel.md`: accents removed, other characters simplified, lone LF into CR LF,
+tab into a space; library `progs/asc_inc.s`). Move from a disk to the stick, not the other way. No
 attributes on the stick (`USB stick : no attributes`), no copy of a whole directory. On the
 stick, files only (`Files only` for a directory):
 

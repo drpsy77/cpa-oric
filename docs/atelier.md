@@ -150,7 +150,7 @@ l'imprimante, deux disquettes et la fin d'une disquette, et finit par « OK : l'
 Cette procédure a été essayée de bout en bout sur un Linux vierge (Ubuntu 24.04 sur PC). Sur le
 Pi, seules les durées changent : comptez quelques minutes pour compiler Oricutron, et plusieurs
 minutes pour `test_asm.sh` (environ 1 min 20 s sur le PC de Claude) et `test_logo.sh` (environ
-20 min ; `run_test.sh` attend l'émulateur 5 min au plus).
+20 min ; `run_test.sh` attend l'émulateur 5 min au plus, `ORIC_ATTENTE` en dixièmes de seconde pour changer : 10 min pour `test_xfer.sh`).
 
 Quand le correctif de test change (`tools/oricutron-testhook.patch`), il faut recompiler
 Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
@@ -180,6 +180,7 @@ Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
 | `python3 tools/grx_colig.py FICHIER.GRX` | passe un `.GRX` de l'ancien ordre des tableaux à deux dimensions (ligne, colonne) au nouveau (colonne, ligne) ; `--voir` montre sans écrire ; une seule fois par fichier |
 | `python3 tools/test_fs.py` | système de fichiers (6502 simulé, quelques secondes) : fin de fichier rendue à chaque lecture, ajout après la fin, position et taille, pour 100, 128 et 256 enregistrements |
 | `python3 tools/test_mou.py` | souris du LOCI (`progs/mou_inc.s`, 6502 et LOCI simulés, quelques secondes) : sans LOCI, départ, mouvements tirés au hasard pour chaque sensibilité contre un calcul en Python, boutons, molette, réglage gardé dans `0:CPA.MOU`, fin |
+| `python3 tools/test_txtascii.py [n]` | TXTASCII.COM dans le 6502 simulé (~1 min) : caractères couverts en UTF-8 et en Windows-1252 contre `ascii_oric` de `xfer_server.py`, caractères hors couverture, fins de ligne, suites UTF-8 coupées, n textes au hasard contre un modèle, fichier remplacé ou laissé, destination, jokers ; vaut pour `asc_inc.s`, que IMPORT et CMDER incluent |
 | `python3 tools/test_fdc.py` | pilote disque face à un contrôleur qui ne répond plus (6502 simulé, ~15 s) : `disk_read` et `disk_write` doivent échouer, jamais déclarer l'accès bon |
 | `python3 tools/mkdisk.py repare IMAGE SORTIE` | réécrit une image saine dans une autre (SORTIE obligatoire), au format de l'image (80 pistes, ou 42 pour une ancienne, avant `conv`), par exemple après Clock Signal, qui en réécrivant une piste ne garde que deux des trois `$A1` de chaque synchronisation (la disquette paraît alors vide à Oricutron et au LOCI) |
 | `python3 tools/gen_readme_txt.py` | régénère README.TXT (court) et les pages compressées de HELP.COM, avec leurs mots (`--verifie` : n'écrit rien, erreur si elles ne sont pas à jour ; `build.sh` le lance) |
