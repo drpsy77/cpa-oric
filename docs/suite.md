@@ -10,7 +10,12 @@ Ordre fixé d'après `docs/vision.md` : créer, développer et compiler, publier
 **En cours** : les lots de la revue du projet (`docs/revue.md` : sûreté des fichiers,
 documents, dépôt, optimisations).
 
-**Tâche suivante : spécifier le dessin assisté** (point 1 ci-dessous), l'outil de dessin
+**Tâche suivante : le rogue-like et ce qu'il demande**, dans cet ordre : EDSOUND
+(`docs/son.md` § 2.1 ; le joueur de séquences `progs/snd_inc.s` est écrit), les commandes de
+son de GRAPHER (`docs/son.md` § 2.2), `RUN` minimal (`docs/grapher.md` § 16), puis le jeu
+(point 2 ci-dessous).
+
+**Puis : spécifier le dessin assisté** (point 1 ci-dessous), l'outil de dessin
 graphique en HIRES, au clavier et à la souris du LOCI (`progs/mou_inc.s`, en points :
 `mo_unit` 0 ; EDSPRITE en est le premier usage, `docs/edsprite.md` § 3.1).
 
@@ -48,7 +53,8 @@ du banc à réparer d'abord).
      banc avant de la garder.
 2. **GRAPHER, plateforme de développement** (bibliothèques précompilées `GRX.LIB` :
    `docs/grapher.md` § 12 et § 15)
-   - Phases d'un jeu (`RUN`), à décider : `docs/grapher.md` § 17.
+   - Phases d'un jeu : `RUN` minimal (CHAIN et fichiers de données), `docs/grapher.md`
+     § 16 ; la version qui garde variables et écran attend (§ 17).
    - Gros programme envisagé : un **rogue-like** (sprites, niveaux tirés au hasard, une
      dizaine de monstres, armes, butin). Estimation : 500 à 550 lignes, 12 à 15 Ko de
      `.GRX` ; tables des monstres et des objets dans des fichiers de données (`LOAD`),
@@ -56,13 +62,15 @@ du banc à réparer d'abord).
      traduit : `.COM` de 20 à 23 Ko, ~15 Ko de tableaux libres, `.ASM` de ~130 Ko pendant
      l'assemblage. Bon cas d'essai pour la limite de 20 Ko et pour `RUN` : la génération
      d'un niveau, programme à part, écrit le niveau dans des fichiers de données que le
-     jeu relit.
-   - **Son** (décidé, rien codé) : GRAPHER n'a aucune commande de son (seul le bip d'un
-     `INPUT` refusé, `rz_bip` d'`ARR.INC`). Commandes à spécifier avant tout code (notes,
-     bruit, durées, attente, son en cours ; s'inspirer de LOGO sans sa lourdeur, point 6).
-     Interprété et traduit par la fonction 116 du BDOS ; avec `GRXASM /O`, `snd.s`
-     (~600 octets) rejoint le socle `ORIC.INC` (`docs/oric-basic.md` § 4 ; aujourd'hui un
-     bip seulement). Place : `docs/place.md`.
+     jeu relit. **Décidé** : écrit en GRAPHER (pas en LOGO), traduit ; le jeu en LORES
+     (tuiles `TMAP`, sprites `SSHOW`, dessinés dans EDSPRITE), le HIRES pour l'écran titre
+     et l'écran de fin seulement (image chargée, que LOGO peut dessiner) ; pas d'éditeur
+     d'écran ; phases (titre, génération du niveau, jeu, fin) reliées par `RUN` minimal ;
+     bruitages et ambiance par `SFX` (`tools/sons/donjon.txt`), une voix par rôle. Méthode :
+     n'ajouter d'avance que `RUN` et le son, écrire le jeu avec l'existant et noter chaque
+     gêne, qui fait la suite de GRAPHER.
+   - **Son** : `docs/son.md` (joueur de séquences écrit ; EDSOUND et commandes de
+     GRAPHER à écrire ; pour `GRXASM /O`, le joueur rejoint le socle `ORIC.INC`).
    - Savoir si un fichier existe sans le charger (`FOUND` ne vaut qu'après `LOAD` ou
      `BLOAD`) : une fonction du genre `EXIST("NOM")`, ou une commande qui pose `FOUND`, à
      décider.

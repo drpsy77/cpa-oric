@@ -1,0 +1,57 @@
+; Sons d'un rogue-like : source de tools/mksfx.py
+; note bruit volume durée gl-h gl-v
+
+SON PAS         ; pas du héros : tic
+  -    20  6  1
+FIN
+
+SON EPEE        ; coup d'épée : souffle qui s'ouvre
+  -     2 12  2
+  -     5 11  2
+  -     9  9  3  0 -40
+FIN
+
+SON TOUC        ; monstre touché : note grave qui chute
+  FA3   -  13  7  30 -24
+FIN
+
+SON BLES        ; héros blessé : choc, puis grave qui s'éteint
+  SOL2  15 14  3
+  FA#2  -  14  9  6 -22
+FIN
+
+SON OR          ; or ramassé : arpège montant
+  DO5   -  12  2
+  MI5   -  12  2
+  SOL5  -  12  2
+  DO6   -  12  9  0 -24
+FIN
+
+SON POTI        ; potion bue : glissé montant
+  RE#4  -  11 13  -9
+  70    -  11  5  0 -40
+FIN
+
+SON PORT        ; porte : frottement, puis clac
+  -    28  8  5
+  -     3 13  1
+  -     3  9  2  0 -60
+FIN
+
+SON ESCA        ; escalier : descente glissée
+  LA4   -  12 30  9 -6
+FIN
+
+SON MORT        ; mort du héros : trois notes qui tombent
+  DO4   -  14 12  0 -8
+  SOL#3 -  14 12  0 -8
+  DO3   -  14 14  4 0
+  550   -  14 26  6 -9
+FIN
+
+SON GOUT        ; ambiance : gouttes d'eau, en boucle
+  LA#6  -   9  4 -3 -36
+  -     -   0 90
+  FA#6  -   7  4 -3 -30
+  -     -   0 140
+BOUCLE

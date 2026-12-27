@@ -1254,17 +1254,23 @@ interpreted it displays what the `.ref` expects (apart from the line number).
 
 - Characters animated at the 50 Hz rate (rippling water), without touching the map.
 - `HSHOW` to the dot across (sprite shifted by 0 to 5 dots, one more column).
+- **`RUN NAME [p...]`**, minimal: the program ends and starts another program by CHAIN
+  (BDOS function 47); the state goes through data files that the next phase reads back (a
+  game is saved that way anyway). The screen is lost, the next program is loaded again.
+  Syntax to be proposed before coding.
+- **Sound**: `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING(v)`, `NOTE(octave, note)`
+  (`docs/son.md` § 2.2, in French).
 
 ## 17. Open questions
 
-- **Game phases** (`RUN NAME [p...]`): the program hands over to another `.GRX` or translated
-  `.COM`, keeping variables, arrays and screen (LORES, HIRES, sprites). When interpreted, only
-  the text is replaced (it must fit below the arrays). When translated: the variables in a
-  fixed area common to all the `.COM`s (stored as in the interpreter), the arrays already
-  below `$9D60`, a loader copied to `$9F00` that reads the `.COM` at `$0500` and jumps to it
-  without resetting the variables; each phase keeps its libraries. Still to choose: the name
-  (`RUN` or `CHAIN`); how a phase declares the arrays it receives (an identical `DIM`
-  accepted without clearing, or `COMMON`).
+- **Game phases**, beyond the minimal `RUN` (§ 16): handing over while keeping variables,
+  arrays and screen (LORES, HIRES, sprites). When interpreted, only the text would be
+  replaced (it must fit below the arrays). When translated: the variables in a fixed area
+  common to all the `.COM`s (stored as in the interpreter), the arrays already below
+  `$9D60`, a loader copied to `$9F00` that reads the `.COM` at `$0500` and jumps to it
+  without resetting the variables; each phase keeps its libraries; a phase declares the
+  arrays it receives with an identical `DIM` accepted without clearing, or with `COMMON`.
+  To be done only if the rogue-like shows that the minimal `RUN` is not enough.
 - If `SSHOW` walking through the file is too slow for the last sprites: a table of positions
   built at load time.
 - Later: sprites that bring their own colour ("attribute" cells in the file, placed as they

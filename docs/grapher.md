@@ -1297,17 +1297,23 @@ qu'attend le `.ref` (au numéro de ligne près).
 
 - Caractères animés au rythme du 50 Hz (l'eau qui ondule), sans toucher à la carte.
 - `HSHOW` au point près en largeur (sprite décalé de 0 à 5 points, une colonne de plus).
+- **`RUN NOM [p...]`**, minimal : le programme finit et lance un autre programme par CHAIN
+  (fonction 47 du BDOS) ; l'état passe par des fichiers de données que la phase suivante
+  relit (une partie se sauvegarde de toute façon ainsi). L'écran est perdu, le programme
+  suivant est rechargé. Syntaxe à proposer avant de coder.
+- **Son** : `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING(v)`, `NOTE(octave, note)`
+  (`docs/son.md` § 2.2).
 
 ## 17. Questions ouvertes
 
-- **Phases d'un jeu** (`RUN NOM [p...]`) : le programme passe la main à un autre `.GRX` ou
-  `.COM` traduit en gardant variables, tableaux et écran (LORES, HIRES, sprites). En
-  interprété, seul le texte est remplacé (il doit tenir sous les tableaux). En traduit : les
-  variables dans une zone fixe commune à tous les `.COM` (rangées comme dans
-  l'interpréteur), les tableaux déjà sous `$9D60`, un chargeur recopié en `$9F00` qui lit le
-  `.COM` en `$0500` et y saute sans remettre les variables à 0 ; chaque phase garde ses
-  bibliothèques. Restent à choisir : le nom (`RUN` ou `CHAIN`) ; comment une phase déclare
-  les tableaux qu'elle reçoit (un `DIM` identique accepté sans effacer, ou `COMMON`).
+- **Phases d'un jeu**, au-delà du `RUN` minimal (§ 16) : passer la main en gardant
+  variables, tableaux et écran (LORES, HIRES, sprites). En interprété, seul le texte serait
+  remplacé (il doit tenir sous les tableaux). En traduit : les variables dans une zone fixe
+  commune à tous les `.COM` (rangées comme dans l'interpréteur), les tableaux déjà sous
+  `$9D60`, un chargeur recopié en `$9F00` qui lit le `.COM` en `$0500` et y saute sans
+  remettre les variables à 0 ; chaque phase garde ses bibliothèques ; une phase déclare les
+  tableaux qu'elle reçoit par un `DIM` identique accepté sans effacer, ou par `COMMON`. À
+  faire seulement si le rogue-like montre que le `RUN` minimal ne suffit pas.
 
 - Si le parcours du fichier par `SSHOW` est trop lent pour les derniers sprites : table des
   positions construite au chargement.

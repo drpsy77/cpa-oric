@@ -114,8 +114,8 @@ D'après `docs/vision.md`. Ce qui n'est pas dans cette liste attend (`docs/suite
 | Atelier créatif : sprites et caractères | fait (EDSPRITE, `SPR.INC`) |
 | Atelier créatif : tuiles | fait (`TILESET`, `TMAP`, `TILE`, `TFONT`) |
 | Atelier créatif : dessin assisté | à spécifier |
-| GRAPHER plateforme : phases d'un jeu (`RUN`) | à décider |
-| GRAPHER plateforme : son | à spécifier |
+| GRAPHER plateforme : phases d'un jeu (`RUN`) | décidé (`docs/grapher.md` § 16), à écrire |
+| GRAPHER plateforme : son | joueur de séquences écrit (`progs/snd_inc.s`) ; EDSOUND et commandes spécifiés, à écrire (`docs/son.md`) |
 | GRAPHER plateforme : un jeu complet fait sur l'Oric (le rogue-like) | à écrire |
 | Pont vers l'Oric de base : `.TAP` autonome | fait (`MKTAP`, `GRXASM /O`) |
 | Pont vers l'Oric de base : lire les `.TAP` (UNTAP, DIS) | fait (`docs/oric-basic.md` § 5) |

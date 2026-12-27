@@ -114,6 +114,7 @@ rituel familier, c'est la première chose qu'on remarque. Cela tient à la conce
 | `docs/grapher.md` | GRAPHER |
 | `docs/cmder.md` | CMDER |
 | `docs/edsprite.md` | EDSPRITE, l'éditeur de sprites et de caractères |
+| `docs/son.md` | son : joueur de séquences, fichiers `.SFX`, EDSOUND et commandes de GRAPHER (spécification de travail) |
 | `docs/en/` | les cinq documents ci-dessus en anglais, ainsi que la vision, l'architecture, la clé USB, le modem WiFi et la console à distance |
 | `docs/vision.md` | but de CP/A, public, principes, ce qu'il n'est pas, la 1.0 |
 | `docs/architecture.md` | couches, contrat d'interface (BIOS, BDOS, page 2), carte mémoire, conventions |
