@@ -390,7 +390,7 @@ Python 3 de la bibliothèque standard seulement (rien à installer sur le Mac).
 - **Démon** : `tools/remote.py serve [--port 2324] [--http 8040] [--lent]
   [--spectateurs ADRESSES] [--max-spectateurs N]` attend l'Oric, tient la copie de l'écran, sert l'interface
   locale. Un nouvel appel de l'Oric remplace le précédent. `--spectateurs` (adresses ou
-  réseaux, séparés par des virgules : `10.77.0.1`, `192.168.2.0/24`) : les clients venus
+  réseaux, séparés par des virgules : `10.78.0.1`, `192.168.2.0/24`) : les clients venus
   de là regardent seulement (§ 9.6). `--lent` : un octet toutes les 25 ms vers l'Oric (essai ;
   inutile avec le LOCI comme avec Oricutron, dont le modem garde ce qui arrive).
 - **Touches** : celles qui attendent partent d'un coup (1 024 au plus), chacune `$FE k` ;
@@ -711,7 +711,7 @@ HTTPS et ne laisse passer que la lecture ; la box n'ouvre aucun port.
 
     navigateur --HTTPS--> Apache (VPS) --WireGuard--> démon (Pi 400) :8040 --> Oric
 
-    python3 tools/passerelle.py --vps NOM [--chemin /cpa/] [--reseau 10.77.0]
+    python3 tools/passerelle.py --vps NOM [--chemin /cpa/] [--reseau 10.78.0]
                                 [--utilisateur pi] [--depot /home/pi/cpa-oric]
 
 écrit dans `logs/passerelle/` (pas versionné : les clés ne quittent pas la machine) les
@@ -719,11 +719,11 @@ fichiers à copier et `LISEZMOI.txt`, les commandes dans l'ordre. Clés WireGuar
 par le script (X25519, RFC 7748, vérifiées contre `wg pubkey`), gardées dans
 `cles.json` : relancer le script ne les change pas.
 
-- **Tunnel** : WireGuard entre le VPS (`10.77.0.1`) et la machine du démon
-  (`10.77.0.2`), avec une clé partagée en plus, ouvert par la maison
+- **Tunnel** : WireGuard entre le VPS (`10.78.0.1`) et la machine du démon
+  (`10.78.0.2`), avec une clé partagée en plus, ouvert par la maison
   (`PersistentKeepalive = 25`) : aucune redirection de port sur la box ; le VPS écoute
-  en UDP 51820. `10.77.0` plutôt que `10.8.0`, pris par OpenVPN par défaut.
-- **Démon** (`cpa-remote.service`) : `remote.py serve --spectateurs 10.77.0.1` : tout
+  en UDP 51820. `10.78.0` plutôt que `10.8.0`, pris par OpenVPN par défaut.
+- **Démon** (`cpa-remote.service`) : `remote.py serve --spectateurs 10.78.0.1` : tout
   ce qui arrive du tunnel est en lecture seule (§ 9.1), quel que soit le réglage
   d'Apache, et ne peut pas se faire passer pour l'Oric.
 - **Vitrine** (`cpa-vitrine.service`, § 9.5) sur la même machine, pour que les
@@ -733,8 +733,8 @@ par le script (X25519, RFC 7748, vérifiées contre `wg pubkey`), gardées dans
 
         RedirectMatch ^/cpa$ /cpa/
         <Location /cpa/>
-            ProxyPass http://10.77.0.2:8040/ timeout=30 retry=5
-            ProxyPassReverse http://10.77.0.2:8040/
+            ProxyPass http://10.78.0.2:8040/ timeout=30 retry=5
+            ProxyPassReverse http://10.78.0.2:8040/
             <LimitExcept GET HEAD>
                 Require all denied
             </LimitExcept>

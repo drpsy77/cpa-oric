@@ -14,7 +14,7 @@ servie sur GET /) et à la ligne de commande ci-dessous.
         gardés) : version, commit, paramètres, appels, chaque cycle qui
         change l'écran (durées), attentes dépassées, trames refusées, et un
         bilan par minute. Aussi lisible par HTTP : /journal?n=200, /version.
-        --spectateurs 10.77.0.1,192.168.2.0/24 : ces clients (la passerelle
+        --spectateurs 10.78.0.1,192.168.2.0/24 : ces clients (la passerelle
         qui publie la page sur Internet) ne font que regarder : touches,
         coller, reset, journal et version refusés (403), appel de l'Oric
         refusé ; chacun compté par son adresse réelle (X-Forwarded-For de la

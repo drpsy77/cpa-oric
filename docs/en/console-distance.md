@@ -394,7 +394,7 @@ Python 3 standard library only (nothing to install on the Mac).
 - **Daemon**: `tools/remote.py serve [--port 2324] [--http 8040] [--lent]
   [--spectateurs ADDRESSES] [--max-spectateurs N]` waits for the Oric, keeps the copy of
   the screen, serves the local interface. A new call from the Oric replaces the previous
-  one. `--spectateurs` (addresses or networks, separated by commas: `10.77.0.1`,
+  one. `--spectateurs` (addresses or networks, separated by commas: `10.78.0.1`,
   `192.168.2.0/24`): clients coming from there only watch (§ 9.6). `--lent`: one byte
   every 25 ms towards the Oric (test; useless with the LOCI as with Oricutron, whose
   modem keeps what arrives).
@@ -711,7 +711,7 @@ lets reading through; the home router opens no port.
 
     browser --HTTPS--> Apache (VPS) --WireGuard--> daemon (Pi 400) :8040 --> Oric
 
-    python3 tools/passerelle.py --vps NAME [--chemin /cpa/] [--reseau 10.77.0]
+    python3 tools/passerelle.py --vps NAME [--chemin /cpa/] [--reseau 10.78.0]
                                 [--utilisateur pi] [--depot /home/pi/cpa-oric]
 
 writes into `logs/passerelle/` (not versioned: the keys do not leave the machine) the
@@ -719,11 +719,11 @@ files to copy and `LISEZMOI.txt`, the commands in order. WireGuard keys computed
 script (X25519, RFC 7748, checked against `wg pubkey`), kept in `cles.json`: running the
 script again does not change them.
 
-- **Tunnel**: WireGuard between the VPS (`10.77.0.1`) and the daemon's machine
-  (`10.77.0.2`), with a pre-shared key on top, opened from home
+- **Tunnel**: WireGuard between the VPS (`10.78.0.1`) and the daemon's machine
+  (`10.78.0.2`), with a pre-shared key on top, opened from home
   (`PersistentKeepalive = 25`): no port forwarding on the router; the VPS listens on UDP
-  51820. `10.77.0` rather than `10.8.0`, taken by OpenVPN by default.
-- **Daemon** (`cpa-remote.service`): `remote.py serve --spectateurs 10.77.0.1`: everything
+  51820. `10.78.0` rather than `10.8.0`, taken by OpenVPN by default.
+- **Daemon** (`cpa-remote.service`): `remote.py serve --spectateurs 10.78.0.1`: everything
   arriving through the tunnel is read-only (§ 9.1), whatever Apache's setting, and cannot
   pretend to be the Oric.
 - **Showcase** (`cpa-vitrine.service`, § 9.5) on the same machine, so that the spectators
@@ -733,8 +733,8 @@ script again does not change them.
 
         RedirectMatch ^/cpa$ /cpa/
         <Location /cpa/>
-            ProxyPass http://10.77.0.2:8040/ timeout=30 retry=5
-            ProxyPassReverse http://10.77.0.2:8040/
+            ProxyPass http://10.78.0.2:8040/ timeout=30 retry=5
+            ProxyPassReverse http://10.78.0.2:8040/
             <LimitExcept GET HEAD>
                 Require all denied
             </LimitExcept>

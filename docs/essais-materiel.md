@@ -290,7 +290,7 @@ question nomme bien le fichier), retapé et lancé à la scène de spectacle sui
 
 **Console à distance, passerelle** (`docs/console-distance.md` § 9.6 ; démon
 `2026-11-03.1` sur simon) : `tools/passerelle.py --vps NOM`, puis les étapes de
-`logs/passerelle/LISEZMOI.txt`. Depuis le VPS : `ping 10.77.0.2`, `curl` de `/ecran`
+`logs/passerelle/LISEZMOI.txt`. Depuis le VPS : `ping 10.78.0.2`, `curl` de `/ecran`
 (`lecture_seule`), `POST /touches` en 403. Depuis le téléphone en 4G (hors du WiFi) :
 `https://NOM/cpa/` montre l'Oric, sans boutons, « en direct, lecture seule - 1 en
 ligne » ; la page de la maison (`http://10.0.0.39:8040`) dit « 1 spect. » et garde le

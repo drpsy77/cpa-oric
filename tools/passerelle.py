@@ -4,7 +4,7 @@
 machine du démon, Apache en lecture seule, services du démon et de la vitrine.
 
     tools/passerelle.py --vps NOM [--chemin /cpa/] [--port-wg 51820]
-                        [--reseau 10.77.0] [--utilisateur pi]
+                        [--reseau 10.78.0] [--utilisateur pi]
                         [--depot /home/pi/cpa-oric] [--http 8040]
                         [--sortie logs/passerelle]
 
@@ -99,7 +99,7 @@ def main(args):
         print("X25519 faux : arret")
         return 1
     ici = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    o = {"vps": None, "chemin": "/cpa/", "port-wg": "51820", "reseau": "10.77.0",
+    o = {"vps": None, "chemin": "/cpa/", "port-wg": "51820", "reseau": "10.78.0",
          "utilisateur": "pi", "depot": None, "http": "8040",
          "sortie": os.path.join(ici, "logs", "passerelle")}
     i = 0
