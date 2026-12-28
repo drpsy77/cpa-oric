@@ -133,6 +133,8 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
     tools/test_lib.sh                # GRX.LIB (precompiled): same translated programs as through the .INCs
     tools/test_exemples_en.sh        # translated .GRX examples: same code as the originals
     python3 tools/test_fp.py         # decimals (progs/fp_inc.s) against an exact calculation
+    python3 tools/test_snd.py        # sound player (progs/snd_inc.s) == model of mksfx.py (simulated 6502)
+    python3 tools/test_edsound.py    # EDSOUND: random keys against a model, listening, files (simulated 6502)
     python3 tools/test_anim.py       # .HIZ pictures and .ANI animations (h_unz, VOIR)
     python3 tools/pf_mesure.py --ecrire   # measurements and totals of docs/points-de-fonction.md
     python3 tools/test_fichiers.py   # EDIT, GRAPHER: disk full, R/O, RESET during writing
@@ -185,6 +187,8 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
 | GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`), `hires.inc`, `oric.inc` | in addition: `tools/test_grapher.sh` (and `LANGUE=en` if a message changes), `tools/test_inc.sh`, `tools/test_oric.sh`, Oricutron trial of the `.GRX` examples (drawing) |
 | EDIT (opening, saving), `fil.inc`, `src/fs.s`, `src/disk.s` | in addition: `python3 tools/test_fichiers.py` (~10 min; `--vite` for a looser sweep); for `src/disk.s`, also `python3 tools/test_fdc.py` |
 | `progs/mou_inc.s` (LOCI mouse) | in addition: `python3 tools/test_mou.py` (a few seconds) |
+| `progs/snd_inc.s`, `tools/mksfx.py` | in addition: `python3 tools/test_snd.py` and `python3 tools/test_edsound.py` |
+| EDSOUND.COM | in addition: `python3 tools/test_edsound.py` (~30 s) and `python3 tools/test_fichiers.py EDSOUND` |
 | VOIR.COM, `hires.inc` (`h_unz`), `anim.inc`, `lzhir.py` | in addition: `python3 tools/test_anim.py` (pictures and animations in the simulated 6502) |
 | Before a release commit, or on request | everything |
 
@@ -305,7 +309,7 @@ decided), without narrative, without discussion dates, without "Pierre said". Th
 | planned next steps | `docs/suite.md` |
 | space reserves | `docs/place.md` |
 | internal workings of the system | `docs/systeme.md` |
-| user guide of a program | `docs/en/manuel.md`, or its reference (`logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`) |
+| user guide of a program | `docs/en/manuel.md`, or its reference (`logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`) |
 | implementation choices of a program | "Mise en œuvre" (Implementation) section of its reference |
 | trials on the real hardware | `docs/essais-materiel.md` (read only when needed) |
 | help on the Oric | `tools/gen_readme_txt.py` (HELP.COM, README.TXT) |
@@ -322,7 +326,7 @@ decided), without narrative, without discussion dates, without "Pierre said". Th
   `docs/points-de-fonction.md` (§ 2.4) are updated; nothing is narrated.
 - `README.md` (English) and `README.fr.md` (French) go together: a change to one
   is carried over to the other. The same holds for the documents translated in `docs/en/`: the
-  user documents (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`) and five
+  user documents (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`) and five
   internal ones (`architecture.md`, `vision.md`, `usb.md`, `console-distance.md`,
   `loci-modem-wifi.md`); the others are in French only. `python3 tools/check_en.py`
   reports a translation that is lagging behind (headings, tables, examples).

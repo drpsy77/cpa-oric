@@ -36,12 +36,13 @@ après `./build.sh`, `git status` montre si une image a changé.
 ## Tester
 
     tools/smoke_test.sh                                  # chaîne complète (avec Oricutron)
-    tools/test_asm.sh                                    # ASM.COM == xa, octet par octet
+    tools/test_asm.sh [NOM...]                           # ASM.COM == xa, octet par octet (en parallèle)
     tools/test_inc.sh                                    # .INC allégés == originaux
     tools/test_lib.sh [NOM...]                           # GRX.LIB (#lib) == .INC, programmes traduits
     python3 tools/test_fs.py                             # fichiers : fin de fichier, ajout (6502 simulé)
     python3 tools/test_mou.py                            # souris du LOCI (mou_inc.s, 6502 simulé)
     python3 tools/test_snd.py                            # joueur de sons (snd_inc.s, 6502 simulé) == modèle de mksfx.py
+    python3 tools/test_edsound.py                        # EDSOUND : frappes au hasard contre un modèle, écoute, fichiers
     python3 tools/test_untap.py                          # UNTAP (.TAP lus), aller-retour BASIC par MKTAP
     python3 tools/test_txtascii.py                       # TXTASCII, asc_inc.s (texte en ASCII) == xfer_server.py
     python3 tools/test_dis.py                            # DIS : source réassemblé == fichier (.COM, ROM 1.1)

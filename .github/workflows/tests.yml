@@ -47,11 +47,13 @@ jobs:
       - name: ASM.COM == xa
         run: tools/test_asm.sh
 
-      - name: Fichiers, pilote disque, souris, décimaux
+      - name: Fichiers, pilote disque, souris, sons, décimaux
         run: |
           python3 tools/test_fs.py
           python3 tools/test_fdc.py
           python3 tools/test_mou.py
+          python3 tools/test_snd.py
+          python3 tools/test_edsound.py
           python3 tools/test_fp.py
 
       - name: Bibliothèques .INC

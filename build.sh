@@ -149,6 +149,8 @@ ASM_EX="$P/HELLO.COM $P/GTEST.COM build/src/HELLO.ASM build/src/GTEST.ASM"
 # commandes de base, MEM/POKE/GO, les bibliothèques, EDIT.CFG et HOSTS
 # (modifiables) ;
 # DIR montre les applications, et un nouveau programme y apparaît de lui-même.
+# DUN.SFX (modifiable) : des sons pour EDSOUND (python3 tools/mksfx.py
+# tools/sons/donjon.txt files/dun.sfx) ;
 # DUN.SPR (modifiable) : des tuiles pour EDSPRITE (vitrine de la console à
 # distance, tools/vitrine.py).
 SYS_CACHES="$P/CPA.BNK $P/ATMOS.SYM $P/TYPE.COM $P/ERA.COM $P/REN.COM $P/SET.COM $P/STAT.COM $P/COPY.COM
@@ -159,7 +161,7 @@ for f in $P/*.COM files/readme.txt; do
   case " $(echo $SYS_CACHES $SYS_AILLEURS) " in *" $f "*) ;; *) SYS_VISIBLES="$SYS_VISIBLES $f" ;; esac
 done
 disque build/cpa.dsk build/cpa-en.dsk --ro --sys $SYS_CACHES $INCS --rw files/edit.cfg files/hosts \
-  --ro --dir $SYS_VISIBLES --rw files/dun.spr
+  --ro --dir $SYS_VISIBLES --rw files/dun.spr files/dun.sfx
 
 # Disquettes par usage : chacune démarre seule et porte ses outils. Les
 # commandes de base, la clé USB, TERM, XFER et REMOTE y sont protégées et cachées
@@ -181,14 +183,14 @@ theme() {   # theme NOM NOM_EN "visibles" "cachés en plus" "exemples"
 # fabriquées par tools/anim_demos.py et gardées dans files/anim/ (pas de
 # Pillow ici) ; DEMO enchaîne tout
 theme anim anim "$P/VOIR.COM $P/VSYNC.COM" \
-  "$P/GRAPHER.COM $P/GRXASM.COM $P/GRXPACK.COM $P/ASM.COM $P/EDSPRITE.COM $P/MKTAP.COM $P/UNTAP.COM $P/DIS.COM $P/ATMOS.SYM $INCS" \
+  "$P/GRAPHER.COM $P/GRXASM.COM $P/GRXPACK.COM $P/ASM.COM $P/EDSPRITE.COM $P/EDSOUND.COM $P/MKTAP.COM $P/UNTAP.COM $P/DIS.COM $P/ATMOS.SYM $INCS" \
   "files/anim/CUBE.ANI files/anim/BALLE.ANI files/anim/VAISSEAU.ANI files/anim/LOGO.HIZ files/anims.grx files/demo.bat"
 # Logo : la plateforme LOGO seule
 theme logo logo "$P/LOGO.COM $P/LOGOTR.COM" "$P/VOIR.COM" \
   "files/demo.log files/eliza.log files/eliza2.log files/tracarre.log files/trasinus.log files/trasinxx.log files/fleches.log"
 # Exemples : ceux de GRAPHER et d'ASM, visibles ; leurs outils cachés
 theme exemples examples "" \
-  "$P/VOIR.COM $P/GRAPHER.COM $P/GRXASM.COM $P/GRXPACK.COM $P/EDSPRITE.COM $P/MKTAP.COM $P/UNTAP.COM $P/DIS.COM $P/ATMOS.SYM $P/ASM.COM $P/DEBUG.COM $P/HEX.COM $P/MEM.COM $P/POKE.COM $P/GO.COM $INCS" \
+  "$P/VOIR.COM $P/GRAPHER.COM $P/GRXASM.COM $P/GRXPACK.COM $P/EDSPRITE.COM $P/EDSOUND.COM $P/MKTAP.COM $P/UNTAP.COM $P/DIS.COM $P/ATMOS.SYM $P/ASM.COM $P/DEBUG.COM $P/HEX.COM $P/MEM.COM $P/POKE.COM $P/GO.COM $INCS" \
   "$GRX_EX $ASM_EX"
 # Notes : écrire du texte (et l'envoyer)
 theme notes notes "" "$P/VOIR.COM" ""

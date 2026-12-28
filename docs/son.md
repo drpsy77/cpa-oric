@@ -3,14 +3,14 @@
 Le son d'un jeu est fait de **bruitages et de courtes séquences** (hauteur qui glisse,
 volume qui tombe, arpège rapide, bruit), pas d'une mélodie à une note. Trois pièces : un
 joueur de séquences sous l'interruption (`progs/snd_inc.s`), un éditeur sur l'Oric
-(EDSOUND) et des commandes de GRAPHER. Ordre de travail : le joueur (fait), EDSOUND, les
+(EDSOUND) et des commandes de GRAPHER. Ordre de travail : le joueur et EDSOUND (faits), les
 commandes de GRAPHER, puis `RUN` et le rogue-like (`docs/suite.md`).
 
 ## 1. Fait : le joueur de séquences (`progs/snd_inc.s`)
 
 Bibliothèque incluse par un programme (686 octets, ni page zéro ni tampon), essayée par
 `python3 tools/test_snd.py` (6502 simulé) : les registres de l'AY sont comparés trame par
-trame au modèle de `tools/mksfx.py`. Elle n'est encore incluse par aucun programme.
+trame au modèle de `tools/mksfx.py`. EDSOUND l'inclut.
 
 - Un son est une suite de **pas de 8 octets**, joués à 50 Hz sous l'IRQ pendant que le
   programme continue ; une voix de l'AY par son (0 à 2), un nouveau son sur une voix
@@ -54,64 +54,15 @@ l'enveloppe). `tools/sons/donjon.txt` : dix sons pour le rogue-like (pas, épée
 touché, blessure, or, potion, porte, escalier, mort, gouttes en boucle), à régler à
 l'oreille.
 
-## 2. Décidé, pas encore fait
+## 2. EDSOUND, commandes de GRAPHER
 
-### 2.1 EDSOUND.COM (même nom en français et en anglais)
+### 2.1 Fait : EDSOUND.COM
 
-Éditeur plein écran des `.SFX`, sur le modèle d'EDSPRITE (`docs/edsprite.md`) : un son à
-la fois, sur une voix.
+Éditeur plein écran des `.SFX`, essayé avec le même joueur que les jeux : `docs/edsound.md`.
+`DUN.SFX` sur `cpa.dsk` vient de `tools/sons/donjon.txt`
+(`python3 tools/mksfx.py tools/sons/donjon.txt files/dun.sfx`).
 
-     0|  Fichier Edit Son Pas Vue            A
-     1|  Pas Note Brt Vol Dur Gl-h Gl-v DONJON
-     2|   1  DO 5  --  12   2    0    0 >OR
-     3|   2  MI 5  --  12   2    0    0  EPEE
-     4|   3  SOL5  --  12   2    0    0  PORTE
-     5|   4  DO 6  --  12   6    0   -2  MORT
-     6|   5  fin                         GOUT
-    20|                                  1/5
-    21|                                  4 pas
-    22|                                  0,24 s
-    23|                                  voix 1
-    26|  ESP:jouer RET:d'ici Z-M:notes ^I:liste
-    27|  pas 2 Note  octave 5                 *
-
-- **Deux zones** : la grille des pas (saisie) et la liste des sons (sélection), `^I` de
-  l'une à l'autre.
-- **Colonne Note** : clavier de piano sur la rangée du bas (`Z S X D C V G B H N J M` =
-  do, do#, ré... si), chiffres de l'octave, DEL : pas de note ; la note tapée s'entend
-  aussitôt. Des chiffres posent une période quelconque, `+` et `-` désaccordent d'une
-  unité. La colonne affiche le nom si la période est exactement celle d'une note, sinon le
-  nombre.
-- **Colonne Brt** : période 0 à 31, DEL : pas de bruit. **Autres colonnes** : nombre tapé,
-  ou `+` / `-`.
-- **Écoute** : ESPACE joue le son entier, RETURN à partir du pas du curseur ; voix d'essai
-  (0 à 2) au choix. Le dernier pas est `fin` ou `boucle`.
-- **Touches communes** : `^Z ^X ^C ^V` sur le pas (grille) ou le son entier (liste),
-  `^N ^O ^S ^Q`, menus par FUNCT.
-- **Menus** : Fichier (comme EDSPRITE) ; Edit ; Son (nouveau, dupliquer, renommer,
-  supprimer, avancer, reculer) ; Pas (insérer, supprimer, transposer d'un demi-ton ou
-  d'une octave) ; Vue (jouer avec un fond : un autre son en boucle sur une autre voix).
-- **Sûreté** : enregistrement par `NOM.$$$` puis renommage, comme EDIT et EDSPRITE.
-- **`EDSOUND.CFG`**, en texte comme `EDIT.CFG`, cherché sur le lecteur du `.SFX` puis sur
-  `A:` : la ligne `NOTES DO DO# RE RE# MI FA FA# SOL SOL# LA LA# SI` donne les douze noms
-  (trois caractères au plus). Sans le fichier : `DO` sur les disquettes françaises, `C`
-  sur les anglaises. Surcoût prévu : 0,6 à 0,9 Ko (la lecture d'`EDIT.CFG` fait environ
-  600 octets dans EDIT).
-- Le joueur est `snd_inc.s`, le même que dans les jeux : ce qu'on entend dans l'éditeur est
-  ce que joue le programme.
-- Taille prévue : 9 à 12 Ko (EDSPRITE : 10,5 Ko).
-- **Mise en œuvre prévue** : reprendre d'`progs/edsprite.s` le démarrage (mode SPLIT
-  quitté et rendu, adresses des lignes, `B_MENUBAR`), la boucle et l'aiguillage des touches
-  (`dispatch`, tables `cv_`, `av_`, `mv_`, codes de menu `$81`...), la ligne d'état et les
-  questions (`st_*`, `ask`, `ask_yn`, `parse_num`, `ask_name`), la mémoire (`mem_ins`,
-  `mem_del`, `copy_to`), les fichiers (`load_file`, `save_file`, `parse_name`, `k_open`,
-  `k_saveas`, `k_quit`), le curseur (`blink`, `cur_off`, `cur_hide`) ; messages dans
-  `progs/msg/fr/edsound.msg` et `progs/msg/en/edsound.msg`. `./build.sh` assemble tout
-  `progs/*.s` ; une commande nouvelle doit avoir son mot dans HELP
-  (`tools/gen_readme_txt.py`, contrôlé par `build.sh`) et sa place sur les disquettes ;
-  essais de fichiers dans `tools/test_fichiers.py`, comme EDSPRITE.
-
-### 2.2 Commandes de GRAPHER
+### 2.2 Décidé, pas encore fait : commandes de GRAPHER
 
 | Commande | Effet |
 |---|---|
@@ -143,4 +94,5 @@ réservé à 0).
 
 - Partition : une note plus courte ou plus longue que le son de l'instrument le coupe-t-elle,
   ou le dernier pas tient-il jusqu'à la note suivante ?
-- Les dix sons de `tools/sons/donjon.txt` sont à régler à l'oreille, sur l'Oric.
+- Les dix sons de `tools/sons/donjon.txt` sont à régler à l'oreille, sur l'Oric
+  (`EDSOUND DUN`).

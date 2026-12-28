@@ -76,7 +76,8 @@ une archive), ou se construisent par `./build.sh`.
   traduit un programme de l'une à l'autre) et **GRAPHER**, un petit
   langage de dessin et de jeux (sprites en mode texte, cartes de tuiles plus grandes que
   l'écran, défilement compris), interprété ou traduit en
-  assembleur, avec **EDSPRITE**, un éditeur plein écran de ses sprites et caractères ;
+  assembleur, avec **EDSPRITE**, un éditeur plein écran de ses sprites et caractères,
+  et **EDSOUND**, un éditeur de bruitages ;
   `GRXPACK` retire commentaires et espaces inutiles d'un programme qui reste interprété.
   `GRXASM JEU /O` fait d'un jeu traduit un `.TAP` qui tourne sur tout Oric, sans CP/A
   (`CLOAD""`) : des exemples prêts dans `build/tap/`.
@@ -114,6 +115,7 @@ rituel familier, c'est la première chose qu'on remarque. Cela tient à la conce
 | `docs/grapher.md` | GRAPHER |
 | `docs/cmder.md` | CMDER |
 | `docs/edsprite.md` | EDSPRITE, l'éditeur de sprites et de caractères |
+| `docs/edsound.md` | EDSOUND, l'éditeur de sons |
 | `docs/son.md` | son : joueur de séquences, fichiers `.SFX`, EDSOUND et commandes de GRAPHER (spécification de travail) |
 | `docs/en/` | les cinq documents ci-dessus en anglais, ainsi que la vision, l'architecture, la clé USB, le modem WiFi et la console à distance |
 | `docs/vision.md` | but de CP/A, public, principes, ce qu'il n'est pas, la 1.0 |

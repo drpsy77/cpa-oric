@@ -75,7 +75,8 @@ them in an archive), or build them with `./build.sh`.
   translates a program from one to the other) and **GRAPHER**, a small
   language for drawings and games (text-mode sprites, tile maps larger than the
   screen, scrolling), interpreted or translated into assembly, with **EDSPRITE**, a
-  full-screen editor for its sprites and characters; `GRXPACK` strips comments and
+  full-screen editor for its sprites and characters, and **EDSOUND**, a sound effect
+  editor; `GRXPACK` strips comments and
   useless spaces from a program that stays interpreted. `GRXASM GAME /O` makes a translated
   game a `.TAP` that runs on any Oric without CP/A (`CLOAD""`): ready-made examples in
   `build/tap/`.
@@ -115,6 +116,7 @@ The user documents, the vision, the architecture, the USB stick, the WiFi modem 
 | [`docs/en/grapher.md`](docs/en/grapher.md) | GRAPHER |
 | [`docs/en/cmder.md`](docs/en/cmder.md) | CMDER |
 | [`docs/en/edsprite.md`](docs/en/edsprite.md) | EDSPRITE, the sprite and character editor |
+| [`docs/en/edsound.md`](docs/en/edsound.md) | EDSOUND, the sound editor |
 | `docs/son.md` | sound: sequence player, `.SFX` files, EDSOUND and GRAPHER commands (working specification, in French) |
 | [`docs/en/console-distance.md`](docs/en/console-distance.md) | remote console: the Mac types and reads in place of the Oric's keyboard and screen (REMOTE, `tools/remote.py`, protocol, showcase, read-only publishing; animated diagram: `docs/en/console-distance.html`) |
 | [`docs/en/vision.md`](docs/en/vision.md) | what CP/A is for, who it is for, principles, what it is not, version 1.0 |

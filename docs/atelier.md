@@ -161,7 +161,7 @@ Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
 |---|---|
 | `./build.sh` | construit le système disque `build/cpa_sys.bin` et `build/progs/*.COM` (en français), `build/cpa_sys_en.bin` et `build/progs-en/*.COM` (en anglais), `CPA.BNK` dans les deux (banques de la fenêtre, découpées par `tools/mkbnk.py`), `build/cpa.dsk`, `build/cpa-en.dsk`, et les `.sym` ; affiche les marges des deux systèmes et des banques |
 | `tools/smoke_test.sh` | vérifie toute la chaîne (construction + émulateur), dont l'usage à deux disquettes : `GRXASM CARTE /C` sur `cpa-projet.dsk` en B:, bibliothèques lues sur A: ; la fin de la disquette (copie d'un fichier de 640 Ko, blocs au-delà de 255) et le refus d'une disquette sans étiquette du format |
-| `tools/test_asm.sh` | ASM.COM doit redonner exactement les octets de `xa` |
+| `tools/test_asm.sh [NOM...]` | ASM.COM doit redonner exactement les octets de `xa` (tous les programmes, en parallèle, ou ceux nommés) |
 | `python3 tools/test_fp.py [n]` | `progs/fp_inc.s` (décimaux) dans un 6502 simulé, comparé à un calcul exact |
 | `tools/test_logo.sh` | LOGO.COM : scénarios `tools/logo_tests/*.log` comparés aux `.ref` (texte, images) ; `REF=1` réécrit les références |
 | `tools/run_test.sh TOUCHES TRAME SORTIE` | émulateur piloté : frappe, vidage, capture |
@@ -180,6 +180,8 @@ Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
 | `python3 tools/grx_colig.py FICHIER.GRX` | passe un `.GRX` de l'ancien ordre des tableaux à deux dimensions (ligne, colonne) au nouveau (colonne, ligne) ; `--voir` montre sans écrire ; une seule fois par fichier |
 | `python3 tools/test_fs.py` | système de fichiers (6502 simulé, quelques secondes) : fin de fichier rendue à chaque lecture, ajout après la fin, position et taille, pour 100, 128 et 256 enregistrements |
 | `python3 tools/test_mou.py` | souris du LOCI (`progs/mou_inc.s`, 6502 et LOCI simulés, quelques secondes) : sans LOCI, départ, mouvements tirés au hasard pour chaque sensibilité contre un calcul en Python, boutons, molette, réglage gardé dans `0:CPA.MOU`, fin |
+| `python3 tools/test_snd.py` | joueur de sons (`progs/snd_inc.s`, 6502 simulé) : registres de l'AY trame par trame contre le modèle de `tools/mksfx.py` |
+| `python3 tools/test_edsound.py [graine]` | EDSOUND dans un 6502 simulé (~30 s) : frappes au hasard contre un modèle, écran refait en partie == en entier, écoute, fichiers abîmés, `EDSOUND.CFG` |
 | `python3 tools/test_txtascii.py [n]` | TXTASCII.COM dans le 6502 simulé (~1 min) : caractères couverts en UTF-8 et en Windows-1252 contre `ascii_oric` de `xfer_server.py`, caractères hors couverture, fins de ligne, suites UTF-8 coupées, n textes au hasard contre un modèle, fichier remplacé ou laissé, destination, jokers ; vaut pour `asc_inc.s`, que IMPORT et CMDER incluent |
 | `python3 tools/test_fdc.py` | pilote disque face à un contrôleur qui ne répond plus (6502 simulé, ~15 s) : `disk_read` et `disk_write` doivent échouer, jamais déclarer l'accès bon |
 | `python3 tools/mkdisk.py repare IMAGE SORTIE` | réécrit une image saine dans une autre (SORTIE obligatoire), au format de l'image (80 pistes, ou 42 pour une ancienne, avant `conv`), par exemple après Clock Signal, qui en réécrivant une piste ne garde que deux des trois `$A1` de chaque synchronisation (la disquette paraît alors vide à Oricutron et au LOCI) |
@@ -201,7 +203,7 @@ Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
   py65 installés, `./build.sh`, puis les images du dépôt comparées à celles qui viennent
   d'être construites par leurs sommes (`build/disquettes.md5` ; une construction oubliée
   fait échouer la tâche), disquettes gardées 90 jours comme artefact, `test_asm.sh`,
-  `test_fs.py`, `test_fdc.py`, `test_mou.py`, `test_fp.py`, `test_inc.sh`, `test_grapher.sh` dans les deux
+  `test_fs.py`, `test_fdc.py`, `test_mou.py`, `test_snd.py`, `test_edsound.py`, `test_fp.py`, `test_inc.sh`, `test_grapher.sh` dans les deux
   langues. Restent à lancer chez soi : `smoke_test.sh` et tout ce qui demande Oricutron ou
   les ROM de l'Oric (`test_bas.py`), `test_logo.sh` et `test_lib.sh` (longs).
 - `.github/workflows/docs.yml` (« Documents ») : `check_en.py` quand un document change.

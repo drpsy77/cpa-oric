@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Sûreté des fichiers : scénarios d'enregistrement qui tournent mal, joués
-dans Oricutron (tools/run_test.sh), pour EDIT, EDSPRITE, GRAPHER (SAVE,
+dans Oricutron (tools/run_test.sh), pour EDIT, EDSPRITE, EDSOUND, GRAPHER (SAVE,
 BSAVE, BSAVE SCREEN) et GSAVE du système (banque IMG, CPA.BNK).
 
   python3 tools/test_fichiers.py [--vite] [--garde DOSSIER] [filtre...]
 
 Chaque scénario part d'une disquette préparée ici (tools/mkdisk.py : système,
-CPA.BNK, GRAPHER.COM, EDIT.COM, EDSPRITE.COM, EDIT.CFG, les programmes d'essai de
+CPA.BNK, GRAPHER.COM, EDIT.COM, EDSPRITE.COM, EDSOUND.COM, EDIT.CFG, les programmes d'essai de
 tools/fichiers_tests/, l'ancien fichier, et ce qu'il faut pour remplir le
 disque ou le répertoire), tape une commande, puis regarde la disquette
 (mkdisk check et diff, contenu du fichier visé) et l'écran (message).
@@ -38,6 +38,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
 sys.path.insert(0, ICI)
 import mkdisk as M          # noqa: E402
+import mksfx                # noqa: E402
 
 BUILD = os.path.join(RACINE, "build")
 ESSAIS = os.path.join(ICI, "fichiers_tests")
@@ -69,7 +70,8 @@ def disque(fichiers, libres=None, entrees_libres=None):
     for k in range(64):
         d.sec[M.SYS_LSN + k] = syst[k * 256:(k + 1) * 256]
     d.format_dir()
-    for f in ("progs/CPA.BNK", "progs/GRAPHER.COM", "progs/EDIT.COM", "progs/EDSPRITE.COM"):
+    for f in ("progs/CPA.BNK", "progs/GRAPHER.COM", "progs/EDIT.COM", "progs/EDSPRITE.COM",
+              "progs/EDSOUND.COM"):
         d.write_file(os.path.basename(f), open(os.path.join(BUILD, f), "rb").read())
         d.set_attr(os.path.basename(f), ro=True)
     d.write_file("EDIT.CFG", open(os.path.join(RACINE, "files/edit.cfg"), "rb").read())
@@ -306,6 +308,21 @@ def scenarios():
           nouveau=spr + bytes(-len(spr) % 128)),
         S("EDSPRITE RESET", "EDSPRITE", [("HEROS.SPR", spr, False)], es, "HEROS.SPR",
           "reset", ref="EDSPRITE normal"),
+    ]
+    # EDSOUND : même enregistrement ; + change le premier pas (une note)
+    sfx = mksfx.fichier(mksfx.lire(os.path.join(ICI, "sons", "donjon.txt")))
+    so = "EDSOUND BRUIT\n|+\x1cs|"
+    L += [
+        S("EDSOUND normal", "EDSOUND", [("BRUIT.SFX", sfx, False)], so, "BRUIT.SFX",
+          "nouveau", "enregistre", ref="EDSOUND normal"),
+        S("EDSOUND disque plein", "EDSOUND", [("BRUIT.SFX", sfx, False)], so,
+          "BRUIT.SFX", "ancien", "disque plein", libres=0),
+        S("EDSOUND repertoire plein", "EDSOUND", [("BRUIT.SFX", sfx, False)], so,
+          "BRUIT.SFX", "ancien", "repertoire plein", entrees=0),
+        S("EDSOUND fichier R/O", "EDSOUND", [("BRUIT.SFX", sfx, True)], so,
+          "BRUIT.SFX", "ancien", "fichier protege"),
+        S("EDSOUND RESET", "EDSOUND", [("BRUIT.SFX", sfx, False)], so, "BRUIT.SFX",
+          "reset", ref="EDSOUND normal"),
     ]
     return L
 

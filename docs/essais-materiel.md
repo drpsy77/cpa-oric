@@ -19,6 +19,17 @@ cela retienne la version 1.0.
 
 ### A. Exige le matériel
 
+**EDSOUND** (`docs/edsound.md`), sur `cpa.dsk` : le son n'a jamais été entendu sur un AY réel.
+
+- `EDSOUND DUN` : chacun des dix sons (CTRL → puis ESPACE) ; les régler à l'oreille et garder
+  le fichier (`EXPORT DUN.SFX`), qui remplacera `files/dun.sfx` ;
+- piano `Z` à `M` en colonne Note : la note part sans retard sensible, sans clic gênant entre
+  deux notes ; la répétition d'une touche tenue (`+`) reste fluide ;
+- GOUT en fond (menu Vue), les autres sons par-dessus : aucun ne coupe l'autre ;
+- volume 16 : la note tombe en un peu moins d'une seconde ;
+- ouvrir, enregistrer pendant qu'une boucle joue : silence, pas de note tenue ; après `^Q`,
+  silence et clavier normal.
+
 **Souris USB du LOCI dans EDSPRITE** (`docs/edsprite.md` § 3.1 ; souris branchée sur le
 LOCI, ou sur la Pi du banc oric-rpi) :
 

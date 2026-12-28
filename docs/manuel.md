@@ -1,8 +1,8 @@
 # CP/A — manuel
 
 Mode d'emploi de CP/A : commandes, programmes, programmation. GRAPHER et LOGO
-ont leur propre référence (`docs/grapher.md`, `docs/logo.md`), CMDER et EDSPRITE aussi
-(`docs/cmder.md`, `docs/edsprite.md`).
+ont leur propre référence (`docs/grapher.md`, `docs/logo.md`), CMDER, EDSPRITE et EDSOUND aussi
+(`docs/cmder.md`, `docs/edsprite.md`, `docs/edsound.md`).
 Contrat d'interface (table BIOS, fonctions du BDOS, carte mémoire) : `docs/architecture.md`.
 Sur l'Oric, `HELP` suivi d'une commande en donne le résumé (`HELP COPY`) ; `HELP` seul : la
 liste des pages.
@@ -59,6 +59,7 @@ Autres programmes de la disquette :
 - `HEX.COM fichier`, l'éditeur hexadécimal décrit plus bas.
 - `EDSPRITE.COM [NOM]`, l'éditeur plein écran des sprites et caractères `.SPR` de GRAPHER
   (`docs/edsprite.md`).
+- `EDSOUND.COM [NOM]`, l'éditeur plein écran des sons `.SFX` d'un jeu (`docs/edsound.md`).
 - `GRAPHER.COM NOM`, le petit langage de dessin des fichiers `.GRX` (exécuté), et
   `GRXASM.COM NOM` (ou `GRAPHER NOM /A`), qui le traduit en assembleur (en recopiant les routines utiles de `GRX.INC`, `HIRES.INC`...), avec ses exemples (`docs/grapher.md` § 14) ;
   `GRXASM NOM /O` en fait un `.TAP` pour un Oric seul, sans CP/A (socle `ORIC.INC`,
@@ -114,7 +115,7 @@ système (caché de DIR). La dernière ligne compte les fichiers, les protégés
 **128 fichiers par disquette.** Le répertoire (la table des fichiers, que liste `DIR` ; ce
 n'est pas un dossier : CP/A n'en a pas) a 128 entrées, une par fichier quelle que soit sa
 taille jusqu'à 32 Ko (au-delà, une entrée de plus par tranche de 32 Ko). Une disquette contient
-donc 128 fichiers au plus, même s'il reste de la place : EDIT, HEX, CMDER, EDSPRITE et GRAPHER répondent
+donc 128 fichiers au plus, même s'il reste de la place : EDIT, HEX, CMDER, EDSPRITE, EDSOUND et GRAPHER répondent
 alors `Repertoire plein`, et rien n'est écrit. Effacer des fichiers inutiles (`ERA`) ou passer
 sur une autre disquette.
 
@@ -279,7 +280,7 @@ tous les fichiers.
 rubriques. Tout y est **protégé** (R/O) : un `ERA *.*` ou un nom complété par ESC ne peut
 rien effacer. Pour remplacer une commande par une nouvelle version : `SET COPY.COM RW`, puis
 la copier. `DIR` y montre les applications (HELP, CMDER, EDIT, HEX, VOIR, VSYNC, GRAPHER,
-GRXASM, GRXPACK, EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT)
+GRXASM, GRXPACK, EDSPRITE, EDSOUND, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT)
 et README.TXT ; CPA.BNK (des parties du système chargées quand elles servent, ci-dessous), les
 commandes de base (TYPE, ERA, REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO),
 MEM, POKE, GO, le script USBCD.BAT, ATMOS.SYM (les noms de la ROM pour DIS), les huit bibliothèques (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, ORIC.INC) et EDIT.CFG (modifiable) y sont **cachés** (SYS) :
@@ -311,9 +312,9 @@ Les deux fichiers sont modifiables et visibles ; effacer `AUTO.BAT` supprime l'a
 
 | Image | Visibles (protégés) | En plus, cachés | Exemples modifiables |
 |---|---|---|---|
-| `build/cpa-anim.dsk` (la démonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, MKTAP, UNTAP, DIS, ATMOS.SYM, les huit bibliothèques | CUBE.ANI, BALLE.ANI, VAISSEAU.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
+| `build/cpa-anim.dsk` (la démonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, les huit bibliothèques | CUBE.ANI, BALLE.ANI, VAISSEAU.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
 | `build/cpa-logo.dsk` (LOGO) | EDIT, LOGO, LOGOTR | | DEMO.LOG, ELIZA.LOG, ELIZA2.LOG, TRACARRE.LOG, TRASINUS.LOG, TRASINXX.LOG, FLECHES.LOG |
-| `build/cpa-exemples.dsk` (exemples de GRAPHER et d'ASM) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, les huit bibliothèques | DESSIN.GRX, ECRAN.GRX, MOTIFS.GRX, ARDOISE.GRX, FLECHES.GRX, SERPENT.GRX, SCORES.GRX, SPRITES.GRX, HEROS.SPR, CARTE.GRX, TUILES.SPR, DEFILE.GRX, ROTSCROL.GRX, JEU.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
+| `build/cpa-exemples.dsk` (exemples de GRAPHER et d'ASM) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, les huit bibliothèques | DESSIN.GRX, ECRAN.GRX, MOTIFS.GRX, ARDOISE.GRX, FLECHES.GRX, SERPENT.GRX, SCORES.GRX, SPRITES.GRX, HEROS.SPR, CARTE.GRX, TUILES.SPR, DEFILE.GRX, ROTSCROL.GRX, JEU.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
 | `build/cpa-notes.dsk` (écrire) | EDIT | | |
 
 Sur toutes les quatre, en plus : AUTO.BAT, ACCUEIL.TXT (l'accueil).
@@ -1773,7 +1774,7 @@ Ce qui sert avant de modifier un programme. Le système : `docs/systeme.md`.
   ASM.COM doit être identique à xa ; `tools/test_oric.sh` essaie `/T`.
 - **HEX** écrit sur place (accès direct) ; quitter une fenêtre modifiée l'écrit.
 - **EDSPRITE** garde tout le fichier en mémoire et l'enregistre comme EDIT (`NOM.$$$`) ;
-  détails dans `docs/edsprite.md` § 6.
+  détails dans `docs/edsprite.md` § 6. **EDSOUND** fait de même (`docs/edsound.md` § 6).
 - **DEBUG** se place en `$8400-$9FFF` et abaisse le haut de la TPA (plafond `$02A9`).
 - **POKE, GO** tiennent en `$0500-$05FF` ; POKE décode tout avant d'écrire, depuis la page
   zéro (`$D0-$DD`).

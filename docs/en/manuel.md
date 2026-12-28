@@ -5,8 +5,8 @@
 > French (`docs/manuel.md`).
 
 User guide for CP/A: commands, programs, programming. GRAPHER and LOGO have their
-own reference (`grapher.md`, `logo.md`), and so do CMDER and EDSPRITE (`cmder.md`,
-`edsprite.md`). Interface contract
+own reference (`grapher.md`, `logo.md`), and so do CMDER, EDSPRITE and EDSOUND (`cmder.md`,
+`edsprite.md`, `edsound.md`). Interface contract
 (BIOS table, BDOS functions, memory map): `docs/architecture.md` (in French). On the Oric,
 `HELP` followed by a command gives its summary (`HELP COPY`); `HELP` alone: the list of pages.
 
@@ -62,6 +62,7 @@ Other programs on the disk:
 - `HEX.COM file`, the hex editor described below.
 - `EDSPRITE.COM [NAME]`, the full-screen editor for GRAPHER's `.SPR` sprites and characters
   (`edsprite.md`).
+- `EDSOUND.COM [NAME]`, the full-screen editor for a game's `.SFX` sounds (`edsound.md`).
 - `GRAPHER.COM NAME`, the small drawing language of `.GRX` files (run), and `GRXASM.COM NAME`
   (or `GRAPHER NAME /A`), which translates it into assembly (copying the useful routines of
   `GRX.INC`, `HIRES.INC`...), with its examples (`grapher.md` § 14); `GRXASM NAME /O` makes
@@ -117,7 +118,7 @@ The `At` column gives the attributes: `R` for a read-only (R/O) file, `S` for a 
 **128 files per disk.** The directory (the table of files that `DIR` lists; not a folder:
 CP/A has none) has 128 entries, one per file whatever its size up to 32 KB (beyond that, one
 more entry per 32 KB). A disk therefore holds 128 files at most, even with room left: EDIT,
-HEX, CMDER, EDSPRITE and GRAPHER then answer `Directory full`, and nothing is written.
+HEX, CMDER, EDSPRITE, EDSOUND and GRAPHER then answer `Directory full`, and nothing is written.
 Erase unneeded files (`ERA`) or use another disk.
 
 ## Drives A: to D:
@@ -270,7 +271,7 @@ byte 9 of the FCB = R/O, of byte 10 = SYS). `STAT *.*` shows the attributes of a
 Everything on it is **read-only** (R/O): an `ERA *.*` or a name completed with ESC cannot
 erase anything. To replace a command with a new version: `SET COPY.COM RW`, then copy it.
 `DIR` shows the applications (HELP, CMDER, EDIT, HEX, VOIR, VSYNC, GRAPHER, GRXASM, GRXPACK,
-EDSPRITE, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT) and README.TXT;
+EDSPRITE, EDSOUND, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT) and README.TXT;
 CPA.BNK
 (parts of the system loaded when they are used, below), the basic
 commands (TYPE, ERA, REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO), MEM, POKE, GO, the script
@@ -303,9 +304,9 @@ the commands to start with on that disk. Both files can be changed and are visib
 
 | Image | Visible (read-only) | Also, hidden | Changeable examples |
 |---|---|---|---|
-| `build/cpa-anim-en.dsk` (the demonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, MKTAP, UNTAP, DIS, ATMOS.SYM, the eight libraries | CUBE.ANI, BALL.ANI, SHIP.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
+| `build/cpa-anim-en.dsk` (the demonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, the eight libraries | CUBE.ANI, BALL.ANI, SHIP.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
 | `build/cpa-logo-en.dsk` (LOGO) | EDIT, LOGO, LOGOTR | | DEMO.LOG, ELIZA.LOG, ELIZA2.LOG, PLOTSQR.LOG, PLOTSIN.LOG, PLOTSINX.LOG, ARROWS.LOG |
-| `build/cpa-examples-en.dsk` (GRAPHER and ASM examples) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, the eight libraries | DRAWING.GRX, TITLE.GRX, PATTERNS.GRX, SKETCH.GRX, ARROWS.GRX, SNAKE.GRX, SCORES.GRX, SPRITES.GRX, HERO.SPR, MAP.GRX, TILES.SPR, ROAD.GRX, ROTSCROL.GRX, PUZZLE.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
+| `build/cpa-examples-en.dsk` (GRAPHER and ASM examples) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, the eight libraries | DRAWING.GRX, TITLE.GRX, PATTERNS.GRX, SKETCH.GRX, ARROWS.GRX, SNAKE.GRX, SCORES.GRX, SPRITES.GRX, HERO.SPR, MAP.GRX, TILES.SPR, ROAD.GRX, ROTSCROL.GRX, PUZZLE.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
 | `build/cpa-notes-en.dsk` (writing) | EDIT | | |
 
 On all four, as well: AUTO.BAT, WELCOME.TXT (the welcome screen).
@@ -1723,7 +1724,7 @@ What is useful before changing a program. The system: `docs/systeme.md` (in Fren
   xa's output; `tools/test_oric.sh` tries `/T`.
 - **HEX** writes in place (random access); leaving a modified window writes it.
 - **EDSPRITE** keeps the whole file in memory and saves it as EDIT does (`NAME.$$$`);
-  details in `edsprite.md` § 6.
+  details in `edsprite.md` § 6. **EDSOUND** does the same (`edsound.md` § 6).
 - **DEBUG** places itself at `$8400-$9FFF` and lowers the top of the TPA (ceiling `$02A9`).
 - **POKE, GO** fit in `$0500-$05FF`; POKE decodes everything before writing, from the zero page
   (`$D0-$DD`).

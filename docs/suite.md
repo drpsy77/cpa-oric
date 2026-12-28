@@ -10,8 +10,8 @@ Ordre fixé d'après `docs/vision.md` : créer, développer et compiler, publier
 **En cours** : les lots de la revue du projet (`docs/revue.md` : sûreté des fichiers,
 documents, dépôt, optimisations).
 
-**Tâche suivante : le rogue-like et ce qu'il demande**, dans cet ordre : EDSOUND
-(`docs/son.md` § 2.1 ; le joueur de séquences `progs/snd_inc.s` est écrit), les commandes de
+**Tâche suivante : le rogue-like et ce qu'il demande**, dans cet ordre (EDSOUND
+est fait : `docs/edsound.md`) : les commandes de
 son de GRAPHER (`docs/son.md` § 2.2), `RUN` minimal (`docs/grapher.md` § 16), puis le jeu
 (point 2 ci-dessous).
 
@@ -69,7 +69,7 @@ du banc à réparer d'abord).
      bruitages et ambiance par `SFX` (`tools/sons/donjon.txt`), une voix par rôle. Méthode :
      n'ajouter d'avance que `RUN` et le son, écrire le jeu avec l'existant et noter chaque
      gêne, qui fait la suite de GRAPHER.
-   - **Son** : `docs/son.md` (joueur de séquences écrit ; EDSOUND et commandes de
+   - **Son** : `docs/son.md` (joueur de séquences et EDSOUND écrits ; commandes de
      GRAPHER à écrire ; pour `GRXASM /O`, le joueur rejoint le socle `ORIC.INC`).
    - Savoir si un fichier existe sans le charger (`FOUND` ne vaut qu'après `LOAD` ou
      `BLOAD`) : une fonction du genre `EXIST("NOM")`, ou une commande qui pose `FOUND`, à

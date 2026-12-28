@@ -21,18 +21,19 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 | CMDER | 21 | 0 | 40 | 17 | 12 | **90** | 23 | **113** |
 | HEX | 7 | 0 | 6 | 0 | 6 | **19** | 5 | **24** |
 | EDSPRITE | 14 | 5 | 51 | 8 | 6 | **84** | 21 | **105** |
+| EDSOUND | 7 | 5 | 36 | 4 | 4 | **56** | 8 | **64** |
 | VOIR | 0 | 10 | 3 | 0 | 6 | **19** | 12 | **31** |
 | USB | 28 | 10 | 41 | 28 | 12 | **119** | 28 | **147** |
 | ASM | 0 | 5 | 0 | 4 | 0 | **9** | 15 | **24** |
 | DEBUG | 21 | 5 | 28 | 9 | 12 | **75** | 13 | **88** |
-| *Applications* | *175* | *57* | *460* | *125* | *120* | ***937*** | *246* | ***1183*** |
+| *Applications* | *182* | *62* | *496* | *129* | *124* | ***993*** | *254* | ***1247*** |
 | Exemples | 7 | 10 | 27 | 64 | 6 | **114** | 17 | **131** |
-| Outillage PC | 7 | 15 | 39 | 154 | 21 | **236** | 53 | **289** |
-| **Total** | **234** | **87** | **712** | **395** | **225** | **1653** | **391** | **2044** |
+| Outillage PC | 7 | 15 | 39 | 166 | 21 | **248** | 53 | **301** |
+| **Total** | **241** | **92** | **748** | **411** | **229** | **1721** | **399** | **2120** |
 
-Points ajustés (indicatif, § 9) : 1 653 × 1,05 ≈ 1 736.
+Points ajustés (indicatif, § 9) : 1 721 × 1,05 ≈ 1 807.
 
-Nombre de fonctions comptées : 33 ILF, 17 EIF, 226 EI, 96 EO, 75 EQ.
+Nombre de fonctions comptées : 34 ILF, 18 EIF, 238 EI, 100 EO, 76 EQ.
 <!-- synthese:fin -->
 
 Lecture (comptage de référence) :
@@ -129,7 +130,7 @@ partagée l'est dans son composant : `hires.inc` dans VOIR, `asm_tab.s` dans ASM
 3. `./build.sh`, puis `python3 tools/pf_mesure.py --ecrire` (refuse une ligne mal comptée) ;
 4. une ligne dans l'historique (§ 10), la qualité (§ 8) si elle a changé.
 
-Identifiants : composant (`SYS`, `EDIT`, `GRA`, `LOGO`, `CMD`, `HEX`, `EDS`, `VOIR`, `USB`, `ASM`,
+Identifiants : composant (`SYS`, `EDIT`, `GRA`, `LOGO`, `CMD`, `HEX`, `EDS`, `ESN`, `VOIR`, `USB`, `ASM`,
 `DBG`, `EX`, `OUT`), puis `D` (données), `T` (transactions) ou `A` (algorithmes) et un
 numéro.
 
@@ -738,6 +739,34 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | EDS.A10 | Souris : différences des compteurs sur 8 bits, division avec reste gardé, bornes ; boutons, molette et mouvements cumulés jusqu'au traitement (lecture pendant un réaffichage) | `mou_inc.s` | 3 |
 | EDS.A11 | Trait entre deux positions lues (Bresenham) | `edsprite.s` | 1 |
 
+### 4.11 EDSOUND
+
+| Id | Fonction | Type | RET/FTR | DET | Cplx | PF |
+|---|---|---|---:|---:|---|---:|
+| ESN.D01 | Fichier `.SFX` (en-tête ; sons : nom, pas : note, bruit, volume, durée, glissements ; fin ou boucle) | ILF | 2 | 10 | F | 7 |
+| ESN.D02 | Noms des notes (`EDSOUND.CFG`) | EIF | 1 | 2 | F | 5 |
+| ESN.T01 | Ouvrir et afficher (grille des pas, liste, durée ; contrôle du format) | EQ | 2 | 12 | M | 4 |
+| ESN.T02 | Nouveau fichier | EI | 1 | 1 | F | 3 |
+| ESN.T03 | Saisir un pas (piano, octave, période, nombres, + et -) | EI | 1 | 8 | F | 3 |
+| ESN.T04 | Insérer, supprimer un pas ; fin ou boucle | EI | 1 | 3 | F | 3 |
+| ESN.T05 | Transposer (demi-ton, octave ; pas ou son) | EI | 1 | 3 | F | 3 |
+| ESN.T06 | Nouveau son | EI | 1 | 2 | F | 3 |
+| ESN.T07 | Dupliquer (nom suivant) | EI | 1 | 2 | F | 3 |
+| ESN.T08 | Supprimer (confirmation) | EI | 1 | 1 | F | 3 |
+| ESN.T09 | Renommer | EI | 1 | 2 | F | 3 |
+| ESN.T10 | Avancer, reculer dans le fichier | EI | 1 | 1 | F | 3 |
+| ESN.T11 | Couper, copier, coller, effacer (pas ou son) | EI | 1 | 3 | F | 3 |
+| ESN.T12 | Annuler | EI | 1 | 2 | F | 3 |
+| ESN.T13 | Écouter (son entier, à partir d'un pas, note tapée ; voix, son de fond) | EO | 1 | 5 | F | 4 |
+| ESN.T14 | Enregistrer, enregistrer sous (remplacer) | EI | 1 | 10 | F | 3 |
+
+| Id | Algorithme | Où | Points |
+|---|---|---|---:|
+| ESN.A01 | Joueur de séquences sous l'interruption : trois voix, glissements, boucle, mélangeur | `snd_inc.s` | 3 |
+| ESN.A02 | Fichier en mémoire : pas et sons insérés, retirés, échangés (son coupé avant) | `edsound.s` | 3 |
+| ESN.A03 | Notes et périodes : table des 96 notes, nom retrouvé, transposition d'une période quelconque | `edsound.s` | 1 |
+| ESN.A04 | Annulation par échange avec une copie du son, de longueur différente | `edsound.s` | 1 |
+
 ## 5. Exemples
 
 Chaque exemple est un petit programme, compté pour ce qu'il fait. ELIZA2 rend le même
@@ -857,6 +886,9 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 | OUT.T54 | `mk_lib.py` : bibliothèques précompilées `GRX.LIB` (`--verifie` : lien complet == xa, CP/A et `/O`) | EO | 2 | 4 | F | 4 |
 | OUT.T55 | `test_lib.sh` : programmes traduits par `GRX.LIB` (ASM.COM) == par les `.INC` (xa) | EO | 2 | 3 | F | 4 |
 | OUT.T57 | `test_txtascii.py` : TXTASCII.COM contre `ascii_oric` du serveur XFER et un modèle (deux codages, textes au hasard, jokers) | EO | 2 | 3 | F | 4 |
+| OUT.T58 | `mksfx.py` : sons `.SFX` d'après un texte, rendu en `.WAV` (son de fond) | EO | 1 | 9 | F | 4 |
+| OUT.T59 | `test_snd.py` : registres de l'AY trame par trame, joueur contre modèle | EO | 2 | 3 | F | 4 |
+| OUT.T60 | `test_edsound.py` : EDSOUND contre un modèle (frappes au hasard, écran, écoute, fichiers) | EO | 2 | 3 | F | 4 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -887,47 +919,49 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 <!-- mesures:debut -->
 | Composant | Fichiers | Code | Commentaires | Vides | Générées | % comment. | Octets produits | Code / PF | Octets / PF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 204 | 11 % | 43 049 | 33 | 118 |
+| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 277 | 11 % | 43 619 | 33 | 119 |
 | EDIT | 4 | 3 535 | 195 | 127 | 5 | 5 % | 8 704 | 50 | 123 |
 | GRAPHER + GRXASM | 26 | 16 563 | 1 367 | 510 | 0 | 8 % | 40 466 | 65 | 159 |
 | LOGO | 12 | 9 450 | 627 | 319 | 853 | 6 % | 20 005 | 48 | 102 |
 | CMDER | 3 | 7 305 | 368 | 225 | 0 | 5 % | 18 689 | 81 | 208 |
 | HEX | 3 | 1 621 | 96 | 63 | 0 | 6 % | 3 840 | 85 | 202 |
 | EDSPRITE | 4 | 5 018 | 299 | 146 | 0 | 6 % | 10 460 | 60 | 125 |
+| EDSOUND | 4 | 4 014 | 280 | 140 | 0 | 7 % | 8 510 | 72 | 152 |
 | VOIR | 7 | 1 481 | 191 | 65 | 0 | 11 % | 3 353 | 78 | 176 |
 | USB | 44 | 10 708 | 1 027 | 398 | 0 | 9 % | 24 585 | 90 | 207 |
 | ASM | 4 | 3 041 | 153 | 86 | 70 | 5 % | 7 322 | 338 | 814 |
 | DEBUG | 4 | 2 427 | 135 | 87 | 0 | 5 % | 6 490 | 32 | 87 |
-| Exemples | 36 | 1 174 | 77 | 61 | 0 | 6 % | 244 | 10 | 2 |
-| Outillage PC | 216 | 16 278 | 3 184 | 1 377 | 0 | 16 % | — | 69 | — |
-| **Total** | 433 | 90 687 | 9 206 | 4 035 | 3 132 | 9 % | 187 207 | 55 | 113 |
+| Exemples | 37 | 1 192 | 77 | 62 | 0 | 6 % | 244 | 10 | 2 |
+| Outillage PC | 219 | 17 349 | 3 290 | 1 500 | 0 | 16 % | — | 70 | — |
+| **Total** | 441 | 95 790 | 9 592 | 4 299 | 3 205 | 9 % | 196 287 | 56 | 114 |
 
 Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, chargeur d'amorçage 768 ; le reste : les commandes `.COM` du système. Exemples : HELLO et GTEST seulement (les `.GRX` et `.LOG` sont interprétés) ; données binaires des exemples (`.ANI`, `.HIZ`, `.SPR`, `.GIF`) : 71 815 octets.
 
 | Composant | Documentation (lignes) | Aide de HELP (entrées) | Doc / PF | Commits |
 |---|---:|---:|---:|---:|
-| Système et commandes | 1 872 | 89 | 5,1 | 132 |
+| Système et commandes | 1 877 | 90 | 5,1 | 133 |
 | EDIT | 94 | 19 | 1,3 | 14 |
-| GRAPHER + GRXASM | 1 169 | 75 | 4,6 | 49 |
+| GRAPHER + GRXASM | 1 175 | 75 | 4,6 | 50 |
 | LOGO | 350 | 67 | 1,8 | 26 |
-| CMDER | 235 | 26 | 2,6 | 19 |
+| CMDER | 235 | 26 | 2,6 | 20 |
 | HEX | 34 | 10 | 1,8 | 4 |
 | EDSPRITE | 171 | 13 | 2,0 | 8 |
+| EDSOUND | 206 | 15 | 3,7 | 1 |
 | VOIR | 78 | — | 4,1 | 13 |
-| USB | 80 | 13 | 0,7 | 30 |
+| USB | 80 | 13 | 0,7 | 31 |
 | ASM | 63 | 17 | 7,0 | 7 |
 | DEBUG | 40 | 17 | 0,5 | 3 |
 | Exemples | 0 | — | 0,0 | 30 |
-| Outillage PC | 369 | — | 1,6 | 186 |
-| Transverse (projet) | 2 919 | — | — | 151 |
-| Traduction anglaise (docs/en) | 3 356 | — | — | 79 |
-| **Total** | 10 830 | 346 | 6,6 | 316 |
+| Outillage PC | 369 | — | 1,5 | 188 |
+| Transverse (projet) | 2 967 | — | — | 153 |
+| Traduction anglaise (docs/en) | 3 491 | — | — | 81 |
+| **Total** | 11 230 | 362 | 6,5 | 318 |
 
 Lignes de documentation : lignes non vides de `docs/*.md` (`manuel.md` réparti par section), `README.md`, `CLAUDE.md` ; aide de HELP : entrées de `tools/gen_readme_txt.py`. Un commit compte pour chaque composant qu'il touche (la colonne ne s'additionne pas).
 
-Historique : 316 commits du 2026-10-04 au 2026-12-05.
+Historique : 318 commits du 2026-10-04 au 2026-12-27.
 
-Réutilisation : 64 024 lignes de code écrites dans `progs/`, 75 815 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
+Réutilisation : 67 750 lignes de code écrites dans `progs/`, 79 642 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
 <!-- mesures:fin -->
 
 ## 8. Qualité
@@ -1011,6 +1045,7 @@ Total 40 : facteur 0,65 + 0,01 × 40 = **1,05**.
 | 2026-11-20 | boucles en ligne | 0.9 | 1 638 | 389 | 2 027 | 308 | GRXASM : `FOR` et `REPEAT` de pas ou de compte constant et conditions de `IF` et `WHILE` traduits en ligne, sans `g_forok`, `g_forstep` ni `g_cmp` (un banc de 10 000 tours : 10,8 fois moins d'instructions) ; tests `boucles` et `cond` ; fond de la démonstration de la vitrine par table de couleurs |
 | 2026-11-20 | GRXPACK | 0.9 | 1 646 | 390 | 2 036 | 310 | `GRXPACK.COM` et `tools/grxpack.py` : programme `.GRX` compact pour l'interprété (commentaires, lignes vides, espaces inutiles), `/L n` pour retrouver la ligne de la source ; `test_grxpack.py` (même fichier que la référence, même `.COM` une fois traduit, même sortie interprétée) |
 | 2026-12-07 | TXTASCII | 0.9 | 1 653 | 391 | 2 044 | 316 | `TXTASCII.COM` : texte du Mac ou de Windows mis en ASCII (UTF-8 et Windows-1252, accents retirés, LF seul en CR LF, TAB en espace) ; même conversion par `/T` d'IMPORT et de CMDER (`asc_inc.s`) ; `test_txtascii.py` (même résultat que le serveur XFER) |
+| 2026-12-27 | EDSOUND | 0.9 | 1 721 | 399 | 2 120 | 319 | `EDSOUND.COM` : éditeur plein écran des sons `.SFX` (`test_edsound.py`) ; joueur de séquences `snd_inc.s` (`test_snd.py`), `mksfx.py` ; `DUN.SFX` ; `test_asm.sh` en parallèle |
 
 ## 11. Comparaisons
 

@@ -148,6 +148,8 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
     tools/test_remote.sh             # console à distance : pilote, REMOTE, remote.py (~6 min)
     python3 tools/test_fdc.py        # pilote disque : contrôleur qui ne répond plus (6502 simulé)
     python3 tools/test_fs.py         # fichiers : fin de fichier, ajout après la fin (6502 simulé)
+    python3 tools/test_snd.py        # joueur de sons (progs/snd_inc.s) == modèle de mksfx.py (6502 simulé)
+    python3 tools/test_edsound.py    # EDSOUND : frappes au hasard contre un modèle, écoute, fichiers (6502 simulé)
     python3 tools/test_mou.py        # souris du LOCI (progs/mou_inc.s) : LOCI simulé, 6502 simulé
 
 - `build.sh` refuse un système disque qui dépasse `SYS_END` (`$F5C8`), une fenêtre qui déborde (PUT après
@@ -184,6 +186,8 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
 | GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`), `hires.inc`, `oric.inc` | en plus : `tools/test_grapher.sh` (et `LANGUE=en` si un message change), `tools/test_inc.sh`, `tools/test_oric.sh`, essai Oricutron des exemples `.GRX` (dessin) |
 | EDIT (ouverture, enregistrement), `fil.inc`, `src/fs.s`, `src/disk.s` | en plus : `python3 tools/test_fichiers.py` (~10 min ; `--vite` pour un balayage plus lâche) ; pour `src/fs.s`, aussi `python3 tools/test_fs.py` ; pour `src/disk.s`, aussi `python3 tools/test_fdc.py` |
 | `progs/mou_inc.s` (souris du LOCI) | en plus : `python3 tools/test_mou.py` (quelques secondes) |
+| `progs/snd_inc.s`, `tools/mksfx.py` | en plus : `python3 tools/test_snd.py` et `python3 tools/test_edsound.py` |
+| EDSOUND.COM | en plus : `python3 tools/test_edsound.py` (~30 s) et `python3 tools/test_fichiers.py EDSOUND` |
 | VOIR.COM, `hires.inc` (`h_unz`), `anim.inc`, `lzhir.py` | en plus : `python3 tools/test_anim.py` (images et animations dans le 6502 simulé) |
 | Avant un commit de version, ou sur demande | tout |
 
@@ -304,7 +308,7 @@ décidé), sans récit, sans dates de discussion, sans « Pierre a dit ». L'his
 | suite prévue | `docs/suite.md` |
 | réserves de place | `docs/place.md` |
 | fonctionnement interne du système | `docs/systeme.md` |
-| mode d'emploi d'un programme | `docs/manuel.md`, ou sa référence (`logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`) |
+| mode d'emploi d'un programme | `docs/manuel.md`, ou sa référence (`logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`) |
 | choix de mise en œuvre d'un programme | section « Mise en œuvre » de sa référence |
 | essais sur le vrai matériel | `docs/essais-materiel.md` (lu seulement au besoin) |
 | aide sur l'Oric | `tools/gen_readme_txt.py` (HELP.COM, README.TXT) |
@@ -321,7 +325,7 @@ décidé), sans récit, sans dates de discussion, sans « Pierre a dit ». L'his
   `docs/points-de-fonction.md` (§ 2.4) sont mis à jour ; rien n'est raconté.
 - `README.md` (anglais) et `README.fr.md` (français) vont ensemble : un changement de l'un
   est reporté dans l'autre. De même pour les documents traduits dans `docs/en/` : ceux
-  d'utilisation (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`) et cinq
+  d'utilisation (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`) et cinq
   documents internes (`architecture.md`, `vision.md`, `usb.md`, `console-distance.md`,
   `loci-modem-wifi.md`) ; les autres sont en français seulement. `python3 tools/check_en.py`
   signale une traduction en retard (titres, tableaux, exemples).
