@@ -8,17 +8,22 @@ tient une copie de l'écran de l'Oric, la met à jour en comparant des totaux
 servie sur GET /) et à la ligne de commande ci-dessous.
 
     remote.py serve [--port 2324] [--http 8040] [--lent] [--log FICHIER]
-                    [--spectateurs ADRESSES] [--max-spectateurs N]
+                    [--spectateurs ADRESSES] [--max-spectateurs N] [--code FICHIER]
         le démon ; --lent : un octet toutes les 25 ms vers l'Oric ; journal
         dans logs/remote.log du dépôt (par défaut ; 1 Mo, trois anciens
         gardés) : version, commit, paramètres, appels, chaque cycle qui
         change l'écran (durées), attentes dépassées, trames refusées, et un
         bilan par minute. Aussi lisible par HTTP : /journal?n=200, /version.
-        --spectateurs 10.78.0.1,192.168.2.0/24 : ces clients (la passerelle
-        qui publie la page sur Internet) ne font que regarder : touches,
-        coller, reset, journal et version refusés (403), appel de l'Oric
-        refusé ; chacun compté par son adresse réelle (X-Forwarded-For de la
-        passerelle) ; au-delà de --max-spectateurs (défaut 40), réponse 503
+        Sans le code (logs/remote.code, créé au premier lancement), tout le
+        monde regarde seulement : touches, coller, reset, commentaire,
+        journal et version refusés (403).
+        --spectateurs 10.78.0.1,192.168.2.0/24 : la passerelle qui publie la
+        page sur Internet ; de là, le code permet de taper, mais journal,
+        version, commentaire et appel de l'Oric restent refusés ; chacun est
+        compté par son adresse réelle (X-Forwarded-For de la passerelle) ;
+        au-delà de --max-spectateurs (défaut 40), réponse 503 sans le code
+    remote.py code [--nouveau]     montre le code ; --nouveau : le change,
+                                   tous les appareils doivent le retaper
     remote.py touches TEXTE        frappe, notation de tools/run_test.sh :
         \\n Entrée, ~ DEL, \\x1b ESC, \\x01-\\x04 flèches G D H B, \\x05 FUNCT,
         \\x1c préfixe CTRL, \\x0f préfixe SHIFT, | pause 3 s, \\x06 démarrage
@@ -30,7 +35,11 @@ servie sur GET /) et à la ligne de commande ci-dessous.
     remote.py attendre TEXTE [S]   attend que TEXTE paraisse (S secondes,
                                    défaut 30) ; code 1 si absent
     remote.py etat                 le JSON de /ecran
-Options des commandes : --demon URL (défaut http://localhost:8040).
+    remote.py journal [N]          les N dernières lignes du journal (200)
+    remote.py version              version et paramètres du démon
+Options des commandes : --demon URL (défaut http://localhost:8040),
+--code FICHIER (défaut logs/remote.code ; sur une autre machine que celle du
+démon, y écrire le code).
 
 Bibliothèque standard seulement (Mac, Raspberry Pi).
 """
@@ -46,15 +55,18 @@ import socket
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oric_ecran as oe  # noqa: E402
+import remote_code as rc  # noqa: E402
 
-VERSION = "2026-11-05.2"        # changée à chaque modification du démon
+VERSION = "2026-12-29.1"        # changée à chaque modification du démon
 COLS, ROWS = 40, 28
+CORPS_MAX = 1_000_000           # octets d'un POST
 RP_REQ, RP_KEY, RP_FRM = 0xFD, 0xFE, 0xFF
 LONGUEUR = {ord("S"): 60, ord("L"): 41, ord("C"): 16}
 # Police du mode texte ($B400-$BB7F, caractères redéfinis par un programme) :
@@ -495,7 +507,7 @@ class Public:
             return len(self.vus)
 
 
-def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
+def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40, code=None):
     ecran = Ecran()
     envois = queue.Queue()
     ici = os.path.dirname(os.path.abspath(__file__))
@@ -525,6 +537,10 @@ def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
     journal("=== démarrage : %s" % json.dumps(infos, ensure_ascii=False))
 
     public = Public(max_spect, journal)
+    garde = rc.Garde(code, journal)
+    if not rc.lire(garde.fichier):
+        rc.creer(garde.fichier)
+        journal("nouveau code pour taper : %s (remote.py code le montre)" % garde.fichier)
 
     def de_passerelle(adresse):
         try:
@@ -579,22 +595,49 @@ def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
         def log_message(self, *a):
             pass
 
-        def _spectateur(self):
+        def _internet(self):
             return de_passerelle(self.client_address[0])
 
         def _qui(self):
-            """Adresse réelle du spectateur : la première de X-Forwarded-For
-            (posée par Apache), sinon celle de la connexion."""
-            x = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            """Adresse réelle du client. Derrière la passerelle : la dernière
+            de X-Forwarded-For, celle qu'Apache ajoute (les précédentes sont
+            écrites par le client, qui peut mentir) ; sinon la connexion."""
+            x = ""
+            if self._internet():
+                x = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()[:64]
             return x or self.client_address[0]
+
+        def _juger(self):
+            return garde.juger(self.headers.get("X-Code", ""), self._qui())
+
+        def _refus(self, avis):
+            if avis == "attente":
+                self._rep(429, b"trop d'erreurs : attendre %d s\n" % garde.reste(self._qui()),
+                          "text/plain")
+            else:
+                self._rep(403, b"code faux\n" if avis else b"lecture seule\n", "text/plain")
 
         def _rep(self, code, corps=b"", type_="application/json"):
             self.send_response(code)
             self.send_header("Content-Type", type_)
             self.send_header("Content-Length", str(len(corps)))
             self.send_header("Access-Control-Allow-Origin", "*")
+            try:
+                self.end_headers()
+                self.wfile.write(corps)
+            except ConnectionError:         # page fermée pendant l'attente longue
+                pass
+
+        def do_OPTIONS(self):
+            # page servie par un autre démon (?demon=) : le navigateur demande
+            # avant d'envoyer X-Code ; sans ce code, une page étrangère ne
+            # peut que regarder
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST")
+            self.send_header("Access-Control-Allow-Headers", "X-Code, Content-Type")
+            self.send_header("Content-Length", "0")
             self.end_headers()
-            self.wfile.write(corps)
 
         def do_GET(self):
             u = urlparse(self.path)
@@ -602,18 +645,24 @@ def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
             if u.path == "/ecran":
                 depuis = int(q.get("depuis", ["0"])[0])
                 attendre = min(float(q.get("attendre", ["0"])[0]), 5.0)
-                spect = self._spectateur()
-                if spect and not public.present(self._qui()):
+                avis = self._juger()
+                if avis != "bon" and self._internet() and not public.present(self._qui()):
                     self._rep(503, b"complet\n", "text/plain")
                     return
-                e = ecran.etat(depuis, attendre)
+                # code changé : la page doit l'apprendre tout de suite
+                e = ecran.etat(depuis, 0 if avis == "faux" else attendre)
                 e["spectateurs"] = public.nombre()
-                if spect:
-                    del e["stats"], e["humain"]
+                if avis:
+                    e["code"] = avis
+                if avis != "bon":
                     e["lecture_seule"] = True
+                if avis != "bon" or self._internet():
+                    del e["stats"], e["humain"]
                 self._rep(200, json.dumps(e).encode())
-            elif u.path in ("/version", "/journal") and self._spectateur():
+            elif u.path in ("/version", "/journal") and self._internet():
                 self._rep(403, b"lecture seule\n", "text/plain")
+            elif u.path in ("/version", "/journal") and (avis := self._juger()) != "bon":
+                self._refus(avis)
             elif u.path == "/version":
                 self._rep(200, json.dumps(ecran.infos, ensure_ascii=False).encode())
             elif u.path == "/journal":
@@ -634,10 +683,24 @@ def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
                 self._rep(404, b"inconnu\n", "text/plain")
 
         def do_POST(self):
-            n = int(self.headers.get("Content-Length", "0"))
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                n = -1
+            if not 0 <= n <= CORPS_MAX:
+                self._rep(400 if n < 0 else 413, b"longueur refusee\n", "text/plain")
+                return
             corps = self.rfile.read(n)
             u = urlparse(self.path).path
-            if self._spectateur():
+            avis = self._juger()
+            if avis != "bon":
+                self._refus(avis)
+                return
+            if u == "/code":                # essai du code par la page
+                journal("code accepté : %s" % self._qui())
+                self._rep(204)
+                return
+            if u == "/commentaire" and self._internet():
                 self._rep(403, b"lecture seule\n", "text/plain")
                 return
             if u == "/commentaire":         # une ligne, sans changer l'écran de l'Oric
@@ -651,10 +714,10 @@ def demon(port, http, lent, fichier=None, spectateurs=(), max_spect=40):
                 # quelqu'un tape (page, clavier de l'Oric) depuis moins de
                 # X-Vitrine secondes : les touches de la vitrine sont refusées
                 try:
-                    garde = float(vitrine)
+                    pause = float(vitrine)
                 except ValueError:
-                    garde = 0
-                if ecran.t_humain and time.time() - ecran.t_humain < garde:
+                    pause = 0
+                if ecran.t_humain and time.time() - ecran.t_humain < pause:
                     self._rep(409, b"quelqu'un tape\n", "text/plain")
                     return
             if u == "/touches":
@@ -734,8 +797,9 @@ def codes_touches(texte):
     return out
 
 
-def http(url, chemin, corps=None, delai=10):
-    req = urllib.request.Request(url + chemin, data=corps, method="POST" if corps is not None else "GET")
+def requete(url, chemin, corps=None, delai=10, code=None):
+    req = urllib.request.Request(url + chemin, data=corps, headers=rc.entetes(code),
+                                 method="POST" if corps is not None else "GET")
     with urllib.request.urlopen(req, timeout=delai) as r:
         return r.read()
 
@@ -750,6 +814,25 @@ def texte_ecran(e):
 
 
 def main(args):
+    args = list(args)
+    code = None
+    if "--code" in args:
+        i = args.index("--code")
+        code = args[i + 1]
+        del args[i:i + 2]
+    try:
+        return commande(args, code)
+    except urllib.error.HTTPError as err:
+        if err.code not in (403, 429):
+            raise
+        print("refuse par le demon : %s(code lu dans %s)"
+              % (err.read().decode("utf-8", "replace"), code or rc.FICHIER), file=sys.stderr)
+        return 1
+
+
+def commande(args, code):
+    def http(url, chemin, corps=None):
+        return requete(url, chemin, corps, code=code)
     url = "http://localhost:8040"
     if "--demon" in args:
         i = args.index("--demon")
@@ -772,7 +855,20 @@ def main(args):
             for a in args[args.index("--spectateurs") + 1].split(","):
                 spect.append(ipaddress.ip_network(a.strip(), strict=False))
         maxi = int(args[args.index("--max-spectateurs") + 1]) if "--max-spectateurs" in args else 40
-        return demon(port, h, lent, fichier, spect, maxi)
+        return demon(port, h, lent, fichier, spect, maxi, code)
+    if cmd == "code":
+        if "--nouveau" in args:
+            rc.creer(code)
+        c = rc.lire(code)
+        print(rc.montrer(c) if c else "pas de code dans %s (le demon le cree, ou --nouveau)"
+              % (code or rc.FICHIER))
+        return 0 if c else 1
+    if cmd == "journal":
+        print(http(url, "/journal?n=%d" % int(args[0] if args else 200)).decode(), end="")
+        return 0
+    if cmd == "version":
+        print(http(url, "/version").decode())
+        return 0
     if cmd == "touches":
         lot = bytearray()
         for k in codes_touches(args[0] if args else ""):

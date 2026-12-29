@@ -9,6 +9,8 @@ pour un Pi Zero et son petit écran. Python 3 et tkinter seulement.
     python3 tools/remote_tk.py [options]
 
     --demon URL       démon à joindre (défaut http://localhost:8040)
+    --code FICHIER    où lire le code qui permet de taper (défaut
+                      logs/remote.code ; sans lui, on regarde seulement)
     --mem VIDAGE.mem  montre un vidage de tools/run_test.sh, sans démon
     --plein-ecran     occupe tout l'écran (petit écran du Pi Zero) ; F11 bascule
     --etirer          remplit la place sans garder les proportions
@@ -31,10 +33,11 @@ import threading
 import time
 import tkinter as tk
 import urllib.request
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oric_ecran as oe  # noqa: E402
+import remote_code as rc  # noqa: E402
 
 COLS, ROWS, LARG, HAUT = oe.COLS, oe.ROWS, oe.LARG, oe.HAUT
 CLIGN = 0.32                    # demi-période du clignotement (s)
@@ -95,8 +98,9 @@ class Demon:
     """Liaison avec le démon : un fil pour l'écran (attente longue), un pour
     les envois (dans l'ordre). Les résultats passent par une file."""
 
-    def __init__(self, url):
+    def __init__(self, url, code=None):
         self.url = url.rstrip("/")
+        self.code = code                # fichier du code (None : logs/remote.code)
         self.recus = queue.Queue()
         self.envois = queue.Queue()
         threading.Thread(target=self._lire, daemon=True).start()
@@ -123,8 +127,13 @@ class Demon:
         while True:
             chemin, corps = self.envois.get()
             try:
-                req = urllib.request.Request(self.url + chemin, data=corps, method="POST")
+                req = urllib.request.Request(self.url + chemin, data=corps, method="POST",
+                                             headers=rc.entetes(self.code))
                 urllib.request.urlopen(req, timeout=5).read()
+            except HTTPError as err:
+                m = {403: "Lecture seule : code absent ou faux\n(" + (self.code or rc.FICHIER) + ")",
+                     429: "Trop de codes faux : attendre"}.get(err.code, "envoi : %s" % err)
+                self.recus.put(("erreur", m))
             except (URLError, OSError) as err:
                 self.recus.put(("erreur", "envoi : %s" % getattr(err, "reason", err)))
 
@@ -206,7 +215,7 @@ class Fenetre:
                             "police": {} if e["mode"] & 0x7F else    # police du mode texte
                             {str(k): mem[0xB400 + 40 * k:0xB428 + 40 * k].hex() for k in range(48)}})
         else:
-            self.demon = Demon(opts["demon"])
+            self.demon = Demon(opts["demon"], opts["code"])
             self.r.after(20, self.relever)
         self.r.after(int(CLIGN * 1000), self.clignoter)
 
@@ -383,13 +392,13 @@ class Fenetre:
 
 
 def main(args):
-    opts = {"demon": "http://localhost:8040", "mem": None, "plein_ecran": False,
+    opts = {"demon": "http://localhost:8040", "code": None, "mem": None, "plein_ecran": False,
             "etirer": False, "echelle": None, "sans_boutons": False,
             "pixels": "tele", "couleurs": "tele"}
     i = 0
     while i < len(args):
         a = args[i]
-        if a in ("--demon", "--mem", "--echelle", "--pixels", "--couleurs"):
+        if a in ("--demon", "--code", "--mem", "--echelle", "--pixels", "--couleurs"):
             v = args[i + 1]
             opts[a[2:]] = float(v) if a == "--echelle" else v
             i += 2

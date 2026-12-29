@@ -13,7 +13,8 @@ console must survive programs: it lives in the BIOS.
 Done: the resident driver (`src/serial.s`, `SERIE` option), function 117, PUNCH and
 READER, `REMOTE.COM`, the daemon `tools/remote.py` and its command line, the web page
 (§ 9), the tkinter window (§ 9.2), the fake daemon (§ 9.3), the showcase (§ 9.5) and
-read-only publishing on the Internet through a gateway (§ 9.6); tried in Oricutron
+publishing on the Internet through a gateway (§ 9.6), the code without which one only
+watches (§ 9.7); tried in Oricutron
 (`tools/test_remote.sh`), the page with the fake daemon. User guide:
 `docs/en/manuel.md`, "Remote console: REMOTE".
 
@@ -389,13 +390,13 @@ Python 3 standard library only (nothing to install on the Mac).
   parameters; then the calls, each cycle that changes the screen (keys, duration of the
   echo, of the `S` frame, of the rows, grouped request or row by row), font changes,
   exceeded waits, rejected frames (start in hexadecimal), a lost link, and a summary
-  every minute. Readable without a console: `GET /journal?n=200`, `GET /version`; the
+  every minute. Readable without a console: `remote.py journal 200`, `remote.py version`; the
   answer to `/ecran` also carries the counters (`stats`).
 - **Daemon**: `tools/remote.py serve [--port 2324] [--http 8040] [--lent]
-  [--spectateurs ADDRESSES] [--max-spectateurs N]` waits for the Oric, keeps the copy of
+  [--spectateurs ADDRESSES] [--max-spectateurs N] [--code FILE]` waits for the Oric, keeps the copy of
   the screen, serves the local interface. A new call from the Oric replaces the previous
   one. `--spectateurs` (addresses or networks, separated by commas: `10.78.0.1`,
-  `192.168.2.0/24`): clients coming from there only watch (§ 9.6). `--lent`: one byte
+  `192.168.2.0/24`): the Internet gateway (§ 9.6). `--lent`: one byte
   every 25 ms towards the Oric (test; useless with the LOCI as with Oricutron, whose
   modem keeps what arrives).
 - **Keys**: those waiting go out at once (1,024 at most), each as `$FE k`; the driver only
@@ -479,13 +480,15 @@ Python 3 standard library only (nothing to install on the Mac).
     line ends as CR): in EDIT, open a file, paste, save (a text from the Mac thus reaches
     the Oric without XFER); flow control (§ 4) makes sure no key is lost.
   - RESET: two presses less than 3 s apart (`Sur ?`), then `POST /reset` (warm start).
-  - Spectator (`"lecture_seule": true` in the answer to `/ecran`, or a sending refused
-    with 403): no buttons and no keyboard, "en direct, lecture seule" (live, read-only)
-    in the status line.
+  - Read-only until the daemon has accepted the code (§ 9.7): no buttons and no keyboard,
+    "en direct, lecture seule" (live, read-only) in the status line. `Prendre la main`
+    (take over) asks for the code, then kept by the browser; `Rendre la main` (hand back)
+    forgets it. When the code changes on the daemon, the page goes back to read-only.
 
 ### 9.1 The daemon's local interface
 
-HTTP on the `--http` port (8040), without authentication (home network); the web page,
+HTTP on the `--http` port (8040); watching is free, the rest needs the code (§ 9.7) in the
+`X-Code` header. The web page,
 the tkinter window and the command line all use it.
 
 | Request | Answer, effect |
@@ -495,12 +498,15 @@ the tkinter window and the command line all use it.
 | `POST /coller` | body: UTF-8 text; accents removed as by XFER `/T`, line ends as CR, tab as 29, then as `/touches`; 204 |
 | `POST /reset` | `$FD 'B'` (warm start); 204 |
 | `POST /commentaire` | body: one UTF-8 line (160 characters at most, blanks collapsed; empty: none), returned by `/ecran` (`commentaire`); nothing goes to the Oric, the showcase is not paused; 204 |
+| `POST /code` | only checks the code: 204, 403 (wrong) or 429 (wait) |
 | `GET /` | the web page (`tools/remote.html`, font inserted) |
 | `GET /version`, `GET /journal?n=N` | version and parameters of the daemon; the last N lines of the log |
 
-A spectator (`--spectateurs`) gets 403 for the `POST`s, `/version` and `/journal`; its
-answer to `/ecran` has neither `stats` nor `humain`, but `"lecture_seule": true`. It is
-counted by its real address (the first one in `X-Forwarded-For`, set by Apache) for 20 s
+Without the right code: 403 for the `POST`s, `/version` and `/journal`; the answer to
+`/ecran` has neither `stats` nor `humain`, but `"lecture_seule": true` (and `code`, the
+daemon's opinion, if a code was sent: `bon` right, `faux` wrong, `attente` wait). A client
+coming from the gateway (`--spectateurs`) without the code is
+counted by its real address (the last one in `X-Forwarded-For`, added by Apache) for 20 s
 after its last request; beyond `--max-spectateurs` (40), a newcomer gets 503 (the page
 tries again 30 s later). `spectateurs` (in every answer to `/ecran`): the number online,
 shown in the page's status line. A call on the Oric's port (2324) coming from a
@@ -703,11 +709,11 @@ showcase types on the Oric through the daemon, like someone using it.
 - The showcase reads the time of the machine where it runs (Mac, simon, Pi 400): Paris
   time.
 
-### 9.6 Publishing on the Internet: gateway, read-only
+### 9.6 Publishing on the Internet: gateway
 
-The daemon has neither authentication nor encryption (home network). To show the Oric to
-others (a forum), a gateway on a public server (VPS) serves the page over HTTPS and only
-lets reading through; the home router opens no port.
+The daemon encrypts nothing (home network). To show the Oric to
+others (a forum), a gateway on a public server (VPS) serves the page over HTTPS: everyone
+watches, typing needs the code (§ 9.7); the home router opens no port.
 
     browser --HTTPS--> Apache (VPS) --WireGuard--> daemon (Pi 400) :8040 --> Oric
 
@@ -723,9 +729,9 @@ script again does not change them.
   (`10.78.0.2`), with a pre-shared key on top, opened from home
   (`PersistentKeepalive = 25`): no port forwarding on the router; the VPS listens on UDP
   51820. `10.78.0` rather than `10.8.0`, taken by OpenVPN by default.
-- **Daemon** (`cpa-remote.service`): `remote.py serve --spectateurs 10.78.0.1`: everything
-  arriving through the tunnel is read-only (§ 9.1), whatever Apache's setting, and cannot
-  pretend to be the Oric.
+- **Daemon** (`cpa-remote.service`): `remote.py serve --spectateurs 10.78.0.1`: what
+  arrives through the tunnel reads neither the log nor the version, even with the code, and
+  cannot pretend to be the Oric.
 - **Showcase** (`cpa-vitrine.service`, § 9.5) on the same machine, so that the spectators
   see something move. Demonstration disk in A:.
 - **Apache** (`mod_proxy`, `mod_proxy_http`, certificate already in place on the VPS),
@@ -735,19 +741,45 @@ script again does not change them.
         <Location /cpa/>
             ProxyPass http://10.78.0.2:8040/ timeout=30 retry=5
             ProxyPassReverse http://10.78.0.2:8040/
-            <LimitExcept GET HEAD>
+            <LimitExcept GET HEAD POST>
                 Require all denied
             </LimitExcept>
         </Location>
-        <LocationMatch "^/cpa/(journal|version)">
+        <LocationMatch "^/cpa/(journal|version|commentaire)">
             Require all denied
         </LocationMatch>
 
   `timeout=30` lets the long polling of `/ecran` (5 s) through. The trailing slash
   matters: the page's addresses are relative. Tried in a local Apache 2.4: page,
-  redirection, 403 on `POST` and `/journal`, 503 beyond the limit, page without buttons.
-- To let someone trusted type later: a second path protected by a password, which reaches
-  the daemon from an address other than the spectators'.
+  redirection, 403 on `/journal`, 503 beyond the limit, page without buttons.
+- So that nobody types from the Internet, even with the code: remove `POST` from
+  `LimitExcept`.
+
+### 9.7 The code: without it you watch, with it you type
+
+The same rule everywhere, at home and on the Internet (`tools/remote_code.py`).
+
+    python3 tools/remote.py code               shows the code
+    python3 tools/remote.py code --nouveau     changes it (without restarting the daemon)
+
+- **The code**: 12 characters drawn at random (59 bits; no I, L, O, 0 or 1), such as
+  `K7PM-3XQD-9RTA`; dashes and lower case do not matter. The daemon creates it at its first
+  start in `logs/remote.code` (outside git, 0600) and reads the file again at each request:
+  a new code at once takes the right to type away from every device.
+- **Page**: `Prendre la main` (take over), once per browser (`localStorage`, readable by
+  all the pages of the same site).
+- **Programs** (`remote.py`, `remote_tk.py`, `vitrine.py`): they read the same file, or
+  `--code FILE`. On a machine other than the daemon's, write the code there.
+- **Errors**: at the 5th, the address waits 30 s, then twice as long at each new error (one
+  hour at most); meanwhile no code is looked at, not even the right one (429). Every error
+  is in the log, the code never is.
+- **Other sites**: a foreign page open in the same browser does not have the code; it
+  therefore cannot type anything.
+- **Limits**: at home, the page is in HTTP, so the code travels in clear on the local
+  network. The Oric's port (2324) has no code: a machine at home could pretend to be the
+  Oric. Whoever has the code can do all the keyboard allows, deleting files included.
+- **Test**: `python3 tools/test_remote_code.py` (real daemon, simulated gateway, page in
+  chromium if it is installed).
 
 ## 10. Batches
 

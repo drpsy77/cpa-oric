@@ -15,8 +15,9 @@
   GET ecran en attente longue, POST touches, coller, reset ; adresses relatives :
   la page marche aussi derrière une passerelle, sous un chemin (/cpa/).
   ?demon=http://adresse:8040 : parler à un autre démon que celui qui sert la page.
-  Spectateur (le démon le dit dans ecran : lecture_seule, ou refuse un envoi) :
-  ni boutons ni clavier.
+  Lecture seule au départ (le démon le dit dans ecran : lecture_seule) : ni
+  boutons ni clavier. « Prendre la main » demande le code du démon (§ 9.7),
+  gardé par ce navigateur et envoyé dans l'en-tête X-Code.
 -->
 <style>
 :root {
@@ -40,7 +41,7 @@ body { display: flex; flex-direction: column; overflow: hidden;
 #delai { margin-left: auto; color: var(--pale); }
 #commentaire { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;
   color: var(--texte); font-style: italic; }
-#vue { flex-shrink: 0; font-size: 12px; padding: 2px 8px; min-width: 0; background: var(--bouton); color: var(--pale); }
+#vue, #main { flex-shrink: 0; font-size: 12px; padding: 2px 8px; min-width: 0; background: var(--bouton); color: var(--pale); }
 #reglages { position: absolute; right: 8px; top: 34px; z-index: 5; display: none; flex-direction: column;
   gap: 8px; background: var(--barre); border: 1px solid #444; border-radius: 8px; padding: 10px 12px;
   box-shadow: 0 6px 24px rgba(0,0,0,.6); }
@@ -68,15 +69,19 @@ button { font: 600 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
 button:active, button.actif { background: var(--bouton-actif); }
 button.actif { box-shadow: inset 0 0 0 2px #5b8cff; }
 #reset.confirmer { background: #a33; }
-#collage { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+#collage, #prise { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
   align-items: center; justify-content: center; padding: 16px; }
-#collage.ouvert { display: flex; }
-#collage div { background: var(--barre); border-radius: 8px; padding: 12px; width: min(560px, 100%);
+#collage.ouvert, #prise.ouvert { display: flex; }
+#collage div, #prise div { background: var(--barre); border-radius: 8px; padding: 12px; width: min(560px, 100%);
   display: flex; flex-direction: column; gap: 8px; }
 #collage textarea { width: 100%; height: 40vh; font: 14px ui-monospace, Menlo, monospace;
   background: #111; color: var(--texte); border: 1px solid #444; border-radius: 4px; padding: 6px; }
-#collage p { margin: 0; color: var(--pale); }
-#collage .actions { display: flex; gap: 8px; justify-content: flex-end; }
+#prise div { width: min(380px, 100%); }
+#prise input { width: 100%; font: 18px ui-monospace, Menlo, monospace; letter-spacing: 1px;
+  background: #111; color: var(--texte); border: 1px solid #444; border-radius: 4px; padding: 8px; }
+#collage p, #prise p { margin: 0; color: var(--pale); }
+#prise #erreur-code { color: var(--rouge); min-height: 1.3em; }
+#collage .actions, #prise .actions { display: flex; gap: 8px; justify-content: flex-end; }
 body.spectateur #boutons, body.spectateur #saisie { display: none; }
 @media (pointer: coarse) { #cadre { align-items: flex-start; } }
 @media (max-width: 520px) { button { padding: 9px 8px; min-width: 36px; font-size: 12px; }
@@ -84,9 +89,10 @@ body.spectateur #boutons, body.spectateur #saisie { display: none; }
   #commentaire { order: 9; flex-basis: 100%; white-space: normal; } }
 </style>
 </head>
-<body>
+<body class="spectateur">
 <header id="etat">
   <b>CP/A a distance</b><span id="hote"></span><span id="voyant">-</span><span id="commentaire"></span><span id="delai"></span>
+  <button id="main" title="Taper sur l'Oric : demande le code">Prendre la main</button>
   <button id="vue" title="Affichage : forme des points, couleurs">Affichage</button>
 </header>
 <div id="reglages">
@@ -122,6 +128,13 @@ body.spectateur #boutons, body.spectateur #saisie { display: none; }
   <p>Coller ici le texte a envoyer a l'Oric (accents retires, fins de ligne en RETURN) :</p>
   <textarea id="texte-collage"></textarea>
   <div class="actions"><button id="annuler">Annuler</button><button id="envoyer">Envoyer</button></div>
+</div></div>
+<div id="prise"><div>
+  <p>Code pour taper sur l'Oric (sur la machine du demon : remote.py code) :</p>
+  <input id="code" type="text" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters"
+    autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code">
+  <p id="erreur-code"></p>
+  <div class="actions"><button id="code-annuler">Annuler</button><button id="code-valider">Valider</button></div>
 </div></div>
 <script>
 "use strict";
@@ -168,7 +181,15 @@ const cadre = document.getElementById("cadre");
 const saisie = document.getElementById("saisie");
 const $ = id => document.getElementById(id);
 
-let lectureSeule = false;
+let lectureSeule = true;                 // jusqu'à ce que le démon dise le contraire
+const CLE = "cpa.code" + (BASE && "." + BASE);
+let code = "";                           // code gardé par ce navigateur, "" : aucun
+try { code = localStorage.getItem(CLE) || ""; } catch (e) {}
+function garderCode(c) {
+  code = c;
+  try { if (c) localStorage.setItem(CLE, c); else localStorage.removeItem(CLE); } catch (e) {}
+}
+function entetes(c) { return c ? {"X-Code": c} : {}; }
 let lignes = Array.from({length: ROWS}, () => new Uint8Array(COLS).fill(32));
 // Police du mode texte envoyée par l'Oric (caractères redéfinis : sprites,
 // tuiles) : 48 lignes de 40 octets, $B400-$BB7F (null : pas reçue).
@@ -318,7 +339,11 @@ function afficherEtat() {
 }
 setInterval(afficherEtat, 500);
 
-function appliquer(e) {
+function appliquer(e, codeEnvoye) {
+  if (codeEnvoye === code) {             // sinon : réponse d'avant un changement de code
+    if (e.code === "faux") garderCode("");
+    poserMain(!e.lecture_seule);
+  }
   const nums = new Set();
   for (const [k, h] of Object.entries(e.lignes || {})) {
     const n = +k, b = new Uint8Array(COLS);
@@ -334,7 +359,6 @@ function appliquer(e) {
   if ((pol || [0, 1, 2, 3].some(n => nums.has(n))) && memoire.some(l => l) && polices())
     for (let n = 0; n < ROWS; n++) nums.add(n);
   const ancien = curseur, ancienMode = mode;
-  if (e.lecture_seule) passerSpectateur();
   curseur = e.curseur; mode = e.mode; liaison = e.liaison; hote = e.hote || "";
   delai = e.delai; recu = Date.now(); enLigne = e.spectateurs || 0;
   if (e.commentaire !== undefined) commentaire = e.commentaire;
@@ -350,9 +374,10 @@ async function lire() {
   let version = 0;
   for (;;) {
     const arret = new AbortController(), t = setTimeout(() => arret.abort(), 12000);
+    const c = code;
     try {
       const r = await fetch(BASE + "ecran?depuis=" + version + "&attendre=5",
-                            {cache: "no-store", signal: arret.signal});
+                            {cache: "no-store", signal: arret.signal, headers: entetes(c)});
       if (r.status === 503) {              // trop de spectateurs : plus tard
         clearTimeout(t);
         injoignable = "Trop de spectateurs\npour l'instant :\nnouvel essai dans 30 s";
@@ -365,7 +390,7 @@ async function lire() {
       if (e.version < version) { version = 0; continue; }     // démon relancé
       version = e.version;
       injoignable = "";
-      appliquer(e);
+      appliquer(e, c);
     } catch (err) {
       clearTimeout(t);
       version = 0;
@@ -380,8 +405,13 @@ async function lire() {
 let chaine = Promise.resolve(), lot = [];
 function poster(chemin, corps) {
   if (lectureSeule) return;
-  chaine = chaine.then(() => fetch(BASE + chemin, {method: "POST", body: corps}))
-                 .then(r => { if (r.status === 403) passerSpectateur(); })
+  chaine = chaine.then(() => {
+    const c = code;
+    return fetch(BASE + chemin, {method: "POST", body: corps, headers: entetes(c)}).then(r => {
+      if (c !== code) return;
+      if (r.status === 403) garderCode("");
+      if (r.status === 403 || r.status === 429) poserMain(false);
+    }); })
                  .catch(err => { injoignable = "Envoi impossible\n" + err; afficherEtat(); });
 }
 function touches(codes) {                // regroupées : une frappe rapide part d'un coup
@@ -392,12 +422,15 @@ function texte(t) {                      // accents retirés par le démon (comm
   if (lot.length) { poster("touches", new Uint8Array(lot)); lot = []; }
   poster("coller", t);
 }
-// Spectateur : on regarde seulement (page publiée sur Internet par une passerelle).
-function passerSpectateur() {
-  if (lectureSeule) return;
-  lectureSeule = true; lot = [];
-  document.body.classList.add("spectateur");
-  saisie.blur();
+// Qui tape ? Sans le code du démon, on regarde seulement.
+function poserMain(oui) {
+  $("main").textContent = oui ? "Rendre la main" : "Prendre la main";
+  $("main").style.display = oui && !code ? "none" : "";      // faux démon : pas de code
+  if (lectureSeule === !oui) return;
+  lectureSeule = !oui; lot = [];
+  document.body.classList.toggle("spectateur", lectureSeule);
+  if (lectureSeule) { saisie.blur(); relacherMods(); fermerCollage(); }
+  else if (!tactile) prendreFocus();
   afficherEtat();
 }
 
@@ -471,7 +504,7 @@ function prendreFocus() { saisie.focus({preventScroll: true}); }
 saisie.addEventListener("focus", () => cadre.classList.add("focus"));
 saisie.addEventListener("blur", () => cadre.classList.remove("focus"));
 cadre.addEventListener("click", () => { if (!lectureSeule) prendreFocus(); });
-if (!tactile) { prendreFocus(); addEventListener("focus", () => { if (!lectureSeule) prendreFocus(); }); }
+if (!tactile) { addEventListener("focus", () => { if (!lectureSeule) prendreFocus(); }); }
 
 // --- boutons ----------------------------------------------------------------
 // pointerdown sans défaut : le bouton ne prend pas le focus (le clavier du
@@ -510,7 +543,7 @@ function ouvrirCollage() {
   $("texte-collage").value = "";
   $("texte-collage").focus();
 }
-function fermerCollage() { $("collage").classList.remove("ouvert"); if (!tactile) prendreFocus(); }
+function fermerCollage() { $("collage").classList.remove("ouvert"); if (!tactile && !lectureSeule) prendreFocus(); }
 $("coller").addEventListener("click", async () => {
   // Presse-papiers lu directement quand le navigateur le permet (localhost,
   // https) ; sinon (téléphone en http), une zone où coller le texte.
@@ -528,6 +561,35 @@ $("envoyer").addEventListener("click", () => {
   if (t) texte(t);
 });
 $("collage").addEventListener("keydown", e => { if (e.key === "Escape") fermerCollage(); });
+
+// --- prendre la main (code du démon) ------------------------------------------
+function fermerPrise() { $("prise").classList.remove("ouvert"); $("code").value = ""; }
+$("main").addEventListener("click", () => {
+  if (!lectureSeule) { garderCode(""); poserMain(false); return; }     // cet appareil oublie le code
+  $("erreur-code").textContent = "";
+  $("prise").classList.add("ouvert");
+  $("code").focus();
+});
+async function validerCode() {
+  const c = $("code").value.toUpperCase().replace(/[\s-]/g, "");
+  const dire = t => { $("erreur-code").textContent = t; };
+  if (!/^[A-Z0-9]{12}$/.test(c)) { dire("12 lettres et chiffres"); return; }
+  $("code-valider").disabled = true;
+  try {
+    const r = await fetch(BASE + "code", {method: "POST", body: "", headers: entetes(c)});
+    if (r.status === 204) { garderCode(c); fermerPrise(); poserMain(true); }
+    else if (r.status === 429) dire("Trop d'erreurs : attendre (" + (await r.text()).replace(/\D+/g, "") + " s)");
+    else if (r.status === 403) dire("Code refuse");
+    else dire("Reponse " + r.status);
+  } catch (err) { dire("Demon injoignable"); }
+  $("code-valider").disabled = false;
+}
+$("code-valider").addEventListener("click", validerCode);
+$("code-annuler").addEventListener("click", fermerPrise);
+$("prise").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); validerCode(); }
+  if (e.key === "Escape") fermerPrise();
+});
 
 // --- réglages d'affichage (bouton Affichage) ------------------------------------
 function appliquerReglages() {

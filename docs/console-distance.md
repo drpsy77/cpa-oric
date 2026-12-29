@@ -9,7 +9,8 @@ console à distance doit survivre aux programmes : elle est dans le BIOS.
 Fait : le pilote résident (`src/serial.s`, option `SERIE`), la fonction 117, PUNCH et
 READER, `REMOTE.COM`, le démon `tools/remote.py` et sa ligne de commande, la page web
 (§ 9), la fenêtre tkinter (§ 9.2), le faux démon (§ 9.3), la vitrine (§ 9.5) et la
-publication sur Internet par une passerelle, en lecture seule (§ 9.6) ; essayés dans
+publication sur Internet par une passerelle (§ 9.6), le code sans lequel on ne fait que
+regarder (§ 9.7) ; essayés dans
 Oricutron (`tools/test_remote.sh`), la page avec le faux démon. Mode d'emploi : `docs/manuel.md`, « Console à distance :
 REMOTE ».
 
@@ -385,13 +386,13 @@ Python 3 de la bibliothèque standard seulement (rien à installer sur le Mac).
   paramètres ; puis les appels, chaque cycle qui change l'écran (touches, durée de
   l'écho, de la trame `S`, des lignes, demande groupée ou ligne par ligne), les attentes
   dépassées, les trames refusées (début en hexadécimal), une liaison perdue, et un bilan
-  par minute. Lisible sans console : `GET /journal?n=200`, `GET /version` ; la réponse
+  par minute. Lisible sans console : `remote.py journal 200`, `remote.py version` ; la réponse
   de `/ecran` porte aussi les compteurs (`stats`).
 - **Démon** : `tools/remote.py serve [--port 2324] [--http 8040] [--lent]
-  [--spectateurs ADRESSES] [--max-spectateurs N]` attend l'Oric, tient la copie de l'écran, sert l'interface
+  [--spectateurs ADRESSES] [--max-spectateurs N] [--code FICHIER]` attend l'Oric, tient la copie de l'écran, sert l'interface
   locale. Un nouvel appel de l'Oric remplace le précédent. `--spectateurs` (adresses ou
-  réseaux, séparés par des virgules : `10.78.0.1`, `192.168.2.0/24`) : les clients venus
-  de là regardent seulement (§ 9.6). `--lent` : un octet toutes les 25 ms vers l'Oric (essai ;
+  réseaux, séparés par des virgules : `10.78.0.1`, `192.168.2.0/24`) : la passerelle
+  d'Internet (§ 9.6). `--lent` : un octet toutes les 25 ms vers l'Oric (essai ;
   inutile avec le LOCI comme avec Oricutron, dont le modem garde ce qui arrive).
 - **Touches** : celles qui attendent partent d'un coup (1 024 au plus), chacune `$FE k` ;
   le pilote ne les lit que si le tampon du clavier a de la place, c'est donc le programme
@@ -476,14 +477,15 @@ Python 3 de la bibliothèque standard seulement (rien à installer sur le Mac).
     ne se perd.
   - RESET : deux appuis à moins de 3 s (`Sur ?`), puis `POST /reset` (démarrage à
     chaud).
-  - Spectateur (`"lecture_seule": true` dans la réponse de `/ecran`, ou un envoi
-    refusé par 403) : ni boutons ni clavier, « en direct, lecture seule » dans la
-    ligne d'état.
+  - Lecture seule tant que le démon n'a pas accepté le code (§ 9.7) : ni boutons ni
+    clavier, « en direct, lecture seule » dans la ligne d'état. `Prendre la main` demande
+    le code, gardé ensuite par le navigateur ; `Rendre la main` l'oublie. Code changé sur
+    le démon : la page repasse en lecture seule.
 
 ### 9.1 Interface locale du démon
 
-HTTP sur le port `--http` (8040), sans authentification (réseau de la maison) ; la page
-web, la fenêtre tkinter et la ligne de commande s'en servent toutes.
+HTTP sur le port `--http` (8040) ; regarder est libre, le reste demande le code (§ 9.7)
+dans l'en-tête `X-Code`. La page web, la fenêtre tkinter et la ligne de commande s'en servent toutes.
 
 | Requête | Réponse, effet |
 |---|---|
@@ -492,12 +494,15 @@ web, la fenêtre tkinter et la ligne de commande s'en servent toutes.
 | `POST /coller` | corps : texte UTF-8 ; accents retirés comme XFER `/T`, fins de ligne en CR, tabulation 29, puis comme `/touches` ; 204 |
 | `POST /reset` | `$FD 'B'` (démarrage à chaud) ; 204 |
 | `POST /commentaire` | corps : une ligne UTF-8 (160 caractères au plus, blancs réduits ; vide : aucun), rendue par `/ecran` (`commentaire`) ; rien ne part vers l'Oric, la vitrine n'est pas mise en pause ; 204 |
+| `POST /code` | ne fait rien d'autre que vérifier le code : 204, 403 (faux) ou 429 (attendre) |
 | `GET /` | la page web (`tools/remote.html`, police insérée) |
 | `GET /version`, `GET /journal?n=N` | version et paramètres du démon ; les N dernières lignes du journal |
 
-Un spectateur (`--spectateurs`) reçoit 403 pour les `POST`, `/version` et `/journal` ;
-sa réponse de `/ecran` n'a ni `stats` ni `humain`, mais `"lecture_seule": true`. Il est
-compté par son adresse réelle (la première de `X-Forwarded-For`, posée par Apache)
+Sans le bon code : 403 pour les `POST`, `/version` et `/journal` ; la réponse de `/ecran`
+n'a ni `stats` ni `humain`, mais `"lecture_seule": true` (et `code`, l'avis du démon, si un
+code a été envoyé : `bon`, `faux`, `attente`). Un client venu de la passerelle
+(`--spectateurs`) et sans le code est
+compté par son adresse réelle (la dernière de `X-Forwarded-For`, celle qu'Apache ajoute)
 pendant 20 s après sa dernière demande ; au-delà de `--max-spectateurs` (40), un
 nouveau venu reçoit 503 (la page réessaie 30 s plus tard). `spectateurs` (dans toutes
 les réponses de `/ecran`) : le nombre en ligne, affiché sur la ligne d'état de la page.
@@ -703,11 +708,11 @@ vitrine tape sur l'Oric par le démon, comme quelqu'un qui s'en servirait.
   l'Oric, la première touche suffit : `REMOTE OFF` se tape ensuite tranquillement.
 - La vitrine lit l'heure de la machine où elle tourne (Mac, simon, Pi 400) : celle de Paris.
 
-### 9.6 Publier sur Internet : passerelle, lecture seule
+### 9.6 Publier sur Internet : passerelle
 
-Le démon n'a ni authentification ni chiffrement (réseau de la maison). Pour montrer
+Le démon ne chiffre rien (réseau de la maison). Pour montrer
 l'Oric à d'autres (un forum), une passerelle sur un serveur public (VPS) sert la page en
-HTTPS et ne laisse passer que la lecture ; la box n'ouvre aucun port.
+HTTPS : tout le monde regarde, taper demande le code (§ 9.7) ; la box n'ouvre aucun port.
 
     navigateur --HTTPS--> Apache (VPS) --WireGuard--> démon (Pi 400) :8040 --> Oric
 
@@ -723,9 +728,9 @@ par le script (X25519, RFC 7748, vérifiées contre `wg pubkey`), gardées dans
   (`10.78.0.2`), avec une clé partagée en plus, ouvert par la maison
   (`PersistentKeepalive = 25`) : aucune redirection de port sur la box ; le VPS écoute
   en UDP 51820. `10.78.0` plutôt que `10.8.0`, pris par OpenVPN par défaut.
-- **Démon** (`cpa-remote.service`) : `remote.py serve --spectateurs 10.78.0.1` : tout
-  ce qui arrive du tunnel est en lecture seule (§ 9.1), quel que soit le réglage
-  d'Apache, et ne peut pas se faire passer pour l'Oric.
+- **Démon** (`cpa-remote.service`) : `remote.py serve --spectateurs 10.78.0.1` : ce
+  qui arrive du tunnel ne lit ni le journal ni la version, même avec le code, et ne peut
+  pas se faire passer pour l'Oric.
 - **Vitrine** (`cpa-vitrine.service`, § 9.5) sur la même machine, pour que les
   spectateurs voient quelque chose bouger. Disquette de démonstration en A:.
 - **Apache** (`mod_proxy`, `mod_proxy_http`, certificat déjà en place sur le VPS),
@@ -735,19 +740,46 @@ par le script (X25519, RFC 7748, vérifiées contre `wg pubkey`), gardées dans
         <Location /cpa/>
             ProxyPass http://10.78.0.2:8040/ timeout=30 retry=5
             ProxyPassReverse http://10.78.0.2:8040/
-            <LimitExcept GET HEAD>
+            <LimitExcept GET HEAD POST>
                 Require all denied
             </LimitExcept>
         </Location>
-        <LocationMatch "^/cpa/(journal|version)">
+        <LocationMatch "^/cpa/(journal|version|commentaire)">
             Require all denied
         </LocationMatch>
 
   `timeout=30` laisse passer l'attente longue de `/ecran` (5 s). La barre finale compte :
   les adresses de la page sont relatives. Essayé dans un Apache 2.4 local : page,
-  redirection, 403 sur `POST` et `/journal`, 503 au-delà du plafond, page sans boutons.
-- Pour laisser taper quelqu'un de confiance plus tard : un second chemin protégé par mot
-  de passe, qui arrive au démon par une autre adresse que celle des spectateurs.
+  redirection, 403 sur `/journal`, 503 au-delà du plafond, page sans boutons.
+- Pour que personne ne tape depuis Internet, même avec le code : enlever `POST` de
+  `LimitExcept`.
+
+### 9.7 Le code : sans lui on regarde, avec lui on tape
+
+Même règle partout, à la maison comme sur Internet (`tools/remote_code.py`).
+
+    python3 tools/remote.py code               montre le code
+    python3 tools/remote.py code --nouveau     le change (sans relancer le démon)
+
+- **Le code** : 12 signes tirés au hasard (59 bits ; ni I, L, O, 0 ni 1), comme
+  `K7PM-3XQD-9RTA` ; tirets et minuscules indifférents. Le démon le crée à son premier
+  lancement dans `logs/remote.code` (hors de git, 0600) et relit le fichier à chaque
+  demande : un nouveau code retire aussitôt le droit de taper à tous les appareils.
+- **Page** : `Prendre la main`, une fois par navigateur (`localStorage`, lisible par
+  toutes les pages du même site).
+- **Programmes** (`remote.py`, `remote_tk.py`, `vitrine.py`) : ils lisent le même fichier,
+  ou `--code FICHIER`. Sur une autre machine que celle du démon, y écrire le code.
+- **Erreurs** : à la 5e, l'adresse attend 30 s, puis le double à chaque nouvelle erreur (une
+  heure au plus) ; pendant ce temps, aucun code n'est regardé, même le bon (429). Chaque
+  erreur est au journal, jamais le code.
+- **Autres sites** : une page étrangère ouverte dans le même navigateur n'a pas le code ;
+  elle ne peut donc rien taper.
+- **Limites** : à la maison, la page est en HTTP, donc le code passe en clair sur le
+  réseau local. Le port de l'Oric (2324) n'a pas de code : une machine de la maison
+  pourrait se faire passer pour l'Oric. Qui a le code peut tout ce que permet le clavier,
+  effacer des fichiers compris.
+- **Essai** : `python3 tools/test_remote_code.py` (démon réel, passerelle simulée, page dans
+  chromium s'il est installé).
 
 ## 10. Lots
 

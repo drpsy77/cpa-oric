@@ -141,7 +141,7 @@ pre.algo{background:var(--panel);border:1px solid var(--line);border-radius:8px;
 
 <h2>Gateway to the Web</h2>
 <div class="card gw">
-<p>To show the Oric to others (a forum), a <b>public server</b> serves the page over HTTPS and only lets reading through. It reaches the daemon through an <b>encrypted tunnel</b> (WireGuard) opened from home: the home router opens no port.</p>
+<p>To show the Oric to others (a forum), a <b>public server</b> serves the page over HTTPS: everyone watches, typing needs a code. It reaches the daemon through an <b>encrypted tunnel</b> (WireGuard) opened from home: the home router opens no port.</p>
 <p><code>viewer --HTTPS--&gt; public server (Apache) --tunnel--&gt; daemon :8040 --&gt; Oric</code></p>
 <ul style="margin:.3em 0;padding-left:1.2em">
 <li><b>Read only, twice over</b>: the server refuses everything but <code>GET</code> and <code>HEAD</code>, as well as <code>/journal</code> and <code>/version</code>; the daemon treats everything coming from the tunnel as a viewer (403 on sends), whatever the server's settings.</li>
@@ -225,7 +225,7 @@ const G = [
   {x:668,y:30,w:150,h:560,t:"Pico W (modem)",c:"--pico"},
   {x:836,y:30,w:78,h:560,t:"Network",c:"--net"},
   {x:930,y:30,w:260,h:560,t:"Remote computer",c:"--pc"},
-  {x:500,y:610,w:690,h:150,t:"Gateway to the Web (read only)",c:"--gw",dash:true},
+  {x:500,y:610,w:690,h:150,t:"Gateway to the Web",c:"--gw",dash:true},
 ];
 const N = {
   remote:{x:24,y:62,w:212,h:58,t:"REMOTE.COM",s:"HOSTS · ac_find · ac_setup\nac_dial → BDOS 117"},
@@ -255,8 +255,8 @@ const N = {
   cli:{x:942,y:396,w:236,h:46,t:"remote.py touches / ecran",s:"/ attendre: test scripts"},
   ecr:{x:942,y:454,w:236,h:46,t:"Computer's screen",s:"or the phone's"},
   vitrine:{x:942,y:512,w:236,h:62,t:"vitrine.py",s:"CP/A shown in a loop\npauses when someone types"},
-  spect:{x:516,y:660,w:196,h:72,t:"Viewers",s:"browsers on the Internet\nread only\n40 at most"},
-  vps:{x:740,y:660,w:210,h:72,t:"Public server",s:"Apache, HTTPS\nGET and HEAD only\n/journal and /version refused"},
+  spect:{x:516,y:660,w:196,h:72,t:"Viewers",s:"browsers on the Internet\nread only without the code\n40 at most"},
+  vps:{x:740,y:660,w:210,h:72,t:"Public server",s:"Apache, HTTPS\nGET, HEAD and POST\n/journal and /version refused"},
   tun:{x:974,y:660,w:204,h:72,t:"Encrypted tunnel",s:"WireGuard, opened\nfrom home:\nno port on the router"},
 };
 const CABLES = [
@@ -484,11 +484,11 @@ const S = {
   ...cycle(false),
   {r:["spect","vps"],c:"web",b:"GET /cpa/ecran (HTTPS)",m:"A viewer opens the page on the Internet. Their browser asks the public server for the screen, over HTTPS."},
   {r:["vps","tun","d_http"],c:"web",b:"GET /ecran",m:"The public server forwards through the encrypted tunnel. This tunnel is opened from home: no port is open on the router."},
-  {hl:["d_http","d_core"],m:"Everything coming from the tunnel is a viewer: the daemon counts them (40 at most, 503 beyond) and answers without counters or log, with \"lecture_seule\" (read only)."},
+  {hl:["d_http","d_core"],m:"Without the code, you are a viewer: the daemon counts those coming from the tunnel (40 at most, 503 beyond) and answers without counters or log, with \"lecture_seule\" (read only)."},
   {r:["d_http","tun","vps","spect"],c:"web",b:"200 changed rows",m:"The viewer sees the Oric's screen live, with the number of viewers on the status line. The page has neither buttons nor keyboard."},
   {r:["spect","vps"],c:"web",b:"POST /cpa/touches",m:"A viewer tries to send keys by hand anyway…"},
-  {hl:["vps"],badge:{vps:"403"},m:"Refused by the public server: only GET and HEAD go through. Even if it let it through, the daemon would refuse too (403): read only is ensured twice over. /journal and /version are refused likewise."},
-  {hl:["b_page","d_core","vitrine"],badge:{},m:"At home, someone types in the page: the showcase stops and waits for 2 minutes without typing before resuming. Viewers then see the real session."},
+  {hl:["d_http"],badge:{d_http:"403"},m:"Refused by the daemon: the code is missing. With the right code (\"Prendre la main\", take over), the keys would go to the Oric; after 5 wrong codes, the address has to wait. /journal and /version are refused to the whole Internet, even with the code."},
+  {hl:["b_page","d_core","vitrine"],badge:{},m:"At home, someone who has the code types in the page: the showcase stops and waits for 2 minutes without typing before resuming. Viewers then see the real session."},
   ]; },
 };
 const box=document.getElementById("scenarios"); let current=null;

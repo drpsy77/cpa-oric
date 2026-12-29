@@ -141,7 +141,7 @@ pre.algo{background:var(--panel);border:1px solid var(--line);border-radius:8px;
 
 <h2>Passerelle vers le Web</h2>
 <div class="card gw">
-<p>Pour montrer l'Oric à d'autres (un forum), un <b>serveur public</b> sert la page en HTTPS et ne laisse passer que la lecture. Il joint le démon par un <b>tunnel chiffré</b> (WireGuard) ouvert depuis la maison : la box n'ouvre aucun port.</p>
+<p>Pour montrer l'Oric à d'autres (un forum), un <b>serveur public</b> sert la page en HTTPS : tout le monde regarde, taper demande un code. Il joint le démon par un <b>tunnel chiffré</b> (WireGuard) ouvert depuis la maison : la box n'ouvre aucun port.</p>
 <p><code>spectateur --HTTPS--&gt; serveur public (Apache) --tunnel--&gt; démon :8040 --&gt; Oric</code></p>
 <ul style="margin:.3em 0;padding-left:1.2em">
 <li><b>Lecture seule, deux fois</b> : le serveur refuse tout sauf <code>GET</code> et <code>HEAD</code>, ainsi que <code>/journal</code> et <code>/version</code> ; le démon traite tout ce qui arrive du tunnel en spectateur (403 sur les envois), quel que soit le réglage du serveur.</li>
@@ -225,7 +225,7 @@ const G = [
   {x:668,y:30,w:150,h:560,t:"Pico W (modem)",c:"--pico"},
   {x:836,y:30,w:78,h:560,t:"Réseau",c:"--net"},
   {x:930,y:30,w:260,h:560,t:"Ordinateur distant",c:"--pc"},
-  {x:500,y:610,w:690,h:150,t:"Passerelle vers le Web (lecture seule)",c:"--gw",dash:true},
+  {x:500,y:610,w:690,h:150,t:"Passerelle vers le Web",c:"--gw",dash:true},
 ];
 const N = {
   remote:{x:24,y:62,w:212,h:58,t:"REMOTE.COM",s:"HOSTS · ac_find · ac_setup\nac_dial → BDOS 117"},
@@ -255,8 +255,8 @@ const N = {
   cli:{x:942,y:396,w:236,h:46,t:"remote.py touches / ecran",s:"/ attendre : scripts d'essai"},
   ecr:{x:942,y:454,w:236,h:46,t:"Écran de l'ordinateur",s:"ou du téléphone"},
   vitrine:{x:942,y:512,w:236,h:62,t:"vitrine.py",s:"CP/A montré en boucle\npause si quelqu'un tape"},
-  spect:{x:516,y:660,w:196,h:72,t:"Spectateurs",s:"navigateurs sur Internet\nlecture seule\n40 au plus"},
-  vps:{x:740,y:660,w:210,h:72,t:"Serveur public",s:"Apache, HTTPS\nGET et HEAD seulement\n/journal et /version refusés"},
+  spect:{x:516,y:660,w:196,h:72,t:"Spectateurs",s:"navigateurs sur Internet\nlecture seule sans le code\n40 au plus"},
+  vps:{x:740,y:660,w:210,h:72,t:"Serveur public",s:"Apache, HTTPS\nGET, HEAD et POST\n/journal et /version refusés"},
   tun:{x:974,y:660,w:204,h:72,t:"Tunnel chiffré",s:"WireGuard, ouvert\ndepuis la maison :\naucun port sur la box"},
 };
 const CABLES = [
@@ -484,11 +484,11 @@ const S = {
   ...cycle(false),
   {r:["spect","vps"],c:"web",b:"GET /cpa/ecran (HTTPS)",m:"Un spectateur ouvre la page sur Internet. Son navigateur demande l'écran au serveur public, en HTTPS."},
   {r:["vps","tun","d_http"],c:"web",b:"GET /ecran",m:"Le serveur public transmet par le tunnel chiffré. Ce tunnel est ouvert depuis la maison : aucun port n'est ouvert sur la box."},
-  {hl:["d_http","d_core"],m:"Tout ce qui arrive du tunnel est spectateur : le démon le compte (40 au plus, 503 au-delà) et répond sans compteurs ni journal, avec « lecture_seule »."},
+  {hl:["d_http","d_core"],m:"Sans le code, on est spectateur : le démon compte ceux qui viennent du tunnel (40 au plus, 503 au-delà) et répond sans compteurs ni journal, avec « lecture_seule »."},
   {r:["d_http","tun","vps","spect"],c:"web",b:"200 lignes changées",m:"Le spectateur voit l'écran de l'Oric en direct, avec le nombre de spectateurs sur la ligne d'état. La page n'a ni boutons ni clavier."},
   {r:["spect","vps"],c:"web",b:"POST /cpa/touches",m:"Un spectateur essaie quand même d'envoyer des touches à la main…"},
-  {hl:["vps"],badge:{vps:"403"},m:"Refusé par le serveur public : seuls GET et HEAD passent. Même s'il laissait passer, le démon refuserait aussi (403) : la lecture seule est assurée deux fois. /journal et /version sont refusés de même."},
-  {hl:["b_page","d_core","vitrine"],badge:{},m:"À la maison, quelqu'un tape dans la page : la vitrine s'arrête et attend 2 minutes sans frappe avant de reprendre. Les spectateurs voient alors la vraie séance."},
+  {hl:["d_http"],badge:{d_http:"403"},m:"Refusé par le démon : il manque le code. Avec le bon code (« Prendre la main »), les touches partiraient à l'Oric ; après 5 codes faux, l'adresse doit attendre. /journal et /version sont refusés à tout Internet, même avec le code."},
+  {hl:["b_page","d_core","vitrine"],badge:{},m:"À la maison, quelqu'un qui a le code tape dans la page : la vitrine s'arrête et attend 2 minutes sans frappe avant de reprendre. Les spectateurs voient alors la vraie séance."},
   ]; },
 };
 const box=document.getElementById("scenarios"); let current=null;

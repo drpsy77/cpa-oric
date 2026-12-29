@@ -168,6 +168,7 @@ Oricutron : supprimer `tools/oricutron/` puis relancer `./tools/setup_linux.sh`.
 | `python3 tools/screen.py SORTIE.mem` | écran texte du vidage |
 | `python3 tools/oric_ecran.py SORTIE.mem IMAGE.png` | écran du vidage dessiné comme l'ULA (police de CP/A, attributs), pour la console à distance (`docs/console-distance.md` § 9) |
 | `tools/test_remote.sh [scenario...]` | console à distance dans Oricutron, en temps réel (~6 min) : le démon `tools/remote.py` tape par son interface HTTP, puis son écran est comparé au vidage (`dir_menu`, `edit`, `cmder`, `split`, `reset`, `tue`, `off`) |
+| `python3 tools/test_remote_code.py` | droits de la console à distance (~30 s) : démon réel, passerelle simulée, code absent, faux, changé ; page dans chromium s'il est installé |
 | `python3 tools/remote.py serve`, puis `touches`, `ecran`, `attendre` | la console à distance (`docs/console-distance.md` § 9) : piloter le vrai Oric comme `run_test.sh` pilote Oricutron |
 | `python3 tools/run_com.py DOSSIER PROG.COM args` | `.COM` dans un 6502 simulé (BDOS minimal) |
 | `python3 tools/mkdisk.py ls IMAGE` | contenu d'une disquette |

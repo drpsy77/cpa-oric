@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prépare les fichiers de la passerelle qui publie l'Oric sur Internet
 (docs/console-distance.md § 9.6) : tunnel WireGuard entre le VPS et la
-machine du démon, Apache en lecture seule, services du démon et de la vitrine.
+machine du démon, Apache, services du démon et de la vitrine. Tout le monde
+regarde ; taper demande le code du démon (§ 9.7).
 
     tools/passerelle.py --vps NOM [--chemin /cpa/] [--port-wg 51820]
                         [--reseau 10.78.0] [--utilisateur pi]
@@ -158,7 +159,7 @@ PersistentKeepalive = 25
            psk=cles["partagee"], port=o["port-wg"], vip=vps_ip), secret=True)
 
     ecrire(os.path.join(out, "vps", "cpa-oric.conf"), """\
-# CP/A : l'Oric en direct, lecture seule (docs/console-distance.md § 9.6).
+# CP/A : l'Oric en direct ; taper demande le code (docs/console-distance.md § 9.6, 9.7).
 # A inclure dans le <VirtualHost *:443> de {vps} :
 #     Include /etc/apache2/cpa-oric.conf
 # Modules : proxy, proxy_http.
@@ -166,12 +167,13 @@ RedirectMatch ^{sans}$ {ch}
 <Location {ch}>
     ProxyPass http://{mip}:{http}/ timeout=30 retry=5
     ProxyPassReverse http://{mip}:{http}/
-    # rien d'autre que regarder (le démon refuse aussi : --spectateurs)
-    <LimitExcept GET HEAD>
+    # POST : touches, avec le code (le démon le vérifie). Pour que personne ne
+    # tape depuis Internet, enlever POST de cette ligne.
+    <LimitExcept GET HEAD POST>
         Require all denied
     </LimitExcept>
 </Location>
-<LocationMatch "^{ch}(journal|version)">
+<LocationMatch "^{ch}(journal|version|commentaire)">
     Require all denied
 </LocationMatch>
 """.format(vps=o["vps"], sans=ch.rstrip("/"), ch=ch, mip=maison_ip, http=o["http"]))
@@ -242,8 +244,10 @@ ne pas les publier.
 3. Verifier, depuis le VPS :
      curl -s http://{mip}:{http}/ecran | head -c 120     # "lecture_seule": true
      curl -s -o /dev/null -w '%{{http_code}}\\n' -X POST http://{mip}:{http}/touches   # 403
-   puis https://{vps}{ch} dans un navigateur : l'ecran, sans boutons.
-   Depuis la maison, http://localhost:{http}/ garde le clavier ; la vitrine
+   puis https://{vps}{ch} dans un navigateur : l'ecran, sans boutons ;
+   « Prendre la main » demande le code (sur la machine du demon :
+   python3 tools/remote.py code).
+   Meme code sur http://localhost:{http}/ a la maison ; la vitrine
    s'arrete 2 min des que quelqu'un tape.
 
 Couper la publication : sudo systemctl stop wg-quick@wg0 (maison).

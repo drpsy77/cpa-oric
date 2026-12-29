@@ -28,12 +28,12 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 | DEBUG | 21 | 5 | 28 | 9 | 12 | **75** | 13 | **88** |
 | *Applications* | *182* | *62* | *496* | *129* | *124* | ***993*** | *254* | ***1247*** |
 | Exemples | 7 | 10 | 27 | 64 | 6 | **114** | 17 | **131** |
-| Outillage PC | 7 | 15 | 39 | 166 | 21 | **248** | 53 | **301** |
-| **Total** | **241** | **92** | **748** | **411** | **229** | **1721** | **399** | **2120** |
+| Outillage PC | 7 | 15 | 39 | 170 | 24 | **255** | 53 | **308** |
+| **Total** | **241** | **92** | **748** | **415** | **232** | **1728** | **399** | **2127** |
 
-Points ajustés (indicatif, § 9) : 1 721 × 1,05 ≈ 1 807.
+Points ajustés (indicatif, § 9) : 1 728 × 1,05 ≈ 1 814.
 
-Nombre de fonctions comptées : 34 ILF, 18 EIF, 238 EI, 100 EO, 76 EQ.
+Nombre de fonctions comptées : 34 ILF, 18 EIF, 238 EI, 101 EO, 77 EQ.
 <!-- synthese:fin -->
 
 Lecture (comptage de référence) :
@@ -889,6 +889,8 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 | OUT.T58 | `mksfx.py` : sons `.SFX` d'après un texte, rendu en `.WAV` (son de fond) | EO | 1 | 9 | F | 4 |
 | OUT.T59 | `test_snd.py` : registres de l'AY trame par trame, joueur contre modèle | EO | 2 | 3 | F | 4 |
 | OUT.T60 | `test_edsound.py` : EDSOUND contre un modèle (frappes au hasard, écran, écoute, fichiers) | EO | 2 | 3 | F | 4 |
+| OUT.T61 | `remote.py code`, `Prendre la main` de la page : code sans lequel on ne fait que regarder, attente après 5 erreurs, code changé sans relancer | EQ | 1 | 4 | F | 3 |
+| OUT.T62 | `test_remote_code.py` : droits de la console à distance (démon réel, passerelle simulée, page dans chromium) | EO | 1 | 3 | F | 4 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -932,34 +934,34 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 | ASM | 4 | 3 041 | 153 | 86 | 70 | 5 % | 7 322 | 338 | 814 |
 | DEBUG | 4 | 2 427 | 135 | 87 | 0 | 5 % | 6 490 | 32 | 87 |
 | Exemples | 37 | 1 192 | 77 | 62 | 0 | 6 % | 244 | 10 | 2 |
-| Outillage PC | 219 | 17 349 | 3 290 | 1 500 | 0 | 16 % | — | 70 | — |
-| **Total** | 441 | 95 790 | 9 592 | 4 299 | 3 205 | 9 % | 196 287 | 56 | 114 |
+| Outillage PC | 221 | 17 740 | 3 346 | 1 558 | 0 | 16 % | — | 70 | — |
+| **Total** | 443 | 96 181 | 9 648 | 4 357 | 3 205 | 9 % | 196 287 | 56 | 114 |
 
 Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, chargeur d'amorçage 768 ; le reste : les commandes `.COM` du système. Exemples : HELLO et GTEST seulement (les `.GRX` et `.LOG` sont interprétés) ; données binaires des exemples (`.ANI`, `.HIZ`, `.SPR`, `.GIF`) : 71 815 octets.
 
 | Composant | Documentation (lignes) | Aide de HELP (entrées) | Doc / PF | Commits |
 |---|---:|---:|---:|---:|
-| Système et commandes | 1 877 | 90 | 5,1 | 133 |
+| Système et commandes | 1 881 | 90 | 5,1 | 134 |
 | EDIT | 94 | 19 | 1,3 | 14 |
 | GRAPHER + GRXASM | 1 175 | 75 | 4,6 | 50 |
 | LOGO | 350 | 67 | 1,8 | 26 |
 | CMDER | 235 | 26 | 2,6 | 20 |
 | HEX | 34 | 10 | 1,8 | 4 |
 | EDSPRITE | 171 | 13 | 2,0 | 8 |
-| EDSOUND | 206 | 15 | 3,7 | 1 |
+| EDSOUND | 206 | 15 | 3,7 | 2 |
 | VOIR | 78 | — | 4,1 | 13 |
 | USB | 80 | 13 | 0,7 | 31 |
 | ASM | 63 | 17 | 7,0 | 7 |
 | DEBUG | 40 | 17 | 0,5 | 3 |
-| Exemples | 0 | — | 0,0 | 30 |
-| Outillage PC | 369 | — | 1,5 | 188 |
-| Transverse (projet) | 2 967 | — | — | 153 |
-| Traduction anglaise (docs/en) | 3 491 | — | — | 81 |
-| **Total** | 11 230 | 362 | 6,5 | 318 |
+| Exemples | 0 | — | 0,0 | 31 |
+| Outillage PC | 372 | — | 1,5 | 190 |
+| Transverse (projet) | 2 974 | — | — | 155 |
+| Traduction anglaise (docs/en) | 3 495 | — | — | 82 |
+| **Total** | 11 248 | 362 | 6,5 | 320 |
 
 Lignes de documentation : lignes non vides de `docs/*.md` (`manuel.md` réparti par section), `README.md`, `CLAUDE.md` ; aide de HELP : entrées de `tools/gen_readme_txt.py`. Un commit compte pour chaque composant qu'il touche (la colonne ne s'additionne pas).
 
-Historique : 318 commits du 2026-10-04 au 2026-12-27.
+Historique : 320 commits du 2026-10-04 au 2026-12-28.
 
 Réutilisation : 67 750 lignes de code écrites dans `progs/`, 79 642 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
 <!-- mesures:fin -->
@@ -1046,6 +1048,7 @@ Total 40 : facteur 0,65 + 0,01 × 40 = **1,05**.
 | 2026-11-20 | GRXPACK | 0.9 | 1 646 | 390 | 2 036 | 310 | `GRXPACK.COM` et `tools/grxpack.py` : programme `.GRX` compact pour l'interprété (commentaires, lignes vides, espaces inutiles), `/L n` pour retrouver la ligne de la source ; `test_grxpack.py` (même fichier que la référence, même `.COM` une fois traduit, même sortie interprétée) |
 | 2026-12-07 | TXTASCII | 0.9 | 1 653 | 391 | 2 044 | 316 | `TXTASCII.COM` : texte du Mac ou de Windows mis en ASCII (UTF-8 et Windows-1252, accents retirés, LF seul en CR LF, TAB en espace) ; même conversion par `/T` d'IMPORT et de CMDER (`asc_inc.s`) ; `test_txtascii.py` (même résultat que le serveur XFER) |
 | 2026-12-27 | EDSOUND | 0.9 | 1 721 | 399 | 2 120 | 319 | `EDSOUND.COM` : éditeur plein écran des sons `.SFX` (`test_edsound.py`) ; joueur de séquences `snd_inc.s` (`test_snd.py`), `mksfx.py` ; `DUN.SFX` ; `test_asm.sh` en parallèle |
+| 2026-12-28 | code de la console | 0.9 | 1 728 | 399 | 2 127 | 320 | console à distance : lecture seule sans le code, à la maison comme sur Internet (`remote_code.py`, `test_remote_code.py`) ; taper depuis la passerelle avec le code |
 
 ## 11. Comparaisons
 

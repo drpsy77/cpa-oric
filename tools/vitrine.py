@@ -15,9 +15,11 @@ frappe a un rythme humain : les spectateurs de la page web voient un Oric
 en direct, pas une vidéo.
 
     python3 tools/vitrine.py [--demon URL] [--humain S] [--scenes a,b,...]
-                             [--langue fr|en] [--une] [--liste]
+                             [--code FICHIER] [--langue fr|en] [--une] [--liste]
 
     --demon URL    le démon (défaut http://localhost:8040)
+    --code FICHIER où lire le code qui permet de taper (défaut
+                   logs/remote.code, écrit par le démon)
     --humain S     pause tant que quelqu'un d'autre a tapé depuis moins de
                    S secondes (défaut 30 ; clavier de l'Oric, page web,
                    fenêtre, ligne de commande : tout ce qui n'est pas la
@@ -48,6 +50,8 @@ import urllib.error
 import urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import remote_code as rc  # noqa: E402
 RET, ESC, TAB, FUNCT, DEL = 13, 27, 29, 0x80, 0x7F
 G, D, B, H = 8, 9, 10, 11                       # flèches
 SH_D, SH_B, SH_H, CT_B, CT_H = 0xF1, 0xF2, 0xF3, 0xF6, 0xF7  # SHIFT et CTRL, flèches
@@ -210,7 +214,8 @@ class Humain(Exception):
 
 
 class Vitrine:
-    def __init__(self, url, humain, langue=None):
+    def __init__(self, url, humain, langue=None, code=None):
+        self.code = code                # fichier du code (None : logs/remote.code)
         self.url = url.rstrip("/")
         self.humain = humain
         self.e = None
@@ -225,7 +230,8 @@ class Vitrine:
     def _http(self, chemin, corps=None):
         req = urllib.request.Request(self.url + chemin, data=corps,
                                      method="POST" if corps is not None else "GET",
-                                     headers={"X-Vitrine": "%g" % self.humain})
+                                     headers={"X-Vitrine": "%g" % self.humain,
+                                              **rc.entetes(self.code)})
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
                 return r.read()
@@ -898,19 +904,22 @@ class Vitrine:
                 print(time.strftime("%H:%M:%S"), "quelqu'un tape : pause", flush=True)
                 self.dire("humain")
                 time.sleep(10)
-            except OSError as err:
+            except OSError as err:          # refus du code compris (403, 429)
                 print(time.strftime("%H:%M:%S"), "demon injoignable :", err, flush=True)
                 time.sleep(10)
 
 
 def main(args):
     url, humain, noms, une = "http://localhost:8040", 30.0, list(Vitrine.SCENES), False
-    langue = None
+    langue = code = None
     i = 0
     while i < len(args):
         a = args[i]
         if a == "--demon":
             url = args[i + 1]
+            i += 1
+        elif a == "--code":
+            code = args[i + 1]
             i += 1
         elif a == "--humain":
             humain = float(args[i + 1])
@@ -939,7 +948,7 @@ def main(args):
             print("scene inconnue : %s (--liste)" % n)
             return 1
     try:
-        return Vitrine(url, humain, langue).boucle(noms, une)
+        return Vitrine(url, humain, langue, code).boucle(noms, une)
     except KeyboardInterrupt:
         return 0
 

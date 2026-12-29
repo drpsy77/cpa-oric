@@ -983,6 +983,10 @@ Sur le Mac :
   la touche suivante), flèches et RETURN, `^C`, Clavier (celui du téléphone), Coller, RESET (deux
   appuis). Sur l'ordinateur : F1 FUNCT ; Cmd-V sur le Mac (ailleurs le bouton Coller, Ctrl-V partant à l'Oric)
   envoie le presse-papiers.
+- **Sans le code, on regarde seulement**, depuis la maison comme depuis Internet.
+  `python3 tools/remote.py code`, sur la machine du démon, le montre ; dans la page,
+  `Prendre la main` le demande une fois par appareil. `code --nouveau` le change et retire
+  le droit de taper à tous les appareils (`docs/console-distance.md` § 9.7).
 - **Vitrine** (`tools/vitrine.py`, `docs/console-distance.md` § 9.5) : sans personne, CP/A
   se montre en boucle (commandes, complétion, aide, menus, EDIT, CMDER, DEBUG, USBDIR,
   EDSPRITE sur `DUN.SPR`, tuiles de couleur et horloge en LORES) : une scène de
@@ -990,7 +994,7 @@ Sur le Mac :
   selon le système ; elle
   s'arrête deux minutes dès qu'on tape depuis la page ou la fenêtre. Avec
   `remote.py serve --spectateurs adresse`, les visiteurs venus de cette adresse (une
-  passerelle qui publie la page sur Internet, § 9.6) regardent sans pouvoir taper ;
+  passerelle qui publie la page sur Internet, § 9.6) sont comptés, et tapent s'ils ont le code ;
   `tools/passerelle.py` prépare les fichiers de cette passerelle (WireGuard, Apache).
 - Tout le mode texte est vu, ligne d'état et menus compris ; en SPLIT, les lignes de texte
   seulement ; en HIRES plein écran, la fenêtre dit « Ecran graphique ».

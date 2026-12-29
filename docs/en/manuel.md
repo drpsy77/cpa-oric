@@ -954,14 +954,18 @@ On the Mac:
   key), arrows and RETURN, `^C`, Clavier (the phone's keyboard), Coller (paste), RESET (two
   presses). On the computer: F1 FUNCT; Cmd-V on the Mac (elsewhere the Coller button, as Ctrl-V goes to the Oric)
   sends the clipboard.
+- **Without the code, you only watch**, from home as from the Internet.
+  `python3 tools/remote.py code`, on the daemon's machine, shows it; in the page,
+  `Prendre la main` (take over) asks for it once per device. `code --nouveau` changes it
+  and takes the right to type away from every device (`docs/en/console-distance.md` § 9.7).
 - **Showcase** (`tools/vitrine.py`, `docs/en/console-distance.md` § 9.5): with
   nobody at the keyboard, CP/A shows itself in a loop (commands, completion, help, menus,
   EDIT, CMDER, DEBUG, USBDIR, EDSPRITE on `DUN.SPR`, colour tiles and a clock in LORES):
   one showpiece, two commands, and so on, with no dead time; English or French to match
   the system; it stops for two minutes as soon as someone types from the page or the
   window. With `remote.py serve --spectateurs address`, visitors coming from that address
-  (a gateway publishing the page on the Internet, § 9.6) watch without being able to
-  type; `tools/passerelle.py` prepares the files for that gateway (WireGuard, Apache).
+  (a gateway publishing the page on the Internet, § 9.6) are counted, and type if they have
+  the code; `tools/passerelle.py` prepares the files for that gateway (WireGuard, Apache).
 - The whole text mode is seen, status line and menus included; in SPLIT, the text lines
   only; in full-screen HIRES, the window says "Ecran graphique".
 - A pasted text (`remote.py coller`, F9 in the window) arrives as very fast typing, at the

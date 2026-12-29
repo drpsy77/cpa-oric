@@ -66,6 +66,8 @@ choix = sys.argv[5:]
 sys.path.insert(0, R + "/tools")
 import oric_ecran as oe
 URL = "http://localhost:%d" % HTTP
+CODE = T + "/code"
+import remote_code as rc
 ko = 0
 
 def check(ok, what):
@@ -77,7 +79,7 @@ def check(ok, what):
 def demon():
     log = open(T + "/demon.log", "a")
     p = subprocess.Popen(["python3", R + "/tools/remote.py", "serve", "--port", PORT,
-                          "--http", str(HTTP)], stdout=log, stderr=log)
+                          "--http", str(HTTP), "--code", CODE], stdout=log, stderr=log)
     for _ in range(50):
         try:
             etat()
@@ -87,7 +89,7 @@ def demon():
     return p
 
 def http(chemin, corps=None):
-    req = urllib.request.Request(URL + chemin, data=corps,
+    req = urllib.request.Request(URL + chemin, data=corps, headers=rc.entetes(CODE),
                                  method="POST" if corps is not None else "GET")
     with urllib.request.urlopen(req, timeout=10) as r:
         return r.read()
@@ -227,7 +229,8 @@ def e4(d):
     touches("grapher rond" + N)
     check(attendre(lambda e: e["mode"] & 0x7F == 1, 30), "split : mode 1 vu par le demon")
     time.sleep(3)
-    touches("dir" + N)
+    # *.grx : le répertoire entier ne tient pas dans les 12 lignes du SPLIT
+    touches("dir *.grx" + N)
     check(attendre("ROND", 20), "split : dir")
     time.sleep(2)
 essai("split", CLES, 1900, e4, split=True)
@@ -300,7 +303,7 @@ def e9(d):
     check(attendre(lambda e: e.get("humain") is not None and e["humain"] < 3, 40),
           "clavier : touche de l'Oric vue par le demon")
     req = urllib.request.Request(URL + "/touches", data=b"x", method="POST",
-                                 headers={"X-Vitrine": "30"})
+                                 headers={"X-Vitrine": "30", **rc.entetes(CODE)})
     try:
         urllib.request.urlopen(req, timeout=10)
         code = 204
