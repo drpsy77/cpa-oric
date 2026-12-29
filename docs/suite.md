@@ -10,10 +10,13 @@ Ordre fixé d'après `docs/vision.md` : créer, développer et compiler, publier
 **En cours** : les lots de la revue du projet (`docs/revue.md` : sûreté des fichiers,
 documents, dépôt, optimisations).
 
-**Tâche suivante : le rogue-like et ce qu'il demande**, dans cet ordre (EDSOUND
-est fait : `docs/edsound.md`) : les commandes de
-son de GRAPHER (`docs/son.md` § 2.2), `RUN` minimal (`docs/grapher.md` § 16), puis le jeu
-(point 2 ci-dessous).
+**Tâche suivante, priorité de Pierre : le rogue-like, la vraie vitrine de CP/A**, et ce
+qu'il demande, dans cet ordre :
+1. EDSOUND (`docs/edsound.md`), écrit : l'essayer sur l'Oric et régler à l'oreille les dix
+   sons du donjon (`docs/essais-materiel.md`, « EDSOUND »), corriger ce qui gêne ;
+2. les commandes de son de GRAPHER (`docs/son.md` § 2.2) ;
+3. `RUN` minimal (`docs/grapher.md` § 16 ; syntaxe à proposer avant de coder) ;
+4. le jeu (point 2 ci-dessous).
 
 **Puis : spécifier le dessin assisté** (point 1 ci-dessous), l'outil de dessin
 graphique en HIRES, au clavier et à la souris du LOCI (`progs/mou_inc.s`, en points :
