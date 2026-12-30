@@ -1,7 +1,9 @@
 ; DJEU.GRX : le donjon, un etage : exploration, combats, butin
 ;   lit    PARTIE.DAT, NIVEAU.DAT (DETAGE), MONSTRES.TXT, MONNOMS.TXT,
-;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR
+;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR, POLICE.SPR
 ;   fleches ; ESPACE : attendre ; P : potion ; E : descendre ; S : sauver et quitter
+; Textes : { } @ ^ sont e aigu, e grave, a grave, e circonflexe ; _ E aigu ;
+;   * $ % & # : coeur, piece, potion, epee, bouclier (POLICE.SPR)
 ; Donnees : docs/donjon.md
 DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
 DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14)
@@ -9,6 +11,9 @@ BLOAD E PARTIE
 IF FOUND = 0 | E(0)<>2         ; pas d'etage pret : le tirer
   RUN DETAGE
 ENDIF
+BLOAD C$ POLICE.SPR           ; C$ sert de tampon, avant la carte
+LORES
+TFONT C$ 33
 BLOAD C$ NIVEAU
 LOAD T MONSTRES
 LOAD N$ MONNOMS
@@ -18,7 +23,6 @@ BLOAD M$ DMONST.SPR
 BLOAD G$ DOBJETS.SPR
 MF = 5+E(13)                   ; dernier monstre (lignes 6 a MF de E)
 MO = 21+E(14)                  ; dernier objet (lignes 22 a MO)
-LORES
 CALL TUILES
 FOR L 1 24
   CHAR 0 L 9                   ; jeu secondaire : les tuiles
@@ -78,7 +82,7 @@ WHILE 1
   IF K = 83 | K = 115          ; S
     L = 25
     CALL LIGNE
-    ECHO "Partie sauvee..."
+    ECHO "Partie sauv{e..."
     E(11) = PX
     E(12) = PY
     BSAVE C$ NIVEAU
@@ -242,7 +246,7 @@ SUB RAMASSE
       LOCATE 2 25
       IF G = 1
         E(5) = E(5)+W
-        PRINT "Tu ramasses " W " pieces d'or."
+        PRINT "Tu ramasses " W " pi}ces d'or."
       ENDIF
       IF G = 2
         E(10) = E(10)+1
@@ -493,7 +497,7 @@ SUB ETAT
   Z3 = E(3)
   Z5 = E(5)
   LOCATE 2 0
-  PRINT "ETAGE " E(1) "  VIE " E(2) "/" E(3) "  OR " E(5) "  NIVEAU " E(7) "  "
+  PRINT "_tage " E(1) "   *" E(2) "/" E(3) "   $" E(5) "   Niveau " E(7) "   "
 ENDSUB
 
 ; SAC : la ligne du bas
@@ -501,7 +505,7 @@ SUB SAC
   L = 27
   CALL LIGNE
   LOCATE 2 27
-  PRINT "P potion " E(10) "  " O$(E(8)) "  " O$(7+E(9))
+  PRINT "P %" E(10) "   &" O$(E(8)) "   #" O$(7+E(9))
 ENDSUB
 
 SUB LIGNE
@@ -509,15 +513,16 @@ SUB LIGNE
   SPC 38
 ENDSUB
 
-; MORT, GAGNE : la partie est finie
+; MORT, GAGNE : la partie est finie ; DFIN prend la suite
 SUB MORT
   E(0) = 3
   E(2) = 0
+  E(17) = MA                   ; qui l'a tue
   CALL ETAT
   L = 25
   CALL LIGNE
   LOCATE 2 25
-  PRINT "Tu es mort, tue par " N$(MA)
+  PRINT "Tu es mort, tu{ par " N$(MA) "."
   CALL FIN
 ENDSUB
 
@@ -527,23 +532,20 @@ SUB GAGNE
   L = 26
   CALL LIGNE
   LOCATE 2 25
-  PRINT "L'Amulette est a toi : victoire !"
-  LOCATE 2 26
-  PRINT "Or : " E(5) "  Tours : " E(15)
+  PRINT "L'Amulette est @ toi !"
   CALL FIN
 ENDSUB
 
 SUB FIN
   L = 27
   CALL LIGNE
+  BSAVE E PARTIE               ; tout de suite : la mort est definitive
   LOCATE 2 27
-  PRINT "RETURN : fin"
-  BSAVE E PARTIE
+  PRINT "RETURN"
   WHILE K<>13
     GET K
   NEXT
-  TEXT
-  END
+  RUN DFIN
 ENDSUB
 
 ; LIEU : ce qu'il y a sous les pieds

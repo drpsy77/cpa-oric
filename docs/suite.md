@@ -12,7 +12,7 @@ documents, dépôt, optimisations).
 
 **Tâche suivante, priorité de Pierre : le rogue-like, la vraie vitrine de CP/A** (point 2
 ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (tirage des
-étages, exploration, combats et butin faits ; ensuite l'écran titre, la fin et les sons). Ce qu'il demande est là : son et `RUN` de GRAPHER (`docs/grapher.md` § 8.1,
+étages, exploration, combats, butin, titre, fin et scores faits ; ensuite les sons). Ce qu'il demande est là : son et `RUN` de GRAPHER (`docs/grapher.md` § 8.1,
 § 8.2).
 
 Les dix sons du donjon (`EDSOUND DUN`) sont à régler à l'oreille, sans que cela retienne le

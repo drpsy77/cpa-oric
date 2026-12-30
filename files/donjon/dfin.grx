@@ -1,0 +1,217 @@
+; DFIN.GRX : le donjon, fin d'une partie et meilleurs scores
+;   lit    PARTIE.DAT, MONNOMS.TXT, HEROS.DAT (absent : aucun score),
+;          POLICE.SPR, DFIN.SPR
+;   ecrit  HEROS.DAT, PARTIE.DAT (E(0) = 0 : partie comptee)
+;   sans partie finie (S de l'ecran titre) : les scores seulement
+; H$ : une ligne par heros : nom (0 a 10), 11 et 12 score, 13 etage,
+;   14 monstre qui l'a tue (10 : Amulette) ; ligne 8 : inutilisee
+; Donnees : docs/donjon.md
+DIM E(6,38) N$(16,10) H$(16,9) P$(1512) A$(11) F$(400)
+BLOAD E PARTIE
+LOAD N$ MONNOMS
+BLOAD H$ HEROS
+IF FOUND = 0
+  FILL H$ 0
+ENDIF
+BLOAD P$ POLICE.SPR
+BLOAD F$ DFIN.SPR
+LORES
+TFONT P$ 33
+TFONT F$ 32 ALT
+R = 0-1                        ; rang du nouveau heros
+IF E(0) = 3 | E(0) = 4
+  S = E(5)+E(6)+100*(E(1)-1)+1000*(E(0) = 4)
+  IF E(0) = 3
+    CALL TOMBE
+  ELSE
+    CALL GLOIRE
+  ENDIF
+  CALL SAISIE
+  CALL CLASSE
+  LOCATE 2 26
+  PRINT "Un instant...         "
+  BSAVE H$ HEROS
+  E(0) = 0
+  BSAVE E PARTIE
+ENDIF
+CALL TABLEAU
+K = 0
+WHILE K<>32 & K<>13
+  GET K
+NEXT
+RUN DONJON
+
+; TOMBE : crane, stele blanche (colonnes 7 a 32), herbe
+SUB TOMBE
+  X = 18
+  Y = 1
+  N = 32
+  CALL IMAGE
+  FOR L 6 7                    ; haut arrondi
+    CHAR 0 L 9
+    CHAR 1 L 7
+    LOCATE 7 L
+    SPC 26 72
+    FOR I 0 1
+      CHAR 7+I L 64+2*(L-6)+I
+      CHAR 31+I L 68+2*(L-6)+I
+    NEXT
+  NEXT
+  FOR L 8 18
+    CHAR 7 L 23                ; papier blanc, encre noire
+    CHAR 8 L 0
+    LOCATE 9 L
+    SPC 24
+    CHAR 33 L 16
+  NEXT
+  CHAR 0 19 9
+  CHAR 1 19 2
+  FOR I 2 38 2
+    CHAR I 19 73
+    CHAR I+1 19 74
+  NEXT
+  LOCATE 17 9
+  PRINT "Ci-g~t"
+  LOCATE 17 13
+  PRINT "tu{ par"
+  M = E(17)
+  LOCATE 20-LEN(N$(M))/2 14
+  PRINT N$(M)
+  LOCATE 17 16
+  PRINT "{tage " E(1)
+  LOCATE 17-(E(15)>99) 17
+  PRINT "tour " E(15)
+  YN = 11
+  CALL BILAN
+ENDSUB
+
+; GLOIRE : l'Amulette
+SUB GLOIRE
+  X = 18
+  Y = 2
+  N = 48
+  CALL IMAGE
+  FOR L 2 5
+    CHAR 1 L 3
+  NEXT
+  CHAR 1 8 3
+  LOCATE 15 8
+  PRINT "Victoire !"
+  CHAR 1 12 6
+  CHAR 1 17 7
+  CHAR 1 15 7
+  LOCATE 9 15
+  PRINT "a remont{ l'Amulette du"
+  LOCATE 9 17
+  PRINT "donjon en " E(15) " tours."
+  YN = 12
+  CALL BILAN
+ENDSUB
+
+SUB BILAN
+  CHAR 1 21 3
+  LOCATE 6 21
+  PRINT "$" E(5) "   exp{rience " E(6) "   score " S
+  CHAR 1 24 7
+  LOCATE 10 24
+  PRINT "Ton nom, puis RETURN"
+ENDSUB
+
+; IMAGE : dessin de 4 x 4 cases en (X,Y), codes a partir de N
+SUB IMAGE
+  FOR J 0 3
+    CHAR 0 Y+J 9
+    CHAR 1 Y+J 7
+    FOR I 0 3
+      CHAR X+I Y+J N+4*J+I
+    NEXT
+  NEXT
+ENDSUB
+
+; SAISIE : le nom, dans A$, au milieu de la ligne YN
+SUB SAISIE
+  N = 0
+  K = 0
+  WHILE K<>13
+    LOCATE 13 YN
+    SPC 14
+    LOCATE 20-(N+1)/2 YN
+    PRINT A$ "<"
+    GET K
+    IF K = 127 & N>0
+      N = N-1
+      A$(N) = 0
+    ENDIF
+    B = (K>47 & K<58) | (K>64 & K<91) | (K>96 & K<123)
+    IF N<10 & (B | (N>0 & (K = 32 | K = 45))) ; & et | : meme rang
+      A$(N) = K
+      N = N+1
+    ENDIF
+  NEXT
+  IF N = 0
+    A$ = "Inconnu"
+  ENDIF
+ENDSUB
+
+; CLASSE : le nouveau heros a son rang R (0 a 7), 8 : pas dans la liste
+SUB CLASSE
+  R = 0
+  WHILE R<8 & H$(11,R)*256+H$(12,R)>=S & H$(0,R)>0
+    R = R+1
+  NEXT
+  IF R<8
+    FOR J 7 R+1 -1
+      FOR I 0 15
+        H$(I,J) = H$(I,J-1)
+      NEXT
+    NEXT
+    H$(R) = A$
+    H$(11,R) = S/256
+    H$(12,R) = S%256
+    H$(13,R) = E(1)
+    H$(14,R) = E(17)
+    IF E(0) = 4
+      H$(14,R) = 10
+    ENDIF
+  ENDIF
+ENDSUB
+
+SUB TABLEAU
+  CLS
+  CHAR 1 2 3
+  LOCATE 12 2
+  PRINT "Meilleurs scores"
+  CHAR 1 5 6
+  LOCATE 5 5
+  PRINT "H{ros     score _"
+  FOR L 0 7
+    Y = 7+2*L
+    CHAR 1 Y 7
+    IF L = R
+      CHAR 1 Y 3
+    ENDIF
+    LOCATE 2 Y
+    PRINT L+1
+    IF H$(0,L)
+      LOCATE 5 Y
+      PRINT H$(L)
+      V = H$(11,L)*256+H$(12,L)
+      LOCATE 15+(V<10)+(V<100)+(V<1000)+(V<10000) Y
+      PRINT V " " H$(13,L)
+      LOCATE 23 Y
+      IF H$(14,L) = 10
+        PRINT "l'Amulette !"
+      ELSE
+        PRINT N$(H$(14,L))
+      ENDIF
+    ENDIF
+  NEXT
+  IF R = 8
+    CHAR 1 24 5
+    LOCATE 2 24
+    PRINT A$ " : " S ", pas dans la liste."
+  ENDIF
+  CHAR 1 26 2
+  LOCATE 13 26
+  PRINT "ESPACE : titre"
+ENDSUB

@@ -1,14 +1,14 @@
 poignard
 dague
-epee courte
-epee
+{p{e courte
+{p{e
 hache
-epee longue
+{p{e longue
 espadon
 tunique
 cuir
-cuir cloute
+cuir clout{
 mailles
-ecailles
+{cailles
 plates
 royale

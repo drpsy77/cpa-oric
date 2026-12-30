@@ -2,22 +2,22 @@
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore, on combat, on ramasse le butin, on descend et on
-gagne ; restent l'écran titre, la fin et les sons.
+les explore, on combat, on ramasse le butin, on descend, on
+gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
 
 ## 1. Programmes
 
 | Programme | Rôle | Passe la main (`RUN`) à | État |
 |---|---|---|---|
-| `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE` ou `DJEU` | à écrire |
+| `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE`, `DJEU` ou `DFIN` (scores) | fait (image provisoire) |
 | `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
-| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | fait (sans les sons ; fin de partie provisoire, avant `DFIN`) |
-| `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | à écrire |
+| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | fait (sans les sons) |
+| `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | fait (dessins provisoires) |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
 `tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` (CP/A, `.COM`,
-`.GRX`, données). `DJEU` lance ou reprend la partie (il appelle `DETAGE` s'il n'y a pas
-d'étage prêt). `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
+`.GRX`, données) ; il ne retraduit que ce qui a changé (`build/donjon/`). On joue par
+`DONJON`. `DJEU` appelle `DETAGE` s'il n'y a pas d'étage prêt. `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
 monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
 un autre tirage, flèches haut et bas : un autre étage (la partie en cours est remplacée),
 Q : fin.
@@ -73,6 +73,7 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 | `E(13)`, `E(14)` | nombre de monstres, d'objets |
 | `E(15)` | tours joués |
 | `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
+| `E(17)` | monstre qui a tué le héros (ligne de `MONSTRES.TXT`) |
 | `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie (0 : mort) |
 | `E(4,6+i)` | 1 : le monstre i est réveillé |
 | `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette ; 0 ramassé), colonne, ligne, valeur |
@@ -124,7 +125,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - Équilibre estimé par un modèle simple (`tools/donjon/equilibre.py`) : sans objets, mort vers
   l'étage 3 ; avec, environ deux parties gagnées sur trois pour un joueur qui ne fait aucune
   faute. À régler en jouant.
-- Mort : `E(0)` = 3, enregistré tout de suite ; relancer `DJEU` commence une partie neuve.
+- Mort : `E(0)` = 3, enregistré tout de suite ; puis `DFIN`.
 
 ### Objets
 
@@ -137,7 +138,37 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - L'or ne sert qu'au score.
 - L'Amulette : `E(0)` = 4, partie gagnée, tout de suite (les monstres ne jouent plus).
 
-## 7. Essai
+## 7. Titre, fin, police
+
+- **`DONJON`** : image `TITRE.HIZ` (HIRES), menu sur les lignes de points 172 et 184.
+  `ESPACE` commence ou reprend la partie, `N` en commence une autre (demande confirmation :
+  celle en cours est perdue), `S` montre les scores, `Q` quitte. L'image est provisoire,
+  faite par `tools/donjon/titre.py` ; pour la remplacer, garder le nom et laisser libres les
+  lignes 164 à 199 (première colonne : encre blanche).
+- **`DFIN`** : mort, une stèle où s'écrit le nom tapé ; victoire, l'Amulette. Nom de 10
+  caractères au plus (lettres, chiffres, espace, tiret). Puis les huit meilleurs scores, le
+  nouveau en jaune. Dessins : `DFIN.SPR` (crâne, Amulette, coins de la stèle, plein, herbe),
+  source `tools/donjon/dfin.txt`.
+- **Score** : or + expérience + 100 par étage descendu + 1 000 pour l'Amulette.
+- **`HEROS.DAT`** : `H$(16,9)`, une ligne par héros (la neuvième ne sert pas) : nom (0 à 10,
+  fini par 0), score (11 haut, 12 bas), étage (13), monstre qui l'a tué (14 ; 10 :
+  Amulette). Le fichier est écrit avant `E(0)` = 0 : une partie n'est comptée qu'une fois.
+- **Police** `POLICE.SPR` : caractères 33 à 126, un par tuile de 1 × 1, à retoucher dans
+  EDSPRITE ; première version dans `tools/donjon/police.txt` (`tools/mkspr.py`). Des codes
+  sans usage dans les textes du jeu portent les accents et des dessins :
+
+| Code | Affiché | Code | Affiché | Code | Affiché |
+|---|---|---|---|---|---|
+| `{` | é | `[` | â | `*` | cœur (vie) |
+| `}` | è | `]` | ô | `$` | pièce (or) |
+| `^` | ê | `~` | î | `%` | potion |
+| `@` | à | `` ` `` | û | `&` | épée |
+| <code>&#124;</code> | ù | `\` | ç | `#` | bouclier |
+| `_` | É | | | `<` | case pleine |
+
+  `OBJETS.TXT` et `MONNOMS.TXT` suivent la même règle (`{p{e courte`).
+
+## 8. Essai
 
     python3 tools/test_donjon.py [-n N] [-v] [DETAGE.COM]
 
@@ -145,7 +176,7 @@ Tire N étages de chaque profondeur dans le 6502 simulé et contrôle chacun : t
 pied, nombre de salles, rien l'un sur l'autre, monstres de l'étage, escalier ou Amulette loin
 du héros. `-v` affiche les plans.
 
-## 8. Ce que le jeu a appris sur GRAPHER
+## 9. Ce que le jeu a appris sur GRAPHER
 
 À reprendre dans `docs/suite.md` quand le jeu sera fini (méthode : écrire avec l'existant, noter
 chaque gêne).
@@ -156,6 +187,11 @@ chaque gêne).
   dans la carte le temps du dessin.
 - `TFONT` copie un fichier entier : choisir quelques tuiles demande de reconstruire un `.SPR` en
   mémoire (`TUILES` de `DJEU`).
+- `GTEXT` garde la police qu'avait le système au lancement du programme, et `TFONT` demande
+  le LORES : pas de police à soi dans l'image. Contourné dans `DONJON` (`ECRIT`) : les
+  caractères sont mis dans un tableau, posé par `PASTE`.
+- `&` et `|` ont le même rang, lus de gauche à droite : `A | B & C` vaut `(A | B) & C`. Mettre
+  des parenthèses dès qu'ils sont mêlés.
 - Pas de constantes ni de noms longs : `E(8)`, `E(9)` se lisent mal.
 - Défaut trouvé et corrigé dans GRXASM : au-delà de 100 étiquettes, un zéro pouvait manquer
   dans un numéro, d'où un saut au mauvais endroit (`tools/grapher_tests/etiq.grx`).

@@ -1,0 +1,104 @@
+; DONJON.GRX : le donjon, ecran titre
+;   lit    TITRE.HIZ, POLICE.SPR, PARTIE.DAT
+;   ESPACE : jouer (ou reprendre la partie) ; N : nouvelle partie ;
+;   S : meilleurs scores ; Q : quitter
+; Donnees : docs/donjon.md
+DIM E(6,38) P$(1512) A$(40) L$(40,8)
+BLOAD P$ POLICE.SPR
+BLOAD E PARTIE
+EC = 0                         ; 1 : une partie est en cours
+IF FOUND
+  EC = E(0) = 1 | E(0) = 2
+ENDIF
+HIRES
+GLOAD TITRE.HIZ
+CALL MENU
+WHILE 1
+  GET K
+  IF K>96 & K<123
+    K = K-32                   ; minuscule
+  ENDIF
+  IF K = 32 | K = 13
+    IF EC
+      RUN DJEU
+    ENDIF
+    CALL NEUVE
+  ENDIF
+  IF K = 78 & EC               ; N : la partie en cours sera perdue
+    CALL EFFACE
+    A$ = "Abandonner la partie en cours ?"
+    Y = 172
+    CALL ECRIT
+    A$ = "O oui    N non"
+    Y = 184
+    CALL ECRIT
+    K = 0
+    WHILE K<>79 & K<>111 & K<>78 & K<>110
+      GET K
+    NEXT
+    IF K = 79 | K = 111
+      CALL NEUVE
+    ENDIF
+    CALL EFFACE
+    CALL MENU
+    K = 0
+  ENDIF
+  IF K = 83                    ; S
+    RUN DFIN
+  ENDIF
+  IF K = 81                    ; Q
+    TEXT
+    END
+  ENDIF
+NEXT
+
+; NEUVE : une partie neuve (E(0) = 0 : DETAGE la commence)
+SUB NEUVE
+  FILL E 0
+  BSAVE E PARTIE
+  RUN DETAGE
+ENDSUB
+
+SUB MENU
+  IF EC
+    A$ = "ESPACE reprendre, {tage "
+    N = LEN(A$)
+    A$(N) = 48+E(1)            ; 1 a 8
+  ELSE
+    A$ = "ESPACE descendre dans le donjon"
+  ENDIF
+  Y = 172
+  CALL ECRIT
+  IF EC
+    A$ = "N nouvelle partie  S scores  Q fin"
+  ELSE
+    A$ = "S meilleurs scores    Q quitter"
+  ENDIF
+  Y = 184
+  CALL ECRIT
+ENDSUB
+
+; ECRIT : A$ au milieu de la ligne de points Y, avec la police du jeu
+; (GTEXT garde celle du systeme)
+SUB ECRIT
+  N = LEN(A$)
+  FOR I 0 N-1
+    C = 0
+    IF A$(I)>32
+      C = 16*A$(I)-512
+    ENDIF
+    FOR J 0 7
+      L$(I,J) = 64
+      IF C
+        L$(I,J) = 64+P$(C+J)
+      ENDIF
+    NEXT
+  NEXT
+  PASTE L$(0,0) (41-N)/2 Y N 8
+ENDSUB
+
+SUB EFFACE
+  FILL L$ 64
+  PASTE L$(0,0) 1 172 39 8
+  PASTE L$(0,0) 1 184 39 8
+ENDSUB
