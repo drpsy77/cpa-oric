@@ -57,6 +57,8 @@ GTEXT 22 192 ESPACE HAUT BAS Q
 WHILE 1
   GET K
   IF K = 81 | K = 113
+    E(16) = 0                  ; DETAGE : de nouveau le jeu
+    BSAVE E PARTIE
     TEXT
     END
   ENDIF
@@ -69,6 +71,7 @@ WHILE 1
     K = 32
   ENDIF
   IF K = 32
+    E(16) = 1                  ; DETAGE : revenir ici
     BSAVE E PARTIE
     RUN DETAGE
   ENDIF

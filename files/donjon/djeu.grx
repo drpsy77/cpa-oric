@@ -1,0 +1,208 @@
+; DJEU.GRX : le donjon, un etage : deplacement et exploration
+;   lit    PARTIE.DAT, NIVEAU.DAT (DETAGE), DTUILES.SPR, DHEROS.SPR
+;   fleches ; E : descendre ; S : sauver et quitter
+; Donnees : docs/donjon.md
+DIM E(6,38) C$(48,32) D$(4,6) U$(256) H$(152) T(48)
+BLOAD E PARTIE
+IF FOUND = 0 | E(0)<>2         ; pas d'etage pret : le tirer
+  RUN DETAGE
+ENDIF
+BLOAD C$ NIVEAU
+BLOAD U$ DTUILES.SPR
+BLOAD H$ DHEROS.SPR
+FOR I 0 5                      ; tuile I : codes 33+4*I et suivants
+  FOR J 0 3
+    D$(J,I) = 33+4*I+J
+  NEXT
+NEXT
+FOR I 0 47
+  T(I) = 64+I                  ; codes 64-111 : les sprites
+NEXT
+TILESET D$ 2 2 " #.:+>"
+LORES
+TFONT U$ 33 ALT
+FOR L 1 24
+  CHAR 0 L 9                   ; jeu secondaire : tuiles et sprites
+  CHAR 1 L 7
+NEXT
+CHAR 1 0 3
+CHAR 1 25 6
+CHAR 1 26 6
+CHAR 1 27 2
+SPRITES 1
+SPOOL T ALT
+LOCATE 2 0
+PRINT "ETAGE " E(1) "   VIE " E(2) "/" E(3) "   OR " E(5)
+LOCATE 2 27
+PRINT "fleches  E descendre  S sauver"
+PX = E(11)
+PY = E(12)
+CALL VOIR
+CALL DESSIN
+CALL LIEU
+WHILE 1
+  K = AP                       ; touche frappee pendant le pas
+  IF K = 0
+    K = INKEY
+  ENDIF
+  AP = 0
+  LA = 0
+  IF K = 0
+    RE = 0
+  ENDIF
+  IF K>7 & K<12
+    TU = TIMER
+    CALL PAS
+    DU = 6                     ; tenue : un pas tous les 6/50 s ; apres
+    IF RE = 0                  ; le premier, le temps de la lacher
+      DU = 14
+    ENDIF
+    WHILE LA = 0 & AP = 0 & TIMER-TU<DU
+      CALL TOUCHE
+    NEXT
+    RE = LA = 0 & AP = 0       ; 1 : toujours tenue
+  ENDIF
+  IF K = 69 | K = 101          ; E
+    IF C$(PX,PY) = 62
+      E(1) = E(1)+1
+      E(0) = 1
+      BSAVE E PARTIE
+      RUN DETAGE
+    ENDIF
+  ENDIF
+  IF K = 83 | K = 115          ; S
+    LOCATE 2 26
+    ECHO "Partie sauvee..."
+    E(11) = PX
+    E(12) = PY
+    BSAVE C$ NIVEAU
+    BSAVE E PARTIE
+    TEXT
+    END
+  ENDIF
+NEXT
+
+; TOUCHE : surveille le clavier pendant un pas : LA = 1, touche K
+; relachee ; AP, touche frappee ensuite (la meme ou une autre)
+SUB TOUCHE
+  KT = INKEY
+  IF KT = 0
+    LA = 1
+  ELSE
+    IF LA | KT<>K
+      AP = KT
+    ENDIF
+  ENDIF
+ENDSUB
+
+; PAS : un pas dans la direction K, si la tuile le permet
+SUB PAS
+  NX = PX
+  NY = PY
+  IF K = 8
+    NX = PX-1
+    SE = 1
+  ENDIF
+  IF K = 9
+    NX = PX+1
+    SE = 0
+  ENDIF
+  IF K = 10
+    NY = PY+1
+  ENDIF
+  IF K = 11
+    NY = PY-1
+  ENDIF
+  C = C$(NX,NY)
+  IF C = 32 | C = 35           ; roche, mur
+    RETURN
+  ENDIF
+  PX = NX
+  PY = NY
+  E(15) = E(15)+1              ; tours
+  CALL VOIR
+  CALL TOUCHE
+  CALL DESSIN
+  CALL LIEU
+ENDSUB
+
+; DESSIN : la fenetre de 19 x 12 tuiles, le heros au milieu
+SUB DESSIN
+  SHIDE 0
+  TMAP C$ PX*2-18 PY*2-12 2 1 38 24
+  SSHOW 0 H$ SE 20 13 ALT
+ENDSUB
+
+; LIEU : ce qu'il y a sous les pieds
+SUB LIEU
+  C = C$(PX,PY)
+  IF C = LU
+    RETURN
+  ENDIF
+  LU = C
+  LOCATE 2 25
+  SPC 38
+  LOCATE 2 25
+  IF C = 43
+    ECHO "Une porte."
+  ENDIF
+  IF C = 62
+    ECHO "Un escalier : E pour descendre."
+  ENDIF
+ENDSUB
+
+; VOIR : ce que le heros decouvre : les huit tuiles autour de lui ; la
+; salle entiere des sa porte (ou s'il y est deja)
+SUB VOIR
+  FOR J PY-1 PY+1
+    FOR I PX-1 PX+1
+      C = C$(I,J)
+      IF (C = 174 | C = 190) & (I = PX | J = PY)
+        XA = I
+        YA = J
+        CALL SALLE
+      ENDIF
+      C = C$(I,J)              ; (SALLE a pu la decouvrir)
+      IF C>127
+        C$(I,J) = C-128
+      ENDIF
+    NEXT
+  NEXT
+ENDSUB
+
+; SALLE : la salle de la case (XA,YA), murs compris
+SUB SALLE
+  X1 = XA
+  C = 46
+  WHILE C = 46 | C = 62
+    X1 = X1-1
+    C = C$(X1,YA)&127
+  NEXT
+  X2 = XA
+  C = 46
+  WHILE C = 46 | C = 62
+    X2 = X2+1
+    C = C$(X2,YA)&127
+  NEXT
+  Y1 = YA
+  C = 46
+  WHILE C = 46 | C = 62
+    Y1 = Y1-1
+    C = C$(XA,Y1)&127
+  NEXT
+  Y2 = YA
+  C = 46
+  WHILE C = 46 | C = 62
+    Y2 = Y2+1
+    C = C$(XA,Y2)&127
+  NEXT
+  FOR V Y1 Y2
+    CALL TOUCHE
+    FOR U X1 X2
+      C = C$(U,V)
+      IF C>127
+        C$(U,V) = C-128
+      ENDIF
+    NEXT
+  NEXT
+ENDSUB

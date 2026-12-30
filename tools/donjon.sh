@@ -11,7 +11,10 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 mkdir "$T/f"
 for f in files/donjon/*; do
-  sed 's/$/\r/' "$f" > "$T/f/$(basename "$f" | tr a-z A-Z)"
+  case "$f" in
+    *.spr) cp "$f" "$T/f/$(basename "$f" | tr a-z A-Z)";;
+    *) sed 's/$/\r/' "$f" > "$T/f/$(basename "$f" | tr a-z A-Z)";;
+  esac
 done
 if [ -n "$1" ]; then cp "$1"/*.COM "$T/f/"
 else

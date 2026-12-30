@@ -1,0 +1,36 @@
+; Heros du donjon (provisoire) : tourne a droite, puis a gauche
+GENRE 0
+HERD 2 2
+...oooooo...
+..o######o..
+.o########o.
+.o##oooooo..
+.o##o#oo#oo.
+.o##oooooo#o
+..o######o#o
+.oo#oo#oo.#o
+o##o####oo#o
+o##o#oo#####
+o##o####oo#o
+.oo#oooo#o.o
+..o######o..
+..o##oo##o..
+..o##oo##o..
+.o###oo###o.
+HERG 2 2
+...oooooo...
+..o######o..
+.o########o.
+..oooooo##o.
+.oo#oo#o##o.
+o#oooooo##o.
+o#o######o..
+o#.oo#oo#oo.
+o#oo####o##o
+#####oo#o##o
+o#oo####o##o
+o.o#oooo#oo.
+..o######o..
+..o##oo##o..
+..o##oo##o..
+.o###oo###o.

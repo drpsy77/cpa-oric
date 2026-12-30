@@ -11,8 +11,8 @@ Ordre fixé d'après `docs/vision.md` : créer, développer et compiler, publier
 documents, dépôt, optimisations).
 
 **Tâche suivante, priorité de Pierre : le rogue-like, la vraie vitrine de CP/A** (point 2
-ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (`DETAGE`, le tirage des
-étages, est fait ; ensuite `DJEU` : déplacement et exploration). Ce qu'il demande est là : son et `RUN` de GRAPHER (`docs/grapher.md` § 8.1,
+ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (tirage des
+étages, déplacement et exploration faits ; ensuite les monstres et les combats). Ce qu'il demande est là : son et `RUN` de GRAPHER (`docs/grapher.md` § 8.1,
 § 8.2).
 
 Les dix sons du donjon (`EDSOUND DUN`) sont à régler à l'oreille, sans que cela retienne le

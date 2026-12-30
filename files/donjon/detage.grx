@@ -43,7 +43,10 @@ CALL PEUPLE
 E(0) = 2                       ; etage pret
 BSAVE C$ NIVEAU
 BSAVE E PARTIE
-RUN DPLAN
+IF E(16)                       ; venu de DPLAN
+  RUN DPLAN
+ENDIF
+RUN DJEU
 
 ; LIENS : promenade au hasard sur les 9 cases ; chaque case neuve est
 ; reliee a la precedente (tout se rejoint), puis quelques boucles

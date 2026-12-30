@@ -1,22 +1,25 @@
 # Le donjon : rogue-like en GRAPHER
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
-`files/donjon/`. En cours d'écriture : le tirage des étages est fait.
+`files/donjon/`. En cours d'écriture : on tire les étages, on
+les explore et on descend ; ni monstres ni objets à l'écran pour l'instant.
 
 ## 1. Programmes
 
 | Programme | Rôle | Passe la main (`RUN`) à | État |
 |---|---|---|---|
 | `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE` ou `DJEU` | à écrire |
-| `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (pour l'instant `DPLAN`) | fait |
-| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | à écrire |
+| `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
+| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | déplacement et exploration |
 | `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | à écrire |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
 `tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` (CP/A, `.COM`,
-`.GRX`, données). `DETAGE` tire un étage et `DPLAN` l'affiche : héros en disque plein,
+`.GRX`, données). `DJEU` lance ou reprend la partie (il appelle `DETAGE` s'il n'y a pas
+d'étage prêt). `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
 monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
-un autre tirage, flèches haut et bas : un autre étage, Q : fin.
+un autre tirage, flèches haut et bas : un autre étage (la partie en cours est remplacée),
+Q : fin.
 
 Le jeu est fait pour être traduit : en interprété, `DETAGE` marche aussi, mais met une à deux
 minutes (moins de 8 s traduit, chargement et écritures compris).
@@ -66,6 +69,8 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 | `E(8)`, `E(9)`, `E(10)` | arme, armure, potions |
 | `E(11)`, `E(12)` | tuile du héros |
 | `E(13)`, `E(14)` | nombre de monstres, d'objets |
+| `E(15)` | tours joués |
+| `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
 | `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie |
 | `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette), colonne, ligne, valeur |
 
@@ -76,7 +81,23 @@ défense, expérience. Dans l'ordre : rat, chauve-souris, gobelin, squelette, or
 spectre, troll, dragon (étage 9 : jamais tiré, `DETAGE` le place près de l'Amulette). Il faut au
 moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à régler en jouant.
 
-## 6. Essai
+## 6. `DJEU`
+
+- Écran (LORES) : ligne 0, étage, vie, or ; lignes 1 à 24, 19 × 12 tuiles de 2 × 2 caractères,
+  le héros au milieu ; ligne 25, ce qu'il y a sous les pieds ; ligne 27, les touches.
+- Touches : flèches ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
+- Découverte (`VOIR`) : les huit tuiles autour du héros ; la salle entière, murs compris, dès
+  sa porte. Environ 0,15 s pour une salle.
+- Rythme : un appui, un pas ; touche tenue, un pas tous les 6/50 s après un délai de 14/50 s.
+  `INKEY` ne garde que la dernière touche : `TOUCHE` l'interroge pendant le pas, pour ne pas
+  perdre une frappe rapide (sans cela, une touche refrappée pendant la découverte d'une salle
+  passait pour une touche tenue).
+- Dessins : `DTUILES.SPR` (genre 1 : roche, mur, sol, couloir, porte, escalier, dans l'ordre
+  de `TILESET`, codes 33 à 56 du jeu secondaire) et `DHEROS.SPR` (genre 0 : tourné à droite,
+  à gauche), 2 × 2 cases chacun. Provisoires, à refaire dans EDSPRITE ; leur source en texte
+  est dans `tools/donjon/` (`tools/mkspr.py`). Codes 64 à 111 : les sprites.
+
+## 7. Essai
 
     python3 tools/test_donjon.py [-n N] [-v] [DETAGE.COM]
 
