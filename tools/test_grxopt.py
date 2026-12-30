@@ -71,7 +71,7 @@ def un(f):
     try:
         for x in ('GRXASM.COM',):
             shutil.copy(os.path.join(P, x), T)
-        for x in (glob.glob(S + '/*.INC') + glob.glob(D + '/*.TXT') + glob.glob(D + '/*.SPR')
+        for x in (glob.glob(S + '/*.INC') + glob.glob(D + '/*.TXT') + glob.glob(D + '/*.SPR') + glob.glob(D + '/*.SFX')
                   + glob.glob(R + '/files/anim/*.ANI') + glob.glob(R + '/files/anim/*.HIZ')):
             shutil.copy(x, T)
         for x in glob.glob(R + '/files/*.spr'):

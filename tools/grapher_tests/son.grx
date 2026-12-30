@@ -1,0 +1,47 @@
+; son : chaque commande, etats de l'AY releves par run_com.py (SON=1)
+DIM S$(200)
+PRINT NOTE(4,1) " " NOTE(4,10) " " NOTE(1,1) " " NOTE(8,12) " " NOTE(4,13) " " NOTE(5,1)
+PRINT PLAYING(0) PLAYING(1) PLAYING(2)
+SOUND 0 NOTE(4,10) 15 5
+PRINT PLAYING(0) PLAYING(1)
+DELAY 8
+PRINT PLAYING(0)
+; bruit, voix et valeurs calculees
+A = 1
+P = 20
+NOISE A P-1 A+9 A*6
+DELAY 10
+; tenu, coupe voix par voix
+SOUND 2 4095 9 0
+DELAY 3
+SOUND 0 1000 8 0
+DELAY 3
+QUIET 2
+PRINT PLAYING(0) PLAYING(2)
+DELAY 3
+; un son remplace l'autre
+SOUND 0 700 8 0
+DELAY 3
+QUIET
+PRINT PLAYING(0)
+DELAY 3
+; enveloppe
+ENV 9 3906
+DELAY 3
+SOUND 1 300 16 0
+DELAY 3
+QUIET 1
+DELAY 3
+BLOAD S$ SONS.SFX
+PRINT FOUND
+N = 1
+SFX 0 S$ 0
+WHILE PLAYING(0)
+NEXT
+SFX 2 S$ N
+WHILE PLAYING(2)
+NEXT
+SFX 1 S$ N+1
+DELAY 30
+PRINT PLAYING(1)
+; fin du programme pendant une boucle : son coupe, IRQ rendue

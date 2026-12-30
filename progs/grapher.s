@@ -35,12 +35,15 @@
 ;  Image      GCLS, PEN m, PLOT x y, LINE x1 y1 x2 y2, BOX / FBOX x1 y1
 ;             x2 y2, CIRCLE x y r, PAINT x y, GTEXT col y texte, GNUM col y n,
 ;             ATTR col y1 y2 v, GLOAD nom, GSAVE nom   (valeurs 0-255)
+;  Son        SOUND v p vol d, NOISE v p vol d, ENV f p, SFX v S$ n,
+;             QUIET [v] ; PLAYING(v), NOTE(o,n) : snd.inc
 ;  Calcul     LET V = expr  (ou V = expr)
 ;  Contrôle   REPEAT n ... NEXT
 ;             FOR V a b [pas] ... NEXT
 ;             WHILE expr ... NEXT
 ;             IF expr ... [ELSE ...] ENDIF
 ;             SUB NOM ... ENDSUB (RETURN : sortie avant la fin), CALL NOM
+;  Phases     RUN nom : lance NOM.GRX à la place (CHAIN « GRAPHER NOM »)
 ;  Divers     WAIT, DELAY n (1/50 s), ECHO texte, PRINT expr, END
 ;  ESC entre deux lignes arrête. En fin de fichier, HIRES et LORES rendent
 ;  aussitôt la console (attendre : WAIT ou GET dans le programme) ; une
@@ -465,32 +468,20 @@ bel     inc ex
         ldx #1
         jmp a_get
 strc    jmp e_strc
-func    jsr find_fn
-        cmp #0
-        beq f_rnd
-        cmp #1
-        beq f_abs
-        cmp #2
-        beq f_point
-        cmp #4
-        bne fik
-        jmp f_scrn
-fik     cmp #5
-        bne fik2
-        jsr x_open              ; LEN(chaîne)
+func    jsr find_fn             ; saut par la table, dans l'ordre de fnames
+        asl
+        tax
+        lda fntab+1,x
+        pha
+        lda fntab,x
+        pha
+        rts
+fntab   .word f_rnd-1,f_abs-1,f_point-1,f_inkey-1,f_scrn-1,f_len-1
+        .word f_fnd-1,f_tile-1,f_timer-1,f_play-1,f_note-1
+f_len   jsr x_open              ; LEN(chaîne)
         jsr p_str
         jsr x_close
         jmp r_len
-fik2    cmp #6
-        bne fik3
-        jmp f_fnd               ; FOUND (fil.inc)
-fik3    cmp #7
-        bne fik5
-        jmp f_tile
-fik5    cmp #8
-        bne fik4
-        jmp f_timer
-fik4    jmp f_inkey
 f_rnd   jsr arg1
         lda ev+1
         bmi zero
@@ -797,17 +788,23 @@ c_delay
 .(
         jsr pexpr
         jsr endline
+d       ldx SYS_TICKS+1         ; compteur relu si une interruption l'a
+        lda SYS_TICKS           ;   changé entre les deux octets
+        cpx SYS_TICKS+1
+        bne d
         clc                     ; fin = ticks + n
-        lda SYS_TICKS
         adc ev
         sta gv
-        lda SYS_TICKS+1
+        txa
         adc ev+1
         sta gv+1
-w       sec                     ; jusqu'à ce que ticks - fin >= 0
+w       ldx SYS_TICKS+1         ; jusqu'à ce que ticks - fin >= 0
         lda SYS_TICKS
+        cpx SYS_TICKS+1
+        bne w
+        sec
         sbc gv
-        lda SYS_TICKS+1
+        txa
         sbc gv+1
         bmi w
         rts
@@ -1947,7 +1944,7 @@ w       lda ORIG_LINE,x
 e       ldy #6
 cp      lda ORIG_LINE,x
         sta rawbuf,y
-        beq go
+        beq go_chain
         inx
         iny
         cpy #79
@@ -1956,10 +1953,46 @@ cp      lda ORIG_LINE,x
         lda #<m_chain
         ldy #>m_chain
         jmp BDOS
-go      lda #<rawbuf
+.)
+go_chain
+        lda #<rawbuf
         ldy #>rawbuf
         ldx #F_CHAIN
         jmp BDOS
+
+; RUN NOM : CHAIN « GRAPHER [d:]NOM » (le démarrage à chaud coupe le son
+;   et rend l'IRQ)
+c_run
+.(
+        jsr getrun
+        jsr to_text
+        ldy #7
+c       lda t_gra,y
+        sta rawbuf,y
+        dey
+        bpl c
+        ldy #8
+        lda ifcb                ; lecteur
+        beq n
+        clc
+        adc #"A"-1
+        sta rawbuf,y
+        iny
+        lda #":"
+        sta rawbuf,y
+        iny
+n       ldx #1
+l       lda ifcb,x
+        cmp #" "
+        beq e
+        sta rawbuf,y
+        iny
+        inx
+        cpx #9
+        bne l
+e       lda #0
+        sta rawbuf,y
+        jmp go_chain
 .)
 
 ; SAVE, LOAD, BSAVE, BLOAD : tableau ou SCREEN, puis nom (fil.inc)
@@ -2129,6 +2162,106 @@ c_tfont jsr needlo
         ldx gd
         jmp t_font
 
+; ---------------------------------------------------------------------
+; Son (snd.inc)
+; ---------------------------------------------------------------------
+; getvox : voix (0 à 2) -> sn_v ; getlim : paramètre de 0 à Y -> A
+getvox  ldy #2
+        jsr getlim
+        sta sn_v
+        rts
+getlim  tya                     ; (le calcul d'un paramètre se sert de gd)
+        pha
+        jsr getbyte
+        sta gd
+        pla
+        cmp gd
+        bcc gl_lim
+        lda gd
+        rts
+gl_lim  jmp e_lim
+; SOUND v p vol d ; NOISE v p vol d
+c_sound jsr getvox
+        jsr pexpr
+        lda ev+1                ; période de 0 à 4095
+        cmp #16
+        bcs gl_lim
+        sta sn_p+1
+        lda ev
+        sta sn_p
+        jsr voldur
+        jmp sn_snd
+c_noise jsr getvox
+        ldy #31
+        jsr getlim
+        sta sn_p
+        jsr voldur
+        jmp sn_nse
+voldur  ldy #16
+        jsr getlim
+        sta sn_vl
+        jsr getbyte
+        sta sn_d
+        jmp endline
+; ENV f p
+c_env   ldy #15
+        jsr getlim
+        sta sn_v
+        jsr pexpr
+        jsr endline
+        jmp sn_env
+; SFX v S$ n
+c_sfx   jsr getvox
+        jsr sprarg
+        jsr getbyte
+        sta sn_n
+        jsr endline
+        lda aal
+        ldx #1
+        jsr desc_of
+        jmp sn_sfx
+; QUIET [v]
+c_quiet jsr skipsp
+        beq cq_all
+        cmp #";"
+        beq cq_all
+        jsr getvox
+        jsr endline
+        lda sn_v
+        jmp sn_stop
+cq_all  jmp sx_quiet
+; PLAYING(v)
+f_play  jsr x_open
+        jsr e_or
+        jsr x_close
+        lda ev+1
+        bne fn_lim
+        lda ev
+        cmp #3
+        bcs fn_lim
+        jmp sn_act
+; NOTE(octave,note) : octave 1 à 8, note 1 à 96
+f_note  jsr x_open
+        jsr e_or
+        jsr pushv
+        jsr x_comma
+        jsr e_or
+        jsr x_close
+        jsr popt
+        lda et+1
+        ora ev+1
+        bne fn_lim
+        ldx et
+        dex
+        cpx #8
+        bcs fn_lim
+        ldx ev
+        dex
+        cpx #96
+        bcs fn_lim
+        jmp sn_note             ; (r_i = et, r_j = ev)
+fn_lim  jmp e_lim
+
 ; affectations ; ANIM
 x_asg   = assign
 x_aasg  = arr_assign
@@ -2141,6 +2274,7 @@ o_drop  rts                     ; (pas de fichier de sortie)
 #include "grapher.msg"         ; messages (progs/msg/fr, en)
 #include "grxc.msg"            ; messages de grxc_inc.s
 t_gxa   .asc "GRXASM"
+t_gra   .asc "GRAPHER "
 
 #include "grxc_inc.s"
 
@@ -2212,6 +2346,12 @@ cadr
         .word c_hshow    ; HSHOW
         .word c_hhide    ; HHIDE
         .word c_paint    ; PAINT
+        .word c_sound    ; SOUND
+        .word c_noise    ; NOISE
+        .word c_env      ; ENV
+        .word c_sfx      ; SFX
+        .word c_quiet    ; QUIET
+        .word c_run      ; RUN
 
 a_fail  = error         ; (anim.inc : pour les programmes traduits)
 r_fail  = error         ; arr.inc : erreurs, valeurs (ev, et)
@@ -2232,6 +2372,10 @@ f_mdir  = m_dirf
 #include "fil.msg"
 #include "spr.inc"
 #include "spr.msg"
+g_sp    = sav_sp        ; snd.inc : pile au lancement
+#include "snd.inc"
+#include "snd.msg"
+#include "snd_inc.s"
 #include "hpnt_inc.s"       ; h_paint et le remplissage (recopiés dans HIRES.INC sur
 #include "pnt_inc.s"        ;   la disquette) ; avant hires.inc, dont les tables suivent
 #include "hires.inc"          ;   la fin du programme

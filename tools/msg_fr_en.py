@@ -17,7 +17,7 @@ import sys
 
 MSG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "progs", "msg")
 DEFAUT = ["grxc.msg", "grapher.msg", "grxasm.msg", "grx.msg", "arr.msg",
-          "fil.msg", "spr.msg", "anim.msg"]
+          "fil.msg", "spr.msg", "anim.msg", "snd.msg"]
 
 
 def chaines(chemin):

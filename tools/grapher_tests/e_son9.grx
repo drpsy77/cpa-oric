@@ -1,0 +1,3 @@
+DIM S$(200)
+BLOAD S$ SONS.SFX
+SFX 0 S$ 3

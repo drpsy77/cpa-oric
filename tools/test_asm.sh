@@ -38,7 +38,7 @@ fi
 
 T=$(mktemp -d)
 mkdir "$T/commun"
-cp progs/cpa.inc progs/hires.inc progs/anim.inc progs/arr.inc progs/fil.inc progs/spr.inc progs/*_tab.s progs/*_inc.s progs/msg/fr/*.msg "$T/commun/"
+cp progs/cpa.inc progs/hires.inc progs/anim.inc progs/arr.inc progs/fil.inc progs/spr.inc progs/snd.inc progs/*_tab.s progs/*_inc.s progs/msg/fr/*.msg "$T/commun/"
 (cd progs && $XA -I msg/fr -o "$T/commun/ASM.COM" -e "$T/asm.err" asm.s)
 {
   # les longs d'abord (les quatre cœurs restent occupés jusqu'au bout)

@@ -10,6 +10,7 @@
 # ANIM.INC, ARR.INC, FIL.INC, SPR.INC ; CUBE.ANI et VAISSEAU.ANI pour ANIM, *.SPR) et
 # exécuté : messages de la traduction et sortie comparés au fichier .kref.
 #   tools/test_grapher.sh          compare aux références
+#   tools/test_grapher.sh NOM...   ces cas seulement (tests en parts parallèles)
 #   REF=1 tools/test_grapher.sh    réécrit les références (après vérification !)
 #   LANGUE=en tools/test_grapher.sh   programmes et bibliothèques anglais
 #     (build/progs-en, build/src-en), comparés aux références françaises
@@ -29,7 +30,7 @@ fi
 cp $P/GRAPHER.COM $P/GRXASM.COM "$T/"
 cp $S/*.INC "$T/"   # bibliothèques de la disquette (marquées par mark_inc.py)
 cp $D/*.TXT "$T/"   # fichiers de données lus par LOAD
-cp files/anim/CUBE.ANI files/anim/VAISSEAU.ANI "$T/"; cp $D/*.SPR "$T/"   # animation, sprites
+cp files/anim/CUBE.ANI files/anim/VAISSEAU.ANI "$T/"; cp $D/*.SPR $D/*.SFX "$T/"   # animation, sprites, sons
 ko=0
 check() {   # check NOM EXT : compare $T/NOM.out à $D/NOM.EXT
   R="$D/$1.$2"
@@ -42,7 +43,8 @@ check() {   # check NOM EXT : compare $T/NOM.out à $D/NOM.EXT
 c=$(cd "$T" && python3 "$RUN" "$T" GRAPHER.COM CALC /A 12 Ab 2>&1 | grep '^\[CHAIN')
 if [ "$c" = "[CHAIN GRXASM CALC /A 12 Ab]" ]; then echo "identique : CHAIN"
 else echo "DIFFERENT : CHAIN ($c)"; ko=$((ko+1)); fi
-for f in $D/*.grx; do
+if [ $# -gt 0 ]; then L=$(printf "$D/%s.grx " "$@"); else L=$(echo $D/*.grx); fi
+for f in $L; do
   n=$(basename "$f" .grx)
   N=$(echo "$n" | tr a-z A-Z)
   S=""; case "$n" in lo*) S=1;; esac   # LORES : l'écran texte à la fin

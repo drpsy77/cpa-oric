@@ -658,6 +658,38 @@ e       tya                     ; retour de la routine : le 0 final
         rts
 .)
 
+; g_run : RUN NOM : ligne « [d:]NOM » pour CHAIN (fonction 47 du BDOS), qui
+;   ne revient pas ; le démarrage à chaud coupe le son et rend l'IRQ
+g_run
+.(
+        jsr g_nm
+        jsr g_totext
+        ldx #0
+        ldy #0
+        lda (g_t),y             ; lecteur
+        beq n
+        clc
+        adc #"A"-1
+        sta DEF_DMA
+        lda #":"
+        sta DEF_DMA+1
+        ldx #2
+n       iny
+        lda (g_t),y
+        cmp #" "
+        beq e
+        sta DEF_DMA,x
+        inx
+        cpy #8
+        bne n
+e       lda #0
+        sta DEF_DMA,x
+        lda #<DEF_DMA
+        ldy #>DEF_DMA
+        ldx #47
+        jmp BDOS
+.)
+
 g_gtext jsr g_str
         lda g_t
         ldy g_t+1
@@ -831,17 +863,23 @@ r       ldx SYS_TICKS+1
 ; g_delay : g_ev cinquantièmes de seconde
 g_delay
 .(
-        clc
-        lda SYS_TICKS
+d       ldx SYS_TICKS+1         ; compteur relu si une interruption l'a
+        lda SYS_TICKS           ;   changé entre les deux octets
+        cpx SYS_TICKS+1
+        bne d
+        clc                     ; fin = ticks + n
         adc g_ev
         sta g_mt
-        lda SYS_TICKS+1
+        txa
         adc g_ev+1
         sta g_mt+1
-w       sec
+w       ldx SYS_TICKS+1         ; jusqu'à ce que ticks - fin >= 0
         lda SYS_TICKS
+        cpx SYS_TICKS+1
+        bne w
+        sec
         sbc g_mt
-        lda SYS_TICKS+1
+        txa
         sbc g_mt+1
         bmi w
         rts

@@ -1,0 +1,9 @@
+; tableau trop petit : le son 1 y est coupe
+DIM S$(200) T$(60)
+BLOAD S$ SONS.SFX
+FOR I 0 59
+  T$(I) = S$(I)
+NEXT
+SFX 0 T$ 0
+PRINT "ok"
+SFX 0 T$ 1

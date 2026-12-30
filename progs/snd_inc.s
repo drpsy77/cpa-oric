@@ -234,7 +234,7 @@ sx_old  jmp $FFFF               ; (adresse posée par sx_on)
 sx_tick
 .(
         ldx #2
-lp      lda sx_act,x
+tk      lda sx_act,x
         beq nx
         lda sx_cnt,x
         bne gl
@@ -245,7 +245,7 @@ lp      lda sx_act,x
 gl      jsr sx_glide
 dc      dec sx_cnt,x
 nx      dex
-        bpl lp
+        bpl tk
         rts
 .)
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Non-régression des bibliothèques allégées de la disquette
 # (tools/strip_inc.py : CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC,
-# ORIC.INC sans commentaires, avec leurs messages, puis marques ;@ de tools/mark_inc.py) :
+# SND.INC, ORIC.INC sans commentaires, avec leurs messages, puis marques ;@ de tools/mark_inc.py) :
 #   1. chaque programme de progs/ donne le même binaire avec la copie
 #      allégée qu'avec l'original (xa ; copies sans les messages « ;#msg »,
 #      que ces programmes incluent à part) ;
@@ -23,7 +23,7 @@ T=$(mktemp -d)
 mkdir "$T/o" "$T/s" "$T/m"
 # o : originaux ; s : copies allégées sans messages (sous les deux noms, comme
 # xa les cherche) ; m : copies de la disquette (messages en français, marques)
-for i in cpa hires grx anim arr fil spr oric; do
+for i in cpa hires grx anim arr fil spr snd oric; do
   I=$(echo $i | tr a-z A-Z)
   cp progs/$i.inc "$T/o/$i.inc"; cp progs/$i.inc "$T/o/$I.INC"
   python3 tools/strip_inc.py progs/$i.inc "$T/s/$i.inc" - > /dev/null
@@ -46,7 +46,7 @@ for p in $(ls progs/*.s | grep -v -e _tab.s -e _inc.s); do
 done
 # 2. programmes traduits par GRXASM (bibliothèques marquées à côté du .GRX)
 cp build/progs/GRXASM.COM "$T/"; cp build/progs/ASM.COM "$T/s/"; cp build/progs/ASM.COM "$T/m/"
-cp files/anim/CUBE.ANI "$T/"; cp tools/grapher_tests/*.TXT tools/grapher_tests/*.SPR "$T/"
+cp files/anim/CUBE.ANI "$T/"; cp tools/grapher_tests/*.TXT tools/grapher_tests/*.SPR tools/grapher_tests/*.SFX "$T/"
 cp "$T/m/"*.INC "$T/"
 last=""
 for f in tools/grapher_tests/*.grx; do

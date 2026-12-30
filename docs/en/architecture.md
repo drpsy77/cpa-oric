@@ -184,7 +184,7 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
 | ASM.COM (`#lib`), GRXASM.COM (`kb_lib`), `tools/mk_lib.py`, a library of translated programs | in addition: `tools/test_lib.sh` (~30 min; names as arguments for a targeted run) |
 | XFER.COM, TERM.COM, `acia_inc.s`, `tools/xfer_server.py` | in addition: `tools/test_xfer.sh` (~4 min); for TERM, Oricutron trial in loopback (`serial = 'loopback'`) |
 | `src/serial.s`, REMOTE.COM, `tools/remote.py`, function 117, PUNCH, READER | in addition: `tools/test_remote.sh` (~6 min) and `tools/test_xfer.sh` |
-| GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`), `hires.inc`, `oric.inc` | in addition: `tools/test_grapher.sh` (and `LANGUE=en` if a message changes), `tools/test_inc.sh`, `tools/test_oric.sh`, Oricutron trial of the `.GRX` examples (drawing) |
+| GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`, `snd.inc`), `hires.inc`, `oric.inc` | in addition: `tools/test_grapher.sh` (and `LANGUE=en` if a message changes), `tools/test_inc.sh`, `tools/test_oric.sh`, Oricutron trial of the `.GRX` examples (drawing) |
 | EDIT (opening, saving), `fil.inc`, `src/fs.s`, `src/disk.s` | in addition: `python3 tools/test_fichiers.py` (~10 min; `--vite` for a looser sweep); for `src/disk.s`, also `python3 tools/test_fdc.py` |
 | `progs/mou_inc.s` (LOCI mouse) | in addition: `python3 tools/test_mou.py` (a few seconds) |
 | `progs/snd_inc.s`, `tools/mksfx.py` | in addition: `python3 tools/test_snd.py` and `python3 tools/test_edsound.py` |
@@ -267,13 +267,13 @@ Full details (tools, scenarios, installation on a Raspberry Pi): `docs/atelier.m
   (`gen_readme_txt.py --verifie`). A page aims at two screens (50 lines); beyond that, it is
   reported. A GRAPHER or LOGO word belongs to the vocabulary of its program
   (`HELP GRAPHER PLOT`), never to the general words.
-- Libraries on the disk (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, ORIC.INC): copies without
+- Libraries on the disk (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, SND.INC, ORIC.INC): copies without
   comments made by `tools/strip_inc.py`; the documentation stays in `progs/*.inc`.
   Their messages are in `progs/msg/fr` and `progs/msg/en` (`arr.msg`...): in the
   library, a line `;#msg nom.msg` marks their place, `strip_inc.py` copies them there
   in the language of the disk (`build/src`, `build/src-en` for `cpa-en.dsk`), and a
   program in `progs/` that includes the library also includes its messages, just after.
-  The seven libraries of the translated programs (GRX, ARR, FIL, SPR, ANIM, ORIC, HIRES)
+  The eight libraries of the translated programs (GRX, ARR, FIL, SPR, ANIM, SND, ORIC, HIRES)
   are in addition marked by `tools/mark_inc.py` (comment lines `;@`): GRXASM copies
   only the routines that are needed (`docs/en/grapher.md` § 12, § 15). Source annotations,
   kept by `strip_inc.py` for `mark_inc.py`: `;[` ... `;]` (interpreter checks,

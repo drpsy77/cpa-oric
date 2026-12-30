@@ -1,0 +1,5 @@
+; erreur pendant un son : coupe, IRQ rendue
+SOUND 0 200 10 0
+DELAY 3
+A = 3
+SOUND A 200 10 5

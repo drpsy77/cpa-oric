@@ -327,7 +327,7 @@ PAGES = [
   ("; texte", "commentaire"),
  ], [
   ("programme", "GRAPHER : PROGRAMME", [], ["RND", "ABS", "INKEY", "TIMER", "LET", "NEXT", "ELSE", "ENDIF", "ENDSUB", "CALL", "RETURN"], [
-   ("fonctions", "RND(n) ABS(n) POINT(x,y) INKEY SCRN(col,lig) LEN(A$) FOUND TILE(x,y) TIMER"),
+   ("fonctions", "RND(n) ABS(n) POINT(x,y) INKEY SCRN(col,lig) LEN(A$) FOUND TILE(x,y) TIMER PLAYING(v) NOTE(o,n)"),
    ("REPEAT n", "... NEXT"),
    ("FOR V a b [p]", "... NEXT"),
    ("WHILE expr", "... NEXT"),
@@ -339,6 +339,7 @@ PAGES = [
    ("GET V", "attend une touche, son code dans V"),
    ("DELAY n", "attend n/50 s"),
    ("ECHO texte", "affiche (pas en HIRES) ; entre guillemets : le texte seul"),
+   ("RUN nom", "finit et lance NOM.GRX (traduit : NOM.COM) ; variables et ecran perdus : BSAVE avant, BLOAD apres"),
    ("END", "fin ; HIRES et LORES : retour a la console (WAIT avant pour attendre)"),
   ]),
   ("tableaux, fichiers", "GRAPHER : TABLEAUX, FICHIERS", [], ["LEN", "FOUND", "BLOAD"], [
@@ -396,6 +397,15 @@ PAGES = [
    ("TMAP T$ x y c l w h", "LORES : carte T$, caractere (x,y) du monde en (c,l), w x h cases ; inconnu ou hors carte : tuile 0"),
    ("TILE(x,y)", "numero de la tuile sous le caractere (x,y) (carte du dernier TMAP)"),
    ("TFONT S$ code [ALT]", "LORES : dessins d'un .SPR de genre 1 dans la police, codes consecutifs"),
+  ]),
+  ("son", "GRAPHER : SON", [], ["PLAYING", "NOTE"], [
+   ("SOUND v p vol d", "voix v (0-2), periode p (0-4095), volume 0-15 (16 : enveloppe), d/50 s (0 : tenu) ; n'attend pas"),
+   ("NOISE v p vol d", "bruit, periode 0 (aigu) a 31"),
+   ("ENV f p", "enveloppe de forme f (0-15), periode p (3906 : 1 s)"),
+   ("SFX v S$ n", "son n (a partir de 0) d'un fichier d'EDSOUND (BLOAD S$ NOM.SFX)"),
+   ("QUIET [v]", "coupe la voix v, ou tout ; avant un acces au disque"),
+   ("PLAYING(v)", "1 si la voix joue encore"),
+   ("NOTE(o,n)", "periode d'une note : octave 1-8, n = 1 (do) a 12 (si) ; SOUND 0 NOTE(4,10) 12 50 : la"),
   ]),
   ("traduire", "GRAPHER : TRADUIRE", ["GRXASM", "GRXPACK"], [], [
    ("GRXASM nom [p]", "traduit NOM.GRX en NOM.ASM (routines utiles de GRX.LIB, sinon des .INC) ; puis ASM NOM -> NOM.COM"),
@@ -752,7 +762,7 @@ PAGES_EN = [
   ("; text", "comment"),
  ], [
   ("program", "GRAPHER: PROGRAM", [], ["RND", "ABS", "INKEY", "TIMER", "LET", "NEXT", "ELSE", "ENDIF", "ENDSUB", "CALL", "RETURN"], [
-   ("functions", "RND(n) ABS(n) POINT(x,y) INKEY SCRN(col,lin) LEN(A$) FOUND TILE(x,y) TIMER"),
+   ("functions", "RND(n) ABS(n) POINT(x,y) INKEY SCRN(col,lin) LEN(A$) FOUND TILE(x,y) TIMER PLAYING(v) NOTE(o,n)"),
    ("REPEAT n", "... NEXT"),
    ("FOR V a b [s]", "... NEXT"),
    ("WHILE expr", "... NEXT"),
@@ -764,6 +774,7 @@ PAGES_EN = [
    ("GET V", "waits for a key, its code in V"),
    ("DELAY n", "waits n/50 s"),
    ("ECHO text", "shows (not in HIRES); within quotes: the text alone"),
+   ("RUN name", "ends and starts NAME.GRX (translated: NAME.COM); variables and screen lost: BSAVE before, BLOAD after"),
    ("END", "end; HIRES and LORES: back to the console (WAIT before it to wait)"),
   ]),
   ("arrays, files", "GRAPHER: ARRAYS, FILES", [], ["LEN", "FOUND", "BLOAD"], [
@@ -821,6 +832,15 @@ PAGES_EN = [
    ("TMAP T$ x y c l w h", "LORES: map T$, character (x,y) of the world at (c,l), w x h cells; unknown or off the map: tile 0"),
    ("TILE(x,y)", "number of the tile under character (x,y) (map of the last TMAP)"),
    ("TFONT S$ code [ALT]", "LORES: drawings of a kind 1 .SPR into the font, consecutive codes"),
+  ]),
+  ("sound", "GRAPHER: SOUND", [], ["PLAYING", "NOTE"], [
+   ("SOUND v p vol d", "voice v (0-2), period p (0-4095), volume 0-15 (16: envelope), d/50 s (0: held); does not wait"),
+   ("NOISE v p vol d", "noise, period 0 (high) to 31"),
+   ("ENV f p", "envelope of shape f (0-15), period p (3906: 1 s)"),
+   ("SFX v S$ n", "sound n (from 0) of an EDSOUND file (BLOAD S$ NAME.SFX)"),
+   ("QUIET [v]", "cuts voice v, or everything; before a disk access"),
+   ("PLAYING(v)", "1 if the voice is still playing"),
+   ("NOTE(o,n)", "period of a note: octave 1-8, n = 1 (C) to 12 (B); SOUND 0 NOTE(4,10) 12 50: A"),
   ]),
   ("translating", "GRAPHER: TRANSLATING", ["GRXASM", "GRXPACK"], [], [
    ("GRXASM name [p]", "translates NAME.GRX into NAME.ASM (useful routines of GRX.LIB, else of the .INC files); then ASM NAME -> NAME.COM"),

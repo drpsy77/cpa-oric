@@ -30,6 +30,15 @@ cela retienne la version 1.0.
 - ouvrir, enregistrer pendant qu'une boucle joue : silence, pas de note tenue ; après `^Q`,
   silence et clavier normal.
 
+**Son de GRAPHER** (`docs/grapher.md` § 8.1), sur `cpa.dsk` :
+
+- `SOUND`, `NOISE`, `ENV` et `SFX` (avec `DUN.SFX`) en interprété, puis le même programme
+  traduit (`GRXASM NOM /C`) : même son ; une boucle de fond (GOUT) tient pendant que les
+  autres voix jouent et que des sprites bougent ;
+- un son tenu (durée 0) sans à-coup au bout de 5 secondes ;
+- `RUN` pendant un son tenu : silence, la phase suivante démarre ; durée du passage ;
+- ESC, une erreur, la fin du programme pendant un son : silence, clavier normal au prompt.
+
 **Souris USB du LOCI dans EDSPRITE** (`docs/edsprite.md` § 3.1 ; souris branchée sur le
 LOCI, ou sur la Pi du banc oric-rpi) :
 

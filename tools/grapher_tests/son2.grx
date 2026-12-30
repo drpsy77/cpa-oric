@@ -1,0 +1,13 @@
+; durees longues
+; tenu : duree 0, plus long qu'un pas (254), puis QUIET v
+SOUND 2 4095 9 0
+DELAY 262
+PRINT PLAYING(2)
+QUIET
+DELAY 3
+; duree 255 : ramenee a 254
+SOUND 1 500 5 255
+DELAY 240
+PRINT PLAYING(1)
+DELAY 20
+PRINT PLAYING(1)

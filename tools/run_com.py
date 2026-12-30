@@ -25,6 +25,12 @@ Variables :
                 (lda $021B) au lieu de suivre les cycles ; FINTOUCHES=n : fin au n-ième appel
                 de CONST ou CONIN du BIOS (pour comparer deux versions d'un
                 programme au même point, tools/test_grxopt.py)
+  SON=1         son : l'interruption du timer 1 est prise toutes les 20 000
+                cycles par le vecteur $0206, et les registres de l'AY écrits
+                par le VIA sont relevés ; à la fin, la suite des états
+                différents (« ay n p p p bruit melangeur v v v env »), puis
+                si le vecteur est rendu ; REMOTE=1 : la fonction 117 dit la
+                console à distance active
 Le compteur 50 Hz ($021B) avance toutes les 20 000 cycles (sans le coût
 de l'interruption)."""
 import sys, os
@@ -119,11 +125,15 @@ def main():
         if not found: return 0xFF
         mem[dma:dma+32] = bytes([0]) + found.pop(0) + bytes(20)
         return 0
+    son = bool(os.environ.get('SON'))
+    ay, sel, pcr, etats = [0] * 16, 0, 0, []
+    mem[0x30D] = 0x40 if son else 0             # IFR : timer 1
     steps = 0
     prof = int(os.environ['PROF'], 16) if os.environ.get('PROF') else None
     calls = []
     pstart = None
     lastpc = 0
+    irq = False
     nexttick = 20000
     horloge = os.environ.get('HORLOGE', '1') != '0'
     fintouches = int(os.environ.get('FINTOUCHES', '0'))
@@ -134,6 +144,14 @@ def main():
             if not horloge: nexttick = 1 << 62
             t = (mem[0x21B] | mem[0x21C] << 8) + 1
             mem[0x21B] = t & 255; mem[0x21C] = (t >> 8) & 255
+            if son: irq = True
+        if irq and not m.p & 0x04:              # interruption permise
+            irq = False
+            e = (ay[0] | ay[1] << 8, ay[2] | ay[3] << 8, ay[4] | ay[5] << 8, ay[6],
+                 ay[7] & 63, ay[8], ay[9], ay[10], ay[11] | ay[12] << 8, ay[13])
+            if not etats or etats[-1] != e: etats.append(e)
+            m.stPushWord(m.pc); m.stPush((m.p & 0xEF) | 0x20)
+            m.p |= 0x04; m.pc = 0x206
         pc = m.pc
         if not horloge and mem[pc] == 0xAD and mem[pc+1] == 0x1B and mem[pc+2] == 0x02:
             t = (mem[0x21B] | mem[0x21C] << 8) + 1
@@ -144,6 +162,9 @@ def main():
             if pstart is not None and m.sp == (pstart[1] + 2) & 255 and mem[lastpc] == 0x60:
                 calls.append((pstart[0], m.processorCycles - pstart[0])); pstart = None
         if pc == 0xFFF0: break
+        if pc == 0xFFF3 and son and not mem[0x101 + m.sp] & 0x10:    # le système : RTI
+            m.p = m.stPop(); m.pc = m.stPopWord()
+            continue
         if pc == 0xFFF3: print('\n*BRK* non intercepté'); break
         if fintouches and pc in (0xC006, 0xC009):
             ntouches += 1
@@ -209,6 +230,8 @@ def main():
                     break
                 elif x == 115:  # graphisme : image SPLIT tenue en mémoire
                     gfx(adr)    #   (CLS, MODE, PEN, PLOT, LINE, BOX, FBOX)
+                elif x == 117:  # console à distance : état
+                    m.a = 2 if os.environ.get('REMOTE') else 0xFF
                 elif x == 116:
                     pass        # son : rien
                 elif x == 25:
@@ -222,6 +245,10 @@ def main():
             continue
         lastpc = m.pc
         m.step(); steps += 1
+        if son and mem[0x30C] != pcr:           # AY : registre, puis valeur
+            pcr = mem[0x30C]
+            if pcr == 0xFF: sel = mem[0x30F] & 15
+            elif pcr == 0xFD: ay[sel] = mem[0x30F]
         if steps > int(os.environ.get("MAXSTEPS", "400000000")): print("trop long PC=%04X" % m.pc); break
     if os.environ.get('SCREEN'):
         out.append('\n[ecran]\n')
@@ -234,6 +261,10 @@ def main():
             b = 0xB800 if c.startswith('s') else 0xB400
             a = b + 8 * int(c.lstrip('s'))
             out.append('[car %s] %s\n' % (c, ' '.join('%02X' % x for x in mem[a:a+8])))
+    if son:
+        for e in etats: out.append('ay %d %d %d b%d m%02X v%d %d %d e%d %d\n' % e)
+        out.append('fin : v%d %d %d, IRQ %s\n' % (ay[8], ay[9], ay[10],
+                   'rendue' if bytes(mem[0x206:0x209]) == b'\x4C\xF3\xFF' else 'GARDEE'))
     if os.environ.get('DUMP'):
         open(os.environ['DUMP'], 'wb').write(bytes(mem))
     if prof is not None:

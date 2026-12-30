@@ -1,0 +1,8 @@
+; RUN : la suite du programme n est pas executee
+LORES
+LOCATE 2 2
+ECHO "avant"
+IF 1
+  RUN niveau
+ENDIF
+PRINT "jamais"

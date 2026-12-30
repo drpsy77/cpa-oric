@@ -283,7 +283,7 @@ la copier. `DIR` y montre les applications (HELP, CMDER, EDIT, HEX, VOIR, VSYNC,
 GRXASM, GRXPACK, EDSPRITE, EDSOUND, ASM, DEBUG, MKTAP, UNTAP, DIS, TERM, XFER, EXPORT, IMPORT, TXTASCII, USBDIR, USBMOUNT)
 et README.TXT ; CPA.BNK (des parties du système chargées quand elles servent, ci-dessous), les
 commandes de base (TYPE, ERA, REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO),
-MEM, POKE, GO, le script USBCD.BAT, ATMOS.SYM (les noms de la ROM pour DIS), les huit bibliothèques (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, ORIC.INC) et EDIT.CFG (modifiable) y sont **cachés** (SYS) :
+MEM, POKE, GO, le script USBCD.BAT, ATMOS.SYM (les noms de la ROM pour DIS), les neuf bibliothèques (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, SND.INC, ORIC.INC) et EDIT.CFG (modifiable) y sont **cachés** (SYS) :
 `DIRS` les montre.
 
 SYS ne change pas le nom : `HELP.COM` marqué SYS reste `HELP.COM` et se lance toujours
@@ -312,9 +312,9 @@ Les deux fichiers sont modifiables et visibles ; effacer `AUTO.BAT` supprime l'a
 
 | Image | Visibles (protégés) | En plus, cachés | Exemples modifiables |
 |---|---|---|---|
-| `build/cpa-anim.dsk` (la démonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, les huit bibliothèques | CUBE.ANI, BALLE.ANI, VAISSEAU.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
+| `build/cpa-anim.dsk` (la démonstration) | EDIT, VOIR, VSYNC | GRAPHER, GRXASM, GRXPACK, ASM, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, les neuf bibliothèques | CUBE.ANI, BALLE.ANI, VAISSEAU.ANI, LOGO.HIZ, ANIMS.GRX, DEMO.BAT |
 | `build/cpa-logo.dsk` (LOGO) | EDIT, LOGO, LOGOTR | | DEMO.LOG, ELIZA.LOG, ELIZA2.LOG, TRACARRE.LOG, TRASINUS.LOG, TRASINXX.LOG, FLECHES.LOG |
-| `build/cpa-exemples.dsk` (exemples de GRAPHER et d'ASM) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, les huit bibliothèques | DESSIN.GRX, ECRAN.GRX, MOTIFS.GRX, ARDOISE.GRX, FLECHES.GRX, SERPENT.GRX, SCORES.GRX, SPRITES.GRX, HEROS.SPR, CARTE.GRX, TUILES.SPR, DEFILE.GRX, ROTSCROL.GRX, JEU.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
+| `build/cpa-exemples.dsk` (exemples de GRAPHER et d'ASM) | EDIT | GRAPHER, GRXASM, GRXPACK, EDSPRITE, EDSOUND, MKTAP, UNTAP, DIS, ATMOS.SYM, ASM, DEBUG, HEX, MEM, POKE, GO, les neuf bibliothèques | DESSIN.GRX, ECRAN.GRX, MOTIFS.GRX, ARDOISE.GRX, FLECHES.GRX, SERPENT.GRX, SCORES.GRX, SPRITES.GRX, HEROS.SPR, CARTE.GRX, TUILES.SPR, DEFILE.GRX, ROTSCROL.GRX, JEU.GRX, HELLO, GTEST (`.ASM`, `.COM`) |
 | `build/cpa-notes.dsk` (écrire) | EDIT | | |
 
 Sur toutes les quatre, en plus : AUTO.BAT, ACCUEIL.TXT (l'accueil).

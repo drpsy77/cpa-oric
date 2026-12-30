@@ -1,0 +1,10 @@
+1
+1
+0
+ay 0 0 0 b0 m00 v0 0 0 e0 0
+ay 0 0 0 b0 m3F v0 0 0 e0 0
+ay 0 0 4095 b0 m3B v0 0 9 e0 0
+ay 0 0 4095 b0 m3F v0 0 0 e0 0
+ay 0 500 4095 b0 m3D v0 5 0 e0 0
+ay 0 500 4095 b0 m3F v0 0 0 e0 0
+fin : v0 0 0, IRQ rendue

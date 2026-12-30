@@ -6,7 +6,7 @@
 
 DOSSIER contient les copies marquées de la disquette (tools/strip_inc.py
 puis tools/mark_inc.py) : GRX.INC, ARR.INC, FIL.INC, SPR.INC, ANIM.INC,
-ORIC.INC, HIRES.INC, et CPA.INC. Les sept bibliothèques sont assemblées
+SND.INC, ORIC.INC, HIRES.INC, et CPA.INC. Les huit bibliothèques sont assemblées
 comme GRXASM les recopie (même ordre, mêmes routines, mêmes lignes) par un
 assembleur du sous-ensemble xa d'ASM.COM, qui garde pour chaque octet
 l'expression d'où il vient : un octet qui dépend d'une étiquette devient un
@@ -24,7 +24,7 @@ nombres, sauf celles qu'ORIC.INC (GRXASM /O) définit autrement (BDOS : une
 
 Format (petit-boutiste) :
   "GL", version (1), longueur (2) du répertoire qui suit (ASM le saute)
-  répertoire, pour GRXASM : nombre de bibliothèques (1, 7) ; pour chacune,
+  répertoire, pour GRXASM : nombre de bibliothèques (1, 8) ; pour chacune,
     numéro de la routine qui précède sa première (2) et nombre de routines
     (2) ; puis par routine, dans l'ordre : drapeau (1 : toujours gardée),
     nombre de besoins (1), besoins (2 chacun)
@@ -47,7 +47,7 @@ import subprocess
 import sys
 import tempfile
 
-ORDRE = ["GRX.INC", "ARR.INC", "FIL.INC", "SPR.INC", "ANIM.INC", "ORIC.INC", "HIRES.INC"]
+ORDRE = ["GRX.INC", "ARR.INC", "FIL.INC", "SPR.INC", "ANIM.INC", "SND.INC", "ORIC.INC", "HIRES.INC"]
 I_ORIC = ORDRE.index("ORIC.INC")
 VERSION = 1
 
@@ -887,7 +887,7 @@ def verifie(dossier, ao, ac, cpa, duals, xa, chemin, nr):
             for i, n in enumerate(prog):
                 ext[n] = 0x0503 + i
             mine = bytes(len(prog)) + lien(a.frags, lambda f: True, 0x0503 + len(prog), ext)
-            masque = 0x7F if oric else 0x7F & ~(1 << I_ORIC)
+            masque = 0xFF if oric else 0xFF & ~(1 << I_ORIC)
             _, lb = lien_lib(chemin, masque, [1] * (nr + 1), 0x0503 + len(prog),
                              lambda n: ext[n])
             if bytes(len(prog)) + lb != ref:

@@ -106,7 +106,7 @@ cmp -s build/progs/HELLO.COM build/progs-en/HELLO.COM || { echo "files/en/hello.
 # recopiés : build/src pour les disquettes françaises, build/src-en pour
 # cpa-en.dsk.
 mkdir -p build/src-en
-for i in cpa hires grx anim arr fil spr oric; do
+for i in cpa hires grx anim arr fil spr snd oric; do
   I=$(echo $i | tr a-z A-Z)
   python3 tools/strip_inc.py progs/$i.inc build/src/$I.INC > /dev/null
   python3 tools/strip_inc.py progs/$i.inc build/src-en/$I.INC progs/msg/en > /dev/null
@@ -114,7 +114,7 @@ done
 # marques ;@ des routines : GRXASM n'en recopie que les utiles (tools/mark_inc.py)
 python3 tools/mark_inc.py build/src
 python3 tools/mark_inc.py build/src-en > /dev/null
-# GRX.LIB : les sept bibliothèques précompilées (tools/mk_lib.py) ; GRXASM
+# GRX.LIB : les huit bibliothèques précompilées (tools/mk_lib.py) ; GRXASM
 # la prend si elle est là (ASM relie ses routines, octet pour octet comme
 # depuis les .INC, contrôlé contre xa), sinon il recopie les .INC
 XA="$XA" python3 tools/mk_lib.py build/src --verifie || exit 1
@@ -137,7 +137,7 @@ disque() {   # disque IMAGE IMAGE_EN [--ro|--rw|--sys|--dir|fichiers]...
 }
 
 P=build/progs
-INCS="build/src/CPA.INC build/src/HIRES.INC build/src/GRX.INC build/src/ANIM.INC build/src/ARR.INC build/src/FIL.INC build/src/SPR.INC build/src/ORIC.INC build/src/GRX.LIB"
+INCS="build/src/CPA.INC build/src/HIRES.INC build/src/GRX.INC build/src/ANIM.INC build/src/ARR.INC build/src/FIL.INC build/src/SPR.INC build/src/SND.INC build/src/ORIC.INC build/src/GRX.LIB"
 GRX_EX="files/dessin.grx files/ecran.grx files/motifs.grx files/ardoise.grx files/fleches.grx
   files/serpent.grx files/scores.grx files/sprites.grx files/heros.spr files/carte.grx
   files/tuiles.spr files/defile.grx files/rotscrol.grx files/JEU.GRX"

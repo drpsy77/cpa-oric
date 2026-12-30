@@ -3,14 +3,14 @@
 Le son d'un jeu est fait de **bruitages et de courtes séquences** (hauteur qui glisse,
 volume qui tombe, arpège rapide, bruit), pas d'une mélodie à une note. Trois pièces : un
 joueur de séquences sous l'interruption (`progs/snd_inc.s`), un éditeur sur l'Oric
-(EDSOUND) et des commandes de GRAPHER. Ordre de travail : le joueur et EDSOUND (faits), les
-commandes de GRAPHER, puis `RUN` et le rogue-like (`docs/suite.md`).
+(EDSOUND) et des commandes de GRAPHER, tous trois faits. Ensuite :
+le rogue-like (`docs/suite.md`).
 
 ## 1. Fait : le joueur de séquences (`progs/snd_inc.s`)
 
 Bibliothèque incluse par un programme (686 octets, ni page zéro ni tampon), essayée par
 `python3 tools/test_snd.py` (6502 simulé) : les registres de l'AY sont comparés trame par
-trame au modèle de `tools/mksfx.py`. EDSOUND l'inclut.
+trame au modèle de `tools/mksfx.py`. EDSOUND et GRAPHER l'incluent.
 
 - Un son est une suite de **pas de 8 octets**, joués à 50 Hz sous l'IRQ pendant que le
   programme continue ; une voix de l'AY par son (0 à 2), un nouveau son sur une voix
@@ -62,23 +62,14 @@ l'oreille.
 `DUN.SFX` sur `cpa.dsk` vient de `tools/sons/donjon.txt`
 (`python3 tools/mksfx.py tools/sons/donjon.txt files/dun.sfx`).
 
-### 2.2 Décidé, pas encore fait : commandes de GRAPHER
+### 2.2 Fait : commandes de GRAPHER
 
-| Commande | Effet |
-|---|---|
-| `SOUND v p vol d` | son de période p (celle de l'AY, comme le `SOUND` du BASIC), durée en 1/50 s |
-| `NOISE v p vol d` | bruit de période 0 à 31 |
-| `ENV f p` | enveloppe de l'AY (volume 16 : la voix la suit) |
-| `SFX v S$ n` | joue sur la voix v le son de rang n du fichier `.SFX` chargé dans `S$` par `BLOAD` (comme `SSHOW k S$ n`) |
-| `QUIET [v]` | coupe une voix, ou tout |
-| `PLAYING(v)` | fonction : 1 si la voix joue encore |
-| `NOTE(octave, note)` | fonction : période d'une note, pour `SOUND` |
+`SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING(v)`, `NOTE(o,n)`, en interprété et en
+traduit : `docs/grapher.md` § 8.1. Tout passe par `snd_inc.s`, pas par la fonction 116 du
+BDOS. La voix de chaque son est au choix du programme.
 
-- Tout passe par `snd_inc.s` (`SOUND` et `NOISE` : un son d'un pas), pas par la fonction
-  116 du BDOS ; de même dans un programme traduit, et pour un Oric seul (`GRXASM /O`), où
-  le joueur se branche sur l'interruption du socle `ORIC.INC` (`o_irq`) : à étudier.
-- Dans un jeu, une voix par rôle : 0 le héros, 1 les monstres et les objets, 2 l'ambiance
-  et les jingles.
+Pas encore fait : le son d'un programme pour un Oric seul (`GRXASM /O`), où le joueur se
+branchera sur l'interruption du socle `ORIC.INC` (`o_irq`).
 
 ### 2.3 Plus tard : un éditeur de partition
 

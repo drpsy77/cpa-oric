@@ -1,0 +1,2 @@
+A = 9
+PRINT NOTE(A,1)

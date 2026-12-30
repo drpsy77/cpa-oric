@@ -123,6 +123,8 @@ E
   else mal "o_cons : pas de redemarrage"; ecran "$T/c3.mem"; fi
 
   # exemples : L NOM source fichiers trame touches texte_attendu
+  # (texte_attendu : expression de grep -E. CARTE : le monde change avec l'instant
+  #  du démarrage et peut arrêter le joueur ; parti de 64, 32, il doit avoir avancé)
   mkdir -p build/tap
   cp files/tuiles.spr "$T/fr/TUILES.SPR"; cp files/tuiles.spr "$T/en/TILES.SPR"
   while read -r L N SRC F K ATT; do
@@ -135,12 +137,12 @@ E
     ORIC_KEYS_AT=700 tools/run_test.sh "$(printf "$K")" $F "$T/$n" --turbotape on \
       -t "$T/$L/$N.TAP" < /dev/null > /dev/null 2>&1 || true
     att=$(echo "$ATT" | tr _ ' ')
-    if ecran "$T/$n.mem" | grep -qF "$att"; then
+    if ecran "$T/$n.mem" | grep -qE "$att"; then
       bon "$N.TAP ($(wc -c < "$T/$L/$N.TAP") octets) : $att"
     else mal "$N.TAP : $att"; ecran "$T/$n.mem"; fi
   done <<'E'
-fr CARTE files/carte.grx 900 \002\002\002\004\004 X_70__Y_36
-en MAP files/en/map.grx 900 \002\002\002\004\004 X_70__Y_36
+fr CARTE files/carte.grx 900 \002\002\002\004\004 X_(6[5-9]|7[0-9])__Y_3[0-9]
+en MAP files/en/map.grx 900 \002\002\002\004\004 X_(6[5-9]|7[0-9])__Y_3[0-9]
 fr SERPENT files/serpent.grx 500 - PERDU_!
 en SNAKE files/en/snake.grx 500 - LOST!
 fr DEFILE files/defile.grx 360 - Perdu_!_Score_:

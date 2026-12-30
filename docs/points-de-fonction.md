@@ -16,7 +16,7 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Système et commandes | 45 | 5 | 186 | 52 | 78 | **366** | 75 | **441** |
 | EDIT | 21 | 0 | 33 | 8 | 9 | **71** | 18 | **89** |
-| GRAPHER + GRXASM | 35 | 22 | 135 | 39 | 24 | **255** | 67 | **322** |
+| GRAPHER + GRXASM | 35 | 27 | 153 | 39 | 30 | **284** | 67 | **351** |
 | LOGO | 28 | 0 | 123 | 12 | 33 | **196** | 44 | **240** |
 | CMDER | 21 | 0 | 40 | 17 | 12 | **90** | 23 | **113** |
 | HEX | 7 | 0 | 6 | 0 | 6 | **19** | 5 | **24** |
@@ -26,14 +26,14 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 | USB | 28 | 10 | 41 | 28 | 12 | **119** | 28 | **147** |
 | ASM | 0 | 5 | 0 | 4 | 0 | **9** | 15 | **24** |
 | DEBUG | 21 | 5 | 28 | 9 | 12 | **75** | 13 | **88** |
-| *Applications* | *182* | *62* | *496* | *129* | *124* | ***993*** | *254* | ***1247*** |
+| *Applications* | *182* | *67* | *514* | *129* | *130* | ***1022*** | *254* | ***1276*** |
 | Exemples | 7 | 10 | 27 | 64 | 6 | **114** | 17 | **131** |
 | Outillage PC | 7 | 15 | 39 | 170 | 24 | **255** | 53 | **308** |
-| **Total** | **241** | **92** | **748** | **415** | **232** | **1728** | **399** | **2127** |
+| **Total** | **241** | **97** | **766** | **415** | **238** | **1757** | **399** | **2156** |
 
-Points ajustés (indicatif, § 9) : 1 728 × 1,05 ≈ 1 814.
+Points ajustés (indicatif, § 9) : 1 757 × 1,05 ≈ 1 845.
 
-Nombre de fonctions comptées : 34 ILF, 18 EIF, 238 EI, 101 EO, 77 EQ.
+Nombre de fonctions comptées : 34 ILF, 19 EIF, 244 EI, 101 EO, 79 EQ.
 <!-- synthese:fin -->
 
 Lecture (comptage de référence) :
@@ -358,8 +358,9 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | GRA.D05 | Animations `.ANI` | EIF | 1 | 3 | F | 5 |
 | GRA.D06 | Sprites `.SPR` | EIF | 2 | 5 | F | 5 |
 | GRA.D07 | Emplacements de sprites et codes réservés | ILF | 2 | 6 | F | 7 |
-| GRA.D08 | Bibliothèques des programmes traduits (GRX, ARR, FIL, SPR, ANIM, ORIC, HIRES) | EIF | 7 | 3 | M | 7 |
+| GRA.D08 | Bibliothèques des programmes traduits (GRX, ARR, FIL, SPR, ANIM, SND, ORIC, HIRES) | EIF | 8 | 3 | M | 7 |
 | GRA.D09 | Tuiles : tables par place, carte du dernier TMAP | ILF | 2 | 6 | F | 7 |
+| GRA.D10 | Sons `.SFX` | EIF | 2 | 5 | F | 5 |
 | GRA.T01 | Exécuter un `.GRX` (paramètres `$1`-`$9`, boucles, conditions, sous-programmes, ESC) | EI | 2 | 6 | M | 4 |
 | GRA.T02 | Affectation `V = expr` | EI | 1 | 2 | F | 3 |
 | GRA.T03 | DIM (deux dimensions en colonne, ligne) | EI | 1 | 4 | F | 3 |
@@ -421,6 +422,14 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | GRA.T59 | TIMER (compteur 50 Hz) | EQ | 0 | 1 | F | 3 |
 | GRA.T60 | GRXPACK : écrire le programme compact (`DEST.GRX`), bilan des lignes et des octets | EO | 2 | 7 | M | 5 |
 | GRA.T61 | `GRXPACK SOURCE /L n` : ligne de la source d'une ligne du programme compact | EQ | 1 | 4 | F | 3 |
+| GRA.T62 | SOUND | EI | 1 | 4 | F | 3 |
+| GRA.T63 | NOISE | EI | 1 | 4 | F | 3 |
+| GRA.T64 | ENV | EI | 0 | 2 | F | 3 |
+| GRA.T65 | SFX | EI | 2 | 3 | F | 3 |
+| GRA.T66 | QUIET | EI | 0 | 1 | F | 3 |
+| GRA.T67 | PLAYING(v) | EQ | 0 | 2 | F | 3 |
+| GRA.T68 | NOTE(o,n) | EQ | 0 | 3 | F | 3 |
+| GRA.T69 | RUN NOM : phase suivante (CHAIN) | EI | 1 | 2 | F | 3 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -921,9 +930,9 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 <!-- mesures:debut -->
 | Composant | Fichiers | Code | Commentaires | Vides | Générées | % comment. | Octets produits | Code / PF | Octets / PF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 277 | 11 % | 43 619 | 33 | 119 |
+| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 379 | 11 % | 44 578 | 33 | 122 |
 | EDIT | 4 | 3 535 | 195 | 127 | 5 | 5 % | 8 704 | 50 | 123 |
-| GRAPHER + GRXASM | 26 | 16 563 | 1 367 | 510 | 0 | 8 % | 40 466 | 65 | 159 |
+| GRAPHER + GRXASM | 27 | 17 111 | 1 447 | 529 | 0 | 8 % | 42 511 | 60 | 150 |
 | LOGO | 12 | 9 450 | 627 | 319 | 853 | 6 % | 20 005 | 48 | 102 |
 | CMDER | 3 | 7 305 | 368 | 225 | 0 | 5 % | 18 689 | 81 | 208 |
 | HEX | 3 | 1 621 | 96 | 63 | 0 | 6 % | 3 840 | 85 | 202 |
@@ -934,36 +943,36 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 | ASM | 4 | 3 041 | 153 | 86 | 70 | 5 % | 7 322 | 338 | 814 |
 | DEBUG | 4 | 2 427 | 135 | 87 | 0 | 5 % | 6 490 | 32 | 87 |
 | Exemples | 37 | 1 192 | 77 | 62 | 0 | 6 % | 244 | 10 | 2 |
-| Outillage PC | 221 | 17 740 | 3 346 | 1 558 | 0 | 16 % | — | 70 | — |
-| **Total** | 443 | 96 181 | 9 648 | 4 357 | 3 205 | 9 % | 196 287 | 56 | 114 |
+| Outillage PC | 240 | 17 895 | 3 369 | 1 558 | 0 | 16 % | — | 70 | — |
+| **Total** | 463 | 96 884 | 9 751 | 4 376 | 3 307 | 9 % | 199 291 | 55 | 113 |
 
 Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, chargeur d'amorçage 768 ; le reste : les commandes `.COM` du système. Exemples : HELLO et GTEST seulement (les `.GRX` et `.LOG` sont interprétés) ; données binaires des exemples (`.ANI`, `.HIZ`, `.SPR`, `.GIF`) : 71 815 octets.
 
 | Composant | Documentation (lignes) | Aide de HELP (entrées) | Doc / PF | Commits |
 |---|---:|---:|---:|---:|
-| Système et commandes | 1 881 | 90 | 5,1 | 134 |
+| Système et commandes | 1 881 | 90 | 5,1 | 135 |
 | EDIT | 94 | 19 | 1,3 | 14 |
-| GRAPHER + GRXASM | 1 175 | 75 | 4,6 | 50 |
+| GRAPHER + GRXASM | 1 225 | 83 | 4,3 | 50 |
 | LOGO | 350 | 67 | 1,8 | 26 |
 | CMDER | 235 | 26 | 2,6 | 20 |
 | HEX | 34 | 10 | 1,8 | 4 |
 | EDSPRITE | 171 | 13 | 2,0 | 8 |
-| EDSOUND | 206 | 15 | 3,7 | 2 |
+| EDSOUND | 197 | 15 | 3,5 | 2 |
 | VOIR | 78 | — | 4,1 | 13 |
 | USB | 80 | 13 | 0,7 | 31 |
 | ASM | 63 | 17 | 7,0 | 7 |
 | DEBUG | 40 | 17 | 0,5 | 3 |
 | Exemples | 0 | — | 0,0 | 31 |
-| Outillage PC | 372 | — | 1,5 | 190 |
-| Transverse (projet) | 2 974 | — | — | 155 |
-| Traduction anglaise (docs/en) | 3 495 | — | — | 82 |
-| **Total** | 11 248 | 362 | 6,5 | 320 |
+| Outillage PC | 372 | — | 1,5 | 191 |
+| Transverse (projet) | 2 991 | — | — | 156 |
+| Traduction anglaise (docs/en) | 3 543 | — | — | 83 |
+| **Total** | 11 354 | 370 | 6,5 | 322 |
 
 Lignes de documentation : lignes non vides de `docs/*.md` (`manuel.md` réparti par section), `README.md`, `CLAUDE.md` ; aide de HELP : entrées de `tools/gen_readme_txt.py`. Un commit compte pour chaque composant qu'il touche (la colonne ne s'additionne pas).
 
-Historique : 320 commits du 2026-10-04 au 2026-12-28.
+Historique : 322 commits du 2026-10-04 au 2026-12-29.
 
-Réutilisation : 67 750 lignes de code écrites dans `progs/`, 79 642 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
+Réutilisation : 68 298 lignes de code écrites dans `progs/`, 80 536 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
 <!-- mesures:fin -->
 
 ## 8. Qualité
@@ -1049,6 +1058,7 @@ Total 40 : facteur 0,65 + 0,01 × 40 = **1,05**.
 | 2026-12-07 | TXTASCII | 0.9 | 1 653 | 391 | 2 044 | 316 | `TXTASCII.COM` : texte du Mac ou de Windows mis en ASCII (UTF-8 et Windows-1252, accents retirés, LF seul en CR LF, TAB en espace) ; même conversion par `/T` d'IMPORT et de CMDER (`asc_inc.s`) ; `test_txtascii.py` (même résultat que le serveur XFER) |
 | 2026-12-27 | EDSOUND | 0.9 | 1 721 | 399 | 2 120 | 319 | `EDSOUND.COM` : éditeur plein écran des sons `.SFX` (`test_edsound.py`) ; joueur de séquences `snd_inc.s` (`test_snd.py`), `mksfx.py` ; `DUN.SFX` ; `test_asm.sh` en parallèle |
 | 2026-12-28 | code de la console | 0.9 | 1 728 | 399 | 2 127 | 320 | console à distance : lecture seule sans le code, à la maison comme sur Internet (`remote_code.py`, `test_remote_code.py`) ; taper depuis la passerelle avec le code |
+| 2026-12-29 | son et RUN de GRAPHER | 0.9 | 1 757 | 399 | 2 156 | 322 | GRAPHER et GRXASM : `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING`, `NOTE` (`snd.inc`, au-dessus de `snd_inc.s`), `RUN NOM` ; `run_com.py` relève les registres de l'AY |
 
 ## 11. Comparaisons
 

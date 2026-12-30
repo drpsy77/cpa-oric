@@ -10,13 +10,12 @@ Ordre fixé d'après `docs/vision.md` : créer, développer et compiler, publier
 **En cours** : les lots de la revue du projet (`docs/revue.md` : sûreté des fichiers,
 documents, dépôt, optimisations).
 
-**Tâche suivante, priorité de Pierre : le rogue-like, la vraie vitrine de CP/A**, et ce
-qu'il demande, dans cet ordre :
-1. EDSOUND (`docs/edsound.md`), écrit : l'essayer sur l'Oric et régler à l'oreille les dix
-   sons du donjon (`docs/essais-materiel.md`, « EDSOUND »), corriger ce qui gêne ;
-2. les commandes de son de GRAPHER (`docs/son.md` § 2.2) ;
-3. `RUN` minimal (`docs/grapher.md` § 16 ; syntaxe à proposer avant de coder) ;
-4. le jeu (point 2 ci-dessous).
+**Tâche suivante, priorité de Pierre : le rogue-like, la vraie vitrine de CP/A** (point 2
+ci-dessous). Ce qu'il demande est là : son et `RUN` de GRAPHER (`docs/grapher.md` § 8.1,
+§ 8.2).
+
+Les dix sons du donjon (`EDSOUND DUN`) sont à régler à l'oreille, sans que cela retienne le
+reste (`docs/essais-materiel.md`, « EDSOUND »).
 
 **Puis : spécifier le dessin assisté** (point 1 ci-dessous), l'outil de dessin
 graphique en HIRES, au clavier et à la souris du LOCI (`progs/mou_inc.s`, en points :
@@ -56,8 +55,8 @@ du banc à réparer d'abord).
      banc avant de la garder.
 2. **GRAPHER, plateforme de développement** (bibliothèques précompilées `GRX.LIB` :
    `docs/grapher.md` § 12 et § 15)
-   - Phases d'un jeu : `RUN` minimal (CHAIN et fichiers de données), `docs/grapher.md`
-     § 16 ; la version qui garde variables et écran attend (§ 17).
+   - Phases d'un jeu : `RUN` est fait (`docs/grapher.md` § 8.2) ; la version qui garde
+     variables et écran attend (§ 17).
    - Gros programme envisagé : un **rogue-like** (sprites, niveaux tirés au hasard, une
      dizaine de monstres, armes, butin). Estimation : 500 à 550 lignes, 12 à 15 Ko de
      `.GRX` ; tables des monstres et des objets dans des fichiers de données (`LOAD`),
@@ -69,11 +68,11 @@ du banc à réparer d'abord).
      (tuiles `TMAP`, sprites `SSHOW`, dessinés dans EDSPRITE), le HIRES pour l'écran titre
      et l'écran de fin seulement (image chargée, que LOGO peut dessiner) ; pas d'éditeur
      d'écran ; phases (titre, génération du niveau, jeu, fin) reliées par `RUN` minimal ;
-     bruitages et ambiance par `SFX` (`tools/sons/donjon.txt`), une voix par rôle. Méthode :
-     n'ajouter d'avance que `RUN` et le son, écrire le jeu avec l'existant et noter chaque
+     bruitages et ambiance par `SFX` (`tools/sons/donjon.txt`). Méthode :
+     écrire le jeu avec l'existant et noter chaque
      gêne, qui fait la suite de GRAPHER.
-   - **Son** : `docs/son.md` (joueur de séquences et EDSOUND écrits ; commandes de
-     GRAPHER à écrire ; pour `GRXASM /O`, le joueur rejoint le socle `ORIC.INC`).
+   - **Son** : `docs/son.md` (EDSOUND et les commandes de GRAPHER sont faits ; reste
+     `GRXASM /O`, où le joueur rejoindra le socle `ORIC.INC`).
    - Savoir si un fichier existe sans le charger (`FOUND` ne vaut qu'après `LOAD` ou
      `BLOAD`) : une fonction du genre `EXIST("NOM")`, ou une commande qui pose `FOUND`, à
      décider.
@@ -95,7 +94,7 @@ du banc à réparer d'abord).
      un `.TAP` :
      `USBMOUNT JEU.TAP /B` (le LOCI émulé de Phosphoric ne redémarre pas en BASIC :
      signalé).
-   - Décidé, pas encore fait : SPLIT dans `ORIC.INC`, le son quand GRAPHER en aura.
+   - Décidé, pas encore fait : SPLIT et le son dans `ORIC.INC`.
    - Plus tard : la boîte à outils appelée par `!` depuis le BASIC
      (`docs/oric-basic.md` § 6). Écartées : la traduction de GRAPHER en BASIC (§ 7),
      `CASSETTE.COM` (`docs/fausses-bonnes-idees.md`).
@@ -120,6 +119,8 @@ du banc à réparer d'abord).
      (`ACIADIAG.TAP`, `TERM /D`) ; résultat à porter dans l'issue 17 du firmware
      (`docs/loci-modem-wifi.md`).
 5. **Sûreté des fichiers et défauts constatés** (lot 1 de `docs/revue.md`)
+   - `ATTENDS` de LOGO (`p_attends`) lit le compteur 50 Hz en deux fois : une interruption
+     entre les deux octets peut finir l'attente trop tôt (`DELAY` de GRAPHER relit).
    - **Contrôleur du LOCI qui ne répond plus après un RESET pendant `DISKCOPY A: D:`**
      (D: vide ; `*RESET* at C6C6`, disquettes intactes). Le pilote en fait une erreur
      disque (`docs/systeme.md` § 3). Reste à comprendre la cause : `C6C6` n'est pas une

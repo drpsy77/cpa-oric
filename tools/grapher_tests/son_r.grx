@@ -1,0 +1,13 @@
+; console a distance active (REMOTE=1) : tout tourne, sans son
+DIM S$(200)
+SOUND 0 200 10 0
+NOISE 1 5 10 0
+DELAY 3
+PRINT PLAYING(0) PLAYING(1)
+BLOAD S$ SONS.SFX
+SFX 2 S$ 2
+PRINT PLAYING(2) " " NOTE(4,10)
+ENV 1 100
+DELAY 3
+QUIET
+DELAY 3

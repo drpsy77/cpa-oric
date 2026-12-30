@@ -5,7 +5,7 @@ pour que GRXASM n'en recopie que les routines utiles.
   mark_inc.py DOSSIER
 
 Lit dans DOSSIER les copies allégées (tools/strip_inc.py) GRX.INC, ARR.INC,
-FIL.INC, SPR.INC, ANIM.INC, ORIC.INC et HIRES.INC, et les réécrit avec des
+FIL.INC, SPR.INC, ANIM.INC, SND.INC, ORIC.INC et HIRES.INC, et les réécrit avec des
 lignes de commentaire (ASM et xa les ignorent). Les routines sont numérotées
 de 1 à $FFF, à la suite d'un fichier à l'autre, dans cet ordre :
 
@@ -38,7 +38,7 @@ import os
 import re
 import sys
 
-ORDRE = ["GRX.INC", "ARR.INC", "FIL.INC", "SPR.INC", "ANIM.INC", "ORIC.INC", "HIRES.INC"]
+ORDRE = ["GRX.INC", "ARR.INC", "FIL.INC", "SPR.INC", "ANIM.INC", "SND.INC", "ORIC.INC", "HIRES.INC"]
 TOUJOURS = {"g_init", "o_init"}
 MNEM = set("adc and asl bcc bcs beq bit bmi bne bpl brk bvc bvs clc cld cli clv cmp "
            "cpx cpy dec dex dey eor inc inx iny jmp jsr lda ldx ldy lsr nop ora pha "

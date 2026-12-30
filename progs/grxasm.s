@@ -4,8 +4,8 @@
 ;  GRXASM NOM [/A|/C|/O] [p1 ... p9]   (ou GRAPHER NOM /A, /C ou /O,
 ;    qui passe la main ici)
 ;    NOM.GRX -> NOM.ASM, à assembler par ASM avec CPA.INC. Les routines
-;    utiles de GRX.INC, HIRES.INC (ARR.INC, FIL.INC, SPR.INC, ANIM.INC
-;    si besoin) y sont recopiées ; ces bibliothèques sont cherchées sur
+;    utiles de GRX.INC, HIRES.INC (ARR.INC, FIL.INC, SPR.INC, ANIM.INC,
+;    SND.INC si besoin) y sont recopiées ; ces bibliothèques sont cherchées sur
 ;    le lecteur du .GRX, puis sur les lecteurs déjà lus (fonction 24) de
 ;    A: à D:. Même analyse que l'interpréteur (GRAPHER.COM) : les
 ;    routines communes sont dans grxc_inc.s. $1 à $9 sont remplacés
@@ -20,6 +20,7 @@
 #include "cpa.inc"
 #include "grxd_inc.s"
 
+ksnd    = $62           ; 1 : son (NOM.ASM inclut SND.INC)
 korc    = $5D           ; 1 : /O (Oric seul : NOM.TAP, ORIC.INC)
 KNF     = 16            ; /O : fichiers recopiés dans le programme, au plus
 
@@ -103,6 +104,7 @@ h1      lda #0
         sta karr
         sta kfil
         sta kspr
+        sta ksnd
         sta csp
         sta kyx
         sta ktl                 ; noms des bibliothèques : aucun
@@ -1026,38 +1028,27 @@ kbel    inc ex
         ldx #1
         jmp k_aget
 kstrc   jmp e_strc
-func    jsr find_fn
-        cmp #0
-        beq f_rnd
-        cmp #1
-        beq f_abs
-        cmp #2
-        beq f_point
-        cmp #4
-        bne kfs1
-        jmp f_scrn
-kfs1
-        cmp #5
-        bne fink
-        jsr x_open              ; LEN(chaîne)
+func    jsr find_fn             ; saut par la table, dans l'ordre de fnames
+        asl
+        tax
+        lda fntab+1,x
+        pha
+        lda fntab,x
+        pha
+        rts
+fntab   .word f_rnd-1,f_abs-1,f_point-1,f_inkey-1,f_scrn-1,f_len-1
+        .word f_fnd-1,k_ftile-1,k_timer-1,k_fplay-1,k_fnote-1
+f_len   jsr x_open              ; LEN(chaîne)
         jsr k_str
         jsr x_close
         lda #<s_rlen
         ldy #>s_rlen
         jmp dyn
-fink    cmp #6
-        bne fink1
-        jsr k_fil
+f_fnd   jsr k_fil
         lda #<s_ffnd            ; FOUND
         ldy #>s_ffnd
         jmp dyn
-fink1   cmp #7
-        bne fink3
-        jmp k_ftile
-fink3   cmp #8
-        bne fink2
-        jmp k_timer
-fink2   lda #<s_inkey
+f_inkey lda #<s_inkey
         ldy #>s_inkey
         jmp dyn
 f_rnd   jsr x_open
@@ -2129,6 +2120,14 @@ k_anim  jsr animarg             ; passages dans A, puis l'appel et le nom
         ldy #>s_anim
         jsr oi
         jmp k_fnm
+; RUN NOM : CHAIN vers NOM.COM (g_run ; refusé avec /O)
+k_run   lda korc
+        bne ko_no1
+        jsr getrun
+        lda #<s_run
+        ldy #>s_run
+        bne oi_fnm              ; (toujours)
+ko_no1  jmp ko_no
 k_gsave lda korc
         bne ko_no
         jsr getname
@@ -4311,6 +4310,7 @@ s_delay .asc "jsr g_delay",0
 s_print .asc "jsr g_print",0
 s_gload .asc "jsr g_gload",0
 s_gsave .asc "jsr g_gsave",0
+s_run   .asc "jsr g_run",0
 s_anim  .asc "jsr a_grx",0
 s_lda0  .asc "lda #0",0
 s_push  .asc "jsr g_push",0
@@ -4378,6 +4378,19 @@ s_tmap  .asc "jsr g_tmap",0
 s_tfont .asc "jsr t_font",0
 s_tget  .asc "jsr t_get",0
 s_tw    .asc "t_w",0
+s_snv   .asc "sn_v",0
+s_snp   .asc "sn_p",0
+s_snvl  .asc "sn_vl",0
+s_snd   .asc "sn_d",0
+s_snn   .asc "sn_n",0
+s_sound .asc "jsr sn_snd",0
+s_noise .asc "jsr sn_nse",0
+s_env   .asc "jsr sn_env",0
+s_sfx   .asc "jsr sn_sfx",0
+s_stopv .asc "jsr sn_stop",0
+s_quiet .asc "jsr sx_quiet",0
+s_play  .asc "jsr sn_act",0
+s_note  .asc "jsr sn_note",0
 s_th    .asc "t_h",0
 s_tc    .asc "t_c",0
 s_shide .asc "jsr s_hide",0
@@ -4642,6 +4655,117 @@ k_tfont jsr sprarg
         lda #<s_tfont
         ldy #>s_tfont
         jmp oi
+
+; ---------------------------------------------------------------------
+; Son traduit (appels à SND.INC)
+; ---------------------------------------------------------------------
+; k_snd : NOM.ASM inclura SND.INC ; pas encore avec /O. Garde X
+k_snd   lda korc
+        beq ks_ok
+        jmp ko_no
+ks_ok   lda #1
+        sta ksnd
+        rts
+; SOUND v p vol d ; NOISE v p vol d
+k_noise lda #1
+        .byt $2C                ; (BIT abs : saute lda #0)
+k_sound lda #0
+.(
+        pha
+        jsr k_snd
+        lda #<s_snv
+        ldy #>s_snv
+        jsr k_p
+        jsr k_pexpr
+        lda #<s_snp
+        ldy #>s_snp
+        jsr dest_fix
+        jsr o_st16
+        lda #<s_snvl
+        ldy #>s_snvl
+        jsr k_p
+        lda #<s_snd
+        ldy #>s_snd
+        jsr k_p
+        jsr endline
+        pla
+        bne n
+        lda #<s_sound
+        ldy #>s_sound
+        jmp oi
+n       lda #<s_noise
+        ldy #>s_noise
+        jmp oi
+.)
+; ENV f p
+k_env   jsr k_snd
+        lda #<s_snv
+        ldy #>s_snv
+        jsr k_p
+        jsr k_pexpr
+        jsr k_mat
+        jsr endline
+        lda #<s_env
+        ldy #>s_env
+        jmp oi
+; SFX v S$ n
+k_sfx   jsr k_snd
+        sta karr
+        lda #<s_snv
+        ldy #>s_snv
+        jsr k_p
+        jsr sprarg
+        jsr k_need1
+        lda #<s_snn
+        ldy #>s_snn
+        jsr k_p
+        jsr endline
+        lda aal
+        ldx #1
+        jsr k_desc
+        lda #<s_sfx
+        ldy #>s_sfx
+        jmp oi
+; QUIET [v]
+k_quiet
+.(
+        jsr k_snd
+        jsr skipsp
+        beq all
+        cmp #";"
+        beq all
+        jsr k_byte
+        jsr endline
+        lda #<s_stopv
+        ldy #>s_stopv
+        jmp oi
+all     lda #<s_quiet
+        ldy #>s_quiet
+        jmp oi
+.)
+; PLAYING(v)
+k_fplay jsr k_snd
+        jsr x_open
+        jsr k_or
+        jsr x_close
+        jsr k_mat
+        lda #<s_play
+        ldy #>s_play
+        jmp k_oi
+; NOTE(octave,note) : g_et = octave, g_ev = note
+k_fnote jsr k_snd
+        jsr x_open
+        jsr k_or
+        jsr k_mat
+        jsr k_push
+        jsr x_comma
+        jsr k_or
+        jsr x_close
+        jsr k_mat
+        jsr k_pop
+        lda #<s_note
+        ldy #>s_note
+        jmp k_oi
 
 ; k_need1 : le tableau $ aal doit être déclaré (X gardé)
 k_need1 txa
@@ -6013,7 +6137,7 @@ l       ldy kli
 go      jsr kl_file
 nx      inc kli
         lda kli
-        cmp #7
+        cmp #8
         bne l
         rts
 .)
@@ -6046,7 +6170,7 @@ ok      lda #128
         bne bad
         jsr kb_w                ; longueur du répertoire
         jsr kb_b
-        cmp #7
+        cmp #8
         beq go
 bad     jsr to_text             ; « GRX.LIB illisible »
         jsr kl_pnm
@@ -6059,12 +6183,12 @@ s       stx kli
         ldx kli
         sta KBS,x
         inx
-        cpx #28
+        cpx #32
         bne s
         lda #0                  ; besoins, bibliothèque par bibliothèque
         sta kli
 sc      ldx kli
-        cpx #7
+        cpx #8
         beq scd
         txa
         asl
@@ -6194,7 +6318,7 @@ yd      jsr kl_clos
         jsr os
         lda #0                  ; SS : bibliothèques lues
         sta kbd
-        ldx #6
+        ldx #7
 m       stx kli
         jsr kb_en
         cmp #1                  ; C=1 : lue
@@ -6205,11 +6329,11 @@ m       stx kli
         lda kbd
         jsr ohexd
         clc                     ; nombre de routines : dernière + 1
-        lda KBS+24
-        adc KBS+26
+        lda KBS+28
+        adc KBS+30
         sta kbn
-        lda KBS+25
-        adc KBS+27
+        lda KBS+29
+        adc KBS+31
         sta kbn+1
         lda #0
         sta cur
@@ -6697,9 +6821,10 @@ klnm    .asc "GRX     INC"
         .asc "FIL     INC"
         .asc "SPR     INC"
         .asc "ANIM    INC"
+        .asc "SND     INC"
         .asc "ORIC    INC"          ; /O seulement : le socle
         .asc "HIRES   INC"
-klfl    .byt 0,karr,kfil,kspr,kanim,korc,0
+klfl    .byt 0,karr,kfil,kspr,kanim,ksnd,korc,0
 #include "grxasm.msg"          ; messages, en-tête du .ASM (progs/msg/fr, en)
 #include "grxc.msg"            ; messages de grxc_inc.s
 
@@ -6793,6 +6918,12 @@ cadr
         .word k_hshow    ; HSHOW
         .word k_shide    ; HHIDE
         .word k_paint    ; PAINT
+        .word k_sound    ; SOUND
+        .word k_noise    ; NOISE
+        .word k_env      ; ENV
+        .word k_sfx      ; SFX
+        .word k_quiet    ; QUIET
+        .word k_run      ; RUN
 
 ; tampons après le programme, mis à 0 au lancement
 bufs    = *
@@ -6931,8 +7062,8 @@ ptext   = lbuf+LMAX+1   ; texte du fichier, jusqu'à PTOP
 KMK     = ptext         ; fin de la traduction : marques des routines
 KMAXR   = 1024          ;   (une par numéro)
 KEDG    = KMK+KMAXR     ;   puis les arêtes (4 octets : de, vers)
-KBS     = rawbuf        ; kb_lib : premières routines, nombres (7 x 4)
-kbn     = rawbuf+28     ;   compte (2 octets)
-kbe     = rawbuf+30     ;   bibliothèque lue
-kbd     = rawbuf+31
-kby     = rawbuf+32
+KBS     = rawbuf        ; kb_lib : premières routines, nombres (8 x 4)
+kbn     = rawbuf+32     ;   compte (2 octets)
+kbe     = rawbuf+34     ;   bibliothèque lue
+kbd     = rawbuf+35
+kby     = rawbuf+36

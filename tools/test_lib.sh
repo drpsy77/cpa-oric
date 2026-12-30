@@ -21,7 +21,7 @@ if [ "$LANGUE" = en ]; then S=build/src-en; P=build/progs-en; else S=build/src; 
 T=$(mktemp -d)
 mkdir "$T/w"
 cp $S/*.INC $S/GRX.LIB $P/GRXASM.COM $P/ASM.COM files/anim/CUBE.ANI \
-   tools/grapher_tests/*.TXT tools/grapher_tests/*.SPR "$T/w/"
+   tools/grapher_tests/*.TXT tools/grapher_tests/*.SPR tools/grapher_tests/*.SFX "$T/w/"
 for f in tools/grapher_tests/*.grx; do
   N=$(basename "$f" .grx | tr a-z A-Z)
   tr -d '\r' < "$f" | sed 's/$/\r/' > "$T/w/$N.GRX"

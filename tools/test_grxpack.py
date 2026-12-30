@@ -222,7 +222,7 @@ def main():
         os.mkdir(d)
         for f in ('GRAPHER.COM', 'GRXASM.COM'):
             shutil.copy(os.path.join(P, f), d)
-        for f in (glob.glob(S + '/*.INC') + glob.glob(D + '/*.TXT') + glob.glob(D + '/*.SPR')
+        for f in (glob.glob(S + '/*.INC') + glob.glob(D + '/*.TXT') + glob.glob(D + '/*.SPR') + glob.glob(D + '/*.SFX')
                   + glob.glob(R + '/files/anim/*.ANI') + glob.glob(R + '/files/anim/*.HIZ')):
             shutil.copy(f, d)
         for f in glob.glob(R + '/files/*.spr'):

@@ -183,7 +183,7 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
 | ASM.COM (`#lib`), GRXASM.COM (`kb_lib`), `tools/mk_lib.py`, une bibliothèque des programmes traduits | en plus : `tools/test_lib.sh` (~30 min ; noms en argument pour un essai ciblé) |
 | XFER.COM, TERM.COM, `acia_inc.s`, `tools/xfer_server.py` | en plus : `tools/test_xfer.sh` (~4 min) ; pour TERM, essai Oricutron en boucle (`serial = 'loopback'`) |
 | `src/serial.s`, REMOTE.COM, `tools/remote.py`, la fonction 117, PUNCH, READER | en plus : `tools/test_remote.sh` (~6 min) et `tools/test_xfer.sh` |
-| GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`), `hires.inc`, `oric.inc` | en plus : `tools/test_grapher.sh` (et `LANGUE=en` si un message change), `tools/test_inc.sh`, `tools/test_oric.sh`, essai Oricutron des exemples `.GRX` (dessin) |
+| GRAPHER.COM, GRXASM.COM (`grx*_inc.s`, `arr.inc`, `fil.inc`, `spr.inc`, `snd.inc`), `hires.inc`, `oric.inc` | en plus : `tools/test_grapher.sh` (et `LANGUE=en` si un message change), `tools/test_inc.sh`, `tools/test_oric.sh`, essai Oricutron des exemples `.GRX` (dessin) |
 | EDIT (ouverture, enregistrement), `fil.inc`, `src/fs.s`, `src/disk.s` | en plus : `python3 tools/test_fichiers.py` (~10 min ; `--vite` pour un balayage plus lâche) ; pour `src/fs.s`, aussi `python3 tools/test_fs.py` ; pour `src/disk.s`, aussi `python3 tools/test_fdc.py` |
 | `progs/mou_inc.s` (souris du LOCI) | en plus : `python3 tools/test_mou.py` (quelques secondes) |
 | `progs/snd_inc.s`, `tools/mksfx.py` | en plus : `python3 tools/test_snd.py` et `python3 tools/test_edsound.py` |
@@ -266,13 +266,13 @@ Détail complet (outils, scénarios, installation sur Raspberry Pi) : `docs/atel
   (`gen_readme_txt.py --verifie`). Une page vise deux écrans (50 lignes) ; au-delà, elle est
   signalée. Un mot de GRAPHER ou de LOGO appartient au vocabulaire de son programme
   (`HELP GRAPHER PLOT`), jamais aux mots généraux.
-- Bibliothèques sur la disquette (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, ORIC.INC) : copies sans
+- Bibliothèques sur la disquette (CPA.INC, HIRES.INC, GRX.INC, ANIM.INC, ARR.INC, FIL.INC, SPR.INC, SND.INC, ORIC.INC) : copies sans
   commentaires faites par `tools/strip_inc.py` ; la documentation reste dans `progs/*.inc`.
   Leurs messages sont dans `progs/msg/fr` et `progs/msg/en` (`arr.msg`...) : dans la
   bibliothèque, une ligne `;#msg nom.msg` marque leur place, `strip_inc.py` les y recopie
   dans la langue de la disquette (`build/src`, `build/src-en` pour `cpa-en.dsk`), et un
   programme de `progs/` qui inclut la bibliothèque inclut aussi ses messages, juste après.
-  Les sept bibliothèques des programmes traduits (GRX, ARR, FIL, SPR, ANIM, ORIC, HIRES)
+  Les huit bibliothèques des programmes traduits (GRX, ARR, FIL, SPR, ANIM, SND, ORIC, HIRES)
   sont en plus marquées par `tools/mark_inc.py` (lignes de commentaire `;@`) : GRXASM n'en
   recopie que les routines utiles (`docs/grapher.md` § 12, § 15). Annotations des sources,
   gardées par `strip_inc.py` pour `mark_inc.py` : `;[` ... `;]` (vérifications de

@@ -76,6 +76,8 @@ README.TXT (sur la disquette) en donnent un résumé (`tools/gen_readme_txt.py`)
 | `SCRN(col,lig)` | octet d'une case de l'écran texte (LORES) |
 | `INKEY` | touche, 0 si aucune ; n'attend pas ; sans délai de répétition (§ 8) |
 | `TIMER` | compteur 50 Hz du système (§ 8) |
+| `PLAYING(v)` | 1 si la voix v joue encore (§ 8.1) |
+| `NOTE(o,n)` | période d'une note, pour `SOUND` (§ 8.1) |
 | `FOUND` | 1 si le dernier `LOAD` ou `BLOAD` a trouvé son fichier, 0 sinon (§ 10) |
 | `LEN(A$)` | longueur d'une chaîne (§ 9) |
 
@@ -430,6 +432,66 @@ Une touche maintenue est rendue à chaque tour par `INKEY` : le déplacement sui
 de la boucle, bien plus grande dans un programme traduit. Un `DELAY n` après le dessin
 règle la vitesse du jeu.
 
+### 8.1 Son
+
+Trois voix (0, 1, 2), jouées à 50 Hz pendant que le programme continue : **aucune commande
+n'attend**. Un nouveau son sur une voix remplace celui en cours ; les autres voix ne bougent
+pas. Le choix de la voix est au programme. Tout s'arrête à la fin du programme (fin
+normale, erreur, ESC).
+
+| Commande | Effet |
+|---|---|
+| `SOUND v p vol d` | note de période p sur la voix v, volume vol, pendant d cinquantièmes de seconde |
+| `NOISE v p vol d` | bruit de période p (0 aigu, 31 grave) |
+| `ENV f p` | lance l'enveloppe de l'AY, de forme f (0 à 15) et de période p : les voix de volume 16 la suivent |
+| `SFX v S$ n` | joue sur la voix v le son n (rang dans le fichier, à partir de 0) du fichier `.SFX` lu dans `S$` par `BLOAD` (EDSOUND : `docs/edsound.md`) |
+| `QUIET` | coupe les trois voix ; `QUIET v` : la voix v |
+| `PLAYING(v)` | fonction : 1 si la voix v joue encore, 0 sinon (un son tenu ou en boucle reste à 1) |
+| `NOTE(o,n)` | fonction : période de la note n (1 do, 2 do#, 3 ré... 12 si) de l'octave o (1 à 8 ; le do central est `NOTE(4,1)`) ; au-delà de 12, l'octave suivante : `NOTE(4,13)` = `NOTE(5,1)` |
+
+- p : 0 à 4095 (fréquence = 62 500 / p : 142 donne le la 440) ; vol : 0 (muet) à 15, ou 16
+  pour suivre l'enveloppe ; d : 1 à 254, ou **0 : tenu** jusqu'à `QUIET` ou au son suivant de
+  la voix.
+- L'AY n'a qu'un générateur de bruit et qu'une enveloppe pour les trois voix : le dernier
+  réglage vaut pour toutes.
+- Formes d'`ENV` : 0 descend puis silence ; 4 monte puis silence ; 8 dents de scie qui
+  descendent ; 10 triangle ; 11 descend puis reste au maximum ; 12 dents de scie qui
+  montent ; 13 monte puis reste au maximum ; 14 triangle qui commence en montant (1 à 3 et 9
+  sont comme 0, 5 à 7 et 15 comme 4). Une rampe dure p × 256 millionièmes de seconde : une
+  seconde pour p = 3906.
+- **Avant un accès au disque**, `QUIET` : les interruptions y sont coupées et une note en
+  cours serait tenue.
+- Un tableau `S$` rechargé ou modifié pendant qu'un de ses sons joue change ce qui est joué.
+- Console à distance active (`REMOTE ON`) : le programme tourne sans son, `PLAYING` vaut 0.
+- Pas encore avec `GRXASM /O` (`pas avec /O`).
+
+    DIM S$(1024)
+    BLOAD S$ DUN.SFX
+    SFX 0 S$ 1                  ; un bruitage, le programme continue
+    SOUND 1 NOTE(4,10) 12 25    ; un la d'une demi-seconde
+    WHILE PLAYING(1)            ; attendre sa fin
+    NEXT
+    ENV 0 1500                  ; note frappee, qui s'eteint
+    SOUND 2 NOTE(3,1) 16 0
+
+### 8.2 Phases d'un programme : `RUN`
+
+`RUN NOM` finit le programme et lance `NOM` à sa place : un jeu se découpe en phases (titre,
+génération du niveau, jeu, fin), chacune avec toute la mémoire. Le nom s'écrit comme pour
+`BLOAD` (lecteur facultatif), sans type ni paramètres (`parametres ?` sinon).
+
+- En interprété, `RUN NIVEAU` lance `NIVEAU.GRX` (`GRAPHER NIVEAU`) ; dans un programme
+  traduit, `NIVEAU.COM`. Le même source sert donc aux deux ; chaque phase se traduit à part.
+- Variables, tableaux, écran et son sont perdus. Ce qui doit survivre passe par un fichier,
+  écrit avant (`BSAVE`), relu par la phase suivante (`BLOAD`).
+- Entre deux phases, la console apparaît le temps du chargement : 2 à 4 secondes, écriture de
+  l'état comprise.
+- Phase absente : retour au prompt, avec le message du système ou de GRAPHER.
+- Pas avec `GRXASM /O` (`pas avec /O`).
+
+    BSAVE E ETAT                ; vie, or, etage
+    RUN NIVEAU
+
 ## 9. Tableaux et chaînes
 
 **Noms.** Chaque lettre sert à trois choses indépendantes : `A` (entier), `A(...)` (tableau
@@ -658,6 +720,7 @@ en anglais sur `cpa-en.dsk` (ceux de GRXASM et des programmes traduits aussi).
 | Tableaux | `deja dimensionne`, `tableau non dimensionne`, `indice hors limites`, `memoire pleine`, `chaine trop longue`, `chaine dans un calcul` |
 | Sprites | `SPRITES d'abord`, `SPOOL d'abord`, `fichier .SPR ?` (pas un `.SPR` de sprites, ou sprite mal formé), `plus de caracteres pour les sprites` (tas vide) ; `valeur hors limites` : emplacement, rang du sprite, code du tas, sprite hors de l'écran |
 | Fichiers | `Fichier introuvable` et `Fichier trop gros` (le `.GRX`), `image introuvable`, `disque plein`, `repertoire plein`, `fichier protege`, `animation introuvable`, `animation trop grande` ; données (§ 10) : `ligne trop longue : L n`, `trop de lignes : L n`, `nombre ? : L n`, `code 0-31 : BSAVE` |
+| Son | `fichier .SFX ?` (pas un `.SFX`, ou tableau trop petit) ; `valeur hors limites` : voix, période, volume, forme, octave, note, rang du son |
 | Oric seul (GRXASM `/O`, § 12.1) | `pas avec /O`, `trop de fichiers (/O)` ; `NOM.EXT absent : pas inclus` (avertissement) |
 
 Un `ENDIF` oublié après un `IF` vrai n'est pas signalé : le reste s'exécute normalement.
@@ -754,8 +817,8 @@ Un `ENDIF` oublié après un `IF` vrai n'est pas signalé : le reste s'exécute 
   `GRX.INC` et `HIRES.INC` toujours (`HIRES.INC` tient aussi l'écran texte : `h_init`,
   `h_text`, `PRINT`), plus `ARR.INC` si le programme a des tableaux ou des chaînes (un
   `PRINT "..."` suffit), `FIL.INC` s'il
-  lit ou écrit des fichiers de données (`SAVE`... `FOUND`), `SPR.INC` s'il a des sprites et
-  `ANIM.INC` s'il anime (avec `/O` : `ORIC.INC` aussi, § 12.1). Les vérifications de
+  lit ou écrit des fichiers de données (`SAVE`... `FOUND`), `SPR.INC` s'il a des sprites,
+  `SND.INC` s'il a du son et `ANIM.INC` s'il anime (avec `/O` : `ORIC.INC` aussi, § 12.1). Les vérifications de
   l'interpréteur n'y sont pas : les copies de la disquette en sont privées (§ 15). Ces fichiers sont cherchés sur le lecteur du `.GRX`, puis sur les
   lecteurs déjà lus de A: à D: (la disquette système en A:, le projet en B:) ; sinon :
   `GRX.INC absente (bibliotheque)`. ASM n'a ensuite besoin que de `CPA.INC`, cherché de même.
@@ -764,8 +827,8 @@ Un `ENDIF` oublié après un `IF` vrai n'est pas signalé : le reste s'exécute 
   routines, choisit les mêmes, et termine `NOM.ASM` par une seule ligne
   `#lib "GRX.LIB",SSBB...` (bibliothèques lues, routines gardées) au lieu de leurs lignes.
   ASM y prend les octets déjà assemblés de ces routines et les relie à cet endroit : le
-  `.COM` (le `.TAP` avec `/O`) est le même, octet par octet. `GRX.LIB` (32 Ko) contient les
-  sept bibliothèques ; `NOM.ASM` devient court (le programme seul), la traduction et
+  `.COM` (le `.TAP` avec `/O`) est le même, octet par octet. `GRX.LIB` (37 Ko) contient les
+  huit bibliothèques ; `NOM.ASM` devient court (le programme seul), la traduction et
   l'assemblage vont deux à cinq fois plus vite selon la taille du programme (instructions
   exécutées, mesurées dans le 6502 simulé : `CARTE`, GRXASM 2,2 millions au lieu de 5,9,
   ASM 3,7 au lieu de 8,9 ; un petit programme de test, GRXASM 4 à 5 fois moins). Sans
@@ -830,7 +893,7 @@ Oricutron, `-t NOM.TAP`.
   erreur. Un fichier lu prend deux fois sa place : dans le programme, puis dans le tableau
   ou l'image où il est lu (une animation de 12 Ko en prend 24). 16 fichiers au plus
   (`trop de fichiers (/O)`), 32 Ko chacun.
-- **Refusés pendant la traduction** (`pas avec /O`) : `SPLIT`, `SAVE`, `BSAVE`, `GSAVE`,
+- **Refusés pendant la traduction** (`pas avec /O`) : le son (§ 8.1), `RUN`, `SPLIT`, `SAVE`, `BSAVE`, `GSAVE`,
   et `GLOAD` d'une image `.IMG` (le format du SPLIT) : un Oric seul n'a ni console sous
   l'image ni disque où écrire.
 - **Console** : en mode texte (au lancement, et après `TEXT`), 27 lignes (lignes 1 à 27,
@@ -848,14 +911,14 @@ Oricutron, `-t NOM.TAP`.
 
 ## 13. Mémoire, vitesse, limites
 
-- **Mémoire** (interprété) : GRAPHER.COM (19 281 octets) en `$0500`, puis les tables de
+- **Mémoire** (interprété) : GRAPHER.COM (20 870 octets) en `$0500`, puis les tables de
   `hires.inc`, les tampons et les variables. Le texte du `.GRX` vient ensuite et s'arrête au plus tard en
   `$9D60`. Les tableaux sont réservés sous `$9D60`, vers le bas, jusqu'à la fin du texte. Une
   animation ou une image `.HIZ` se charge après le texte, sans jamais recouvrir les tableaux.
   Les descripteurs des tableaux occupent `$9D60-$9EFF`. `SPRITES n` réserve sous les tableaux
   5 octets par emplacement et 192 octets pour les deux tas, le premier `HSHOW` 128 octets
   par emplacement ; `TILESET`, (larg × haut + 1) pages (§ 7.3). La zone libre pour le texte, les tableaux et une animation fait environ
-  15,2 Ko (texte à partir de `$60BA`) : `VAISSEAU.ANI` (12,5 Ko) s'y joue, pas `CUBE.ANI`
+  13,6 Ko (texte à partir de `$66EF`) : `VAISSEAU.ANI` (12,5 Ko) s'y joue, pas `CUBE.ANI`
   ni `BALLE.ANI` (18 et 21 Ko), qui demandent la traduction.
 - **Mémoire** (traduit) : le programme en `$0500` (`$0503` pour un Oric seul, § 12.1),
   puis les tables de `hires.inc`. Les tableaux sont réservés sous `$9D60` comme en
@@ -876,9 +939,9 @@ Oricutron, `-t NOM.TAP`.
   les routines de bibliothèque
   utilisées : 0,8 Ko (ARDOISE) à 5,3 Ko (CARTE) dans les exemples. Le `.ASM`
   intermédiaire fait environ 5,5 fois le `.GRX`, plus le texte des routines recopiées (5
-  à 32 Ko ; les six bibliothèques font 69 Ko sur la disquette, aucun programme ne les
-  prend toutes). Un `.GRX` ne dépasse pas ~15 Ko en interprété (texte et tableaux
-  ensemble) ni ~16,7 Ko pour GRXASM (texte de `$5A16` à `$9CE0`). Pire cas pour un `.GRX`
+  à 32 Ko ; les huit bibliothèques font 80 Ko sur la disquette, aucun programme ne les
+  prend toutes). Un `.GRX` ne dépasse pas ~13,5 Ko en interprété (texte et tableaux
+  ensemble) ni ~16,3 Ko pour GRXASM (texte de `$5BDE` à `$9CE0`). Pire cas pour un `.GRX`
   de 16,7 Ko : `.ASM` de 125 à 160 Ko et `.COM` d'environ 25 Ko, présents ensemble pendant
   l'assemblage, soit ~185 Ko sur la disquette de projet (658 Ko) ; `/C` n'y laisse ensuite
   que le `.COM`. La limite qui compte est la mémoire : le `.COM` et ses tableaux tiennent
@@ -974,6 +1037,7 @@ ceux qui prennent des paramètres `$1`-`$9` par exemple.
 | `progs/hires.inc` (`HIRES.INC`) | écran : dessin, LORES (`h_lores`, `h_loc`, `h_chr`...), écriture verticale (`h_lvon`, `h_lvoff`), images ; `h_buf` : 40 octets libres après ses tables (tampon de `r_scrl`) |
 | `progs/anim.inc` (`ANIM.INC`) | animations `.ANI` ; l'`ANIM` des programmes traduits (`a_grx`) est dans `GRX.INC`, pour ne rien coûter à l'interpréteur ni à VOIR |
 | `progs/spr.inc` (`SPR.INC`) | sprites (`s_res`, `s_pool`, `s_show`, `s_hide` ; dans l'image : `s_hshow`) et tuiles (`t_set`, `t_map`, `t_get`, `t_font` ; `g_tmap` de `GRX.INC` pour le traduit), commune aux deux ; se sert de `arr.inc` (descripteurs, place sous les tableaux) et de `hz_tad`, `h_ylo`, `h_yhi`, `h_lines` (`hires.inc`) ; demande au programme l'octet `s_hst` |
+| `progs/snd.inc` (`SND.INC`) | son (`sn_snd`, `sn_nse`, `sn_env`, `sn_sfx`, `sn_stop`, `sn_act`, `sn_note`), commune aux deux, au-dessus du joueur `progs/snd_inc.s` (`docs/son.md`) ; se sert de `arr.inc` (`rz_desc`) et de `g_sp`. `sn_on`, au premier son, accroche le joueur à l'IRQ et remplace l'adresse de retour au système, en haut de la pile, par `sn_bye`, qui le décroche : un programme sans son n'emporte rien. `SOUND` et `NOISE` écrivent un pas dans le tampon de leur voix ; tenu : un pas en boucle. Tests : `son*.grx`, `e_son*.grx` (registres de l'AY relevés par `run_com.py`, `SON=1`) |
 | `progs/fil.inc` (`FIL.INC`) | fichiers de données (`SAVE`... `FOUND`), commune aux deux ; enregistrements dans `DEF_DMA` ; demande au programme son FCB (`f_fcb`), l'écriture d'un nombre (`f_fmt`, `f_nbuf`) et quatre messages (`f_mlo`, `f_mful`, `f_mro`, `f_mdir`) ; écriture par `NOM.$$$` (`f_wopen`, `f_wclose`, `f_wabort`), type d'origine gardé dans `f_ext` |
 | `progs/oric.inc` (`ORIC.INC`) | socle des programmes traduits pour un Oric seul (`/O`), à la place de `CPA.INC` : prise de la machine (`o_init`), interruption (`o_irq`), clavier (`o_kscan`), BDOS réduit (`BDOS`, `o_ftab`), console (`o_con`, `o_rdl`), fichiers recopiés (`o_open`, `o_read`), retour au texte (`o_text`), bip (`o_snd`), fin (`o_end`, `o_nmi`) |
 
@@ -1024,10 +1088,10 @@ instruction le remet à 0 (`o_tab`) ; `o_skipz` n'écrit alors que `bne *+5` / `
 `k_incdec` reconnaît `V = V + 1` et `V = V - 1`.
 
 **Bibliothèques recopiées** (GRXASM) : `build.sh` passe les copies allégées de la
-disquette (`tools/strip_inc.py`) dans `tools/mark_inc.py`, qui découpe les sept
+disquette (`tools/strip_inc.py`) dans `tools/mark_inc.py`, qui découpe les huit
 bibliothèques des programmes traduits en routines (d'une étiquette en colonne 0, hors bloc
 `.( .)`, à la suivante), les numérote à la suite dans l'ordre de `NOM.ASM` (GRX, ARR, FIL,
-SPR, ANIM, ORIC, HIRES) et écrit des lignes de commentaire : `;@#NNN` (la première routine du
+SPR, ANIM, SND, ORIC, HIRES) et écrit des lignes de commentaire : `;@#NNN` (la première routine du
 fichier est NNN+1), `;@DDDEEE` devant chaque routine (les routines dont elle a besoin : ce
 que nomment ses instructions et ses données, et la suivante si elle ne finit ni par `rts`,
 ni par `jmp`, ni par des données ; `;@*` : toujours gardée, `g_init` et `o_init`), `;@+DDD` (suite),
@@ -1059,7 +1123,7 @@ retire :
   adresse) ne sont recopiées qu'avec leur routine.
 
 **Bibliothèques précompilées** (`GRX.LIB`) : `tools/mk_lib.py` (lancé par `build.sh` après
-`mark_inc.py`, dans `build/src` et `build/src-en`) assemble les sept bibliothèques marquées,
+`mark_inc.py`, dans `build/src` et `build/src-en`) assemble les huit bibliothèques marquées,
 dans l'ordre et avec les lignes que GRXASM recopierait, par un assembleur du sous-ensemble
 d'ASM qui garde pour chaque octet l'expression d'où il vient. Les lignes sont groupées en
 fragments (lignes consécutives d'une même routine d'une même bibliothèque ; routine 0 : les
@@ -1167,7 +1231,7 @@ donc `ARR.INC`, dont GRXASM ne recopie que les routines utiles.
 - Tests : `lo_rect.grx` (LORES : rectangles, signes, octet, rotations, écriture verticale,
   `PASTE`, `GRAB`), `rect.grx` (image, par `POINT`), `e_rect*.grx` (erreurs).
 
-Page zéro : `$10-$5C` pour GRAPHER et GRXASM, plus `$5E-$61` (GRAPHER : graine du hasard ; GRXASM : pointeurs) et `$5D` (GRXASM : `/O`), `$10-$2C` pour `GRX.INC`, `$B0-$BF` pour
+Page zéro : `$10-$5C` pour GRAPHER et GRXASM, plus `$5E-$61` (GRAPHER : graine du hasard ; GRXASM : pointeurs), `$5D` et `$62` (GRXASM : `/O`, son), `$10-$2C` pour `GRX.INC`, `$B0-$BF` pour
 `spr.inc`, `$C0-$C7` pour `hires.inc`, `$C8-$CF` pour `arr.inc`, `$D0-$DF` pour `fil.inc`,
 `$E0-$EF` et `$FA` pour `oric.inc`.
 
@@ -1297,12 +1361,7 @@ qu'attend le `.ref` (au numéro de ligne près).
 
 - Caractères animés au rythme du 50 Hz (l'eau qui ondule), sans toucher à la carte.
 - `HSHOW` au point près en largeur (sprite décalé de 0 à 5 points, une colonne de plus).
-- **`RUN NOM [p...]`**, minimal : le programme finit et lance un autre programme par CHAIN
-  (fonction 47 du BDOS) ; l'état passe par des fichiers de données que la phase suivante
-  relit (une partie se sauvegarde de toute façon ainsi). L'écran est perdu, le programme
-  suivant est rechargé. Syntaxe à proposer avant de coder.
-- **Son** : `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING(v)`, `NOTE(octave, note)`
-  (`docs/son.md` § 2.2).
+- Le son avec `/O` : le joueur branché sur l'interruption du socle `ORIC.INC` (`o_irq`).
 
 ## 17. Questions ouvertes
 

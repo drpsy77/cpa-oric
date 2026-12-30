@@ -1,0 +1,5 @@
+L 5 SOUND : valeur hors limites
+ay 0 0 0 b0 m00 v0 0 0 e0 0
+ay 0 0 0 b0 m3F v0 0 0 e0 0
+ay 200 0 0 b0 m3E v10 0 0 e0 0
+fin : v0 0 0, IRQ rendue

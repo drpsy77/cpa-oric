@@ -777,14 +777,14 @@ big0    pla
 big     jmp e_expr
 .)
 
-; parse_id : nom en ex (lettres, 6 au plus) -> kw, X = longueur
+; parse_id : nom en ex (lettres, 8 au plus) -> kw, X = longueur
 parse_id
 .(
         ldx #0
 idl     jsr gch
         jsr isalpha
         bcs idend
-        cpx #6
+        cpx #8
         bcs bad
         sta kw,x
         inx
@@ -799,7 +799,7 @@ bad     jmp e_expr
 .)
 
 ; find_fn : kw parmi les fonctions -> A = numéro (0 RND, 1 ABS, 2 POINT,
-;   3 INKEY... 8 TIMER) ; erreur sinon
+;   3 INKEY... 8 TIMER, 9 PLAYING, 10 NOTE) ; erreur sinon
 find_fn
 .(
         ldy #0
@@ -849,7 +849,8 @@ x_comma jsr ws
         rts
 x_bad   jmp e_expr
 
-fnames  .asc "RND ",0,"ABS ",1,"POINT ",2,"INKEY ",3,"SCRN ",4,"LEN ",5,"FOUND ",6,"TILE ",7,"TIMER ",8,0
+fnames  .asc "RND ",0,"ABS ",1,"POINT ",2,"INKEY ",3,"SCRN ",4,"LEN ",5,"FOUND ",6,"TILE ",7,"TIMER ",8
+        .asc "PLAYING ",9,"NOTE ",10,0
 
 ; mul16 : ev <- et * ev (16 bits bas)
 mul16
@@ -972,6 +973,14 @@ ty      lda #0
         jmp an_val              ; passages (propre à chaque programme)
 none    jmp an_none
 .)
+
+; getrun : RUN NOM : comme getname, sans type
+getrun  jsr getname
+        lda ifcb+9
+        cmp #" "
+        beq gr_r
+        jmp e_param
+gr_r    rts
 
 ; getname : [d:]nom[.ext] de lbuf (X) -> ifcb ; erreur s'il manque ;
 ;   rien d'autre ensuite (getnm : X après le nom, la suite est permise)
@@ -1712,4 +1721,16 @@ cmds
         .byt "E"|$80,0
         .asc "PAIN"
         .byt "T"|$80,0
+        .asc "SOUN"
+        .byt "D"|$80,0
+        .asc "NOIS"
+        .byt "E"|$80,0
+        .asc "EN"
+        .byt "V"|$80,0
+        .asc "SF"
+        .byt "X"|$80,0
+        .asc "QUIE"
+        .byt "T"|$80,0
+        .asc "RU"
+        .byt "N"|$80,0
         .byt 0

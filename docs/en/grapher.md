@@ -79,6 +79,8 @@ README.TXT (on the disk) give a summary (`tools/gen_readme_txt.py`).
 | `SCRN(col,lin)` | byte of a cell of the text screen (LORES) |
 | `INKEY` | key, 0 if none; does not wait; no repeat delay (§ 8) |
 | `TIMER` | the system's 50 Hz counter (§ 8) |
+| `PLAYING(v)` | 1 if voice v is still playing (§ 8.1) |
+| `NOTE(o,n)` | period of a note, for `SOUND` (§ 8.1) |
 | `FOUND` | 1 if the last `LOAD` or `BLOAD` found its file, 0 otherwise (§ 10) |
 | `LEN(A$)` | length of a string (§ 9) |
 
@@ -425,6 +427,64 @@ A key held down is returned on every turn by `INKEY`: the movement follows the s
 loop, much higher in a translated program. A `DELAY n` after the drawing sets the game's
 speed.
 
+### 8.1 Sound
+
+Three voices (0, 1, 2), played at 50 Hz while the program goes on: **no command waits**. A new
+sound on a voice replaces the current one; the other voices do not change. The choice of the
+voice is the program's. Everything stops at the end of the program (normal end, error, ESC).
+
+| Command | Effect |
+|---|---|
+| `SOUND v p vol d` | note of period p on voice v, volume vol, for d fiftieths of a second |
+| `NOISE v p vol d` | noise of period p (0 high, 31 low) |
+| `ENV f p` | starts the AY's envelope, of shape f (0 to 15) and period p: voices of volume 16 follow it |
+| `SFX v S$ n` | plays on voice v sound n (rank in the file, from 0) of the `.SFX` file read into `S$` by `BLOAD` (EDSOUND: `edsound.md`) |
+| `QUIET` | cuts the three voices; `QUIET v`: voice v |
+| `PLAYING(v)` | function: 1 if voice v is still playing, 0 otherwise (a held or looping sound stays at 1) |
+| `NOTE(o,n)` | function: period of note n (1 C, 2 C#, 3 D... 12 B) of octave o (1 to 8; middle C is `NOTE(4,1)`); beyond 12, the next octave: `NOTE(4,13)` = `NOTE(5,1)` |
+
+- p: 0 to 4095 (frequency = 62,500 / p: 142 gives A 440); vol: 0 (silent) to 15, or 16 to
+  follow the envelope; d: 1 to 254, or **0: held** until `QUIET` or the voice's next sound.
+- The AY has a single noise generator and a single envelope for the three voices: the last
+  setting holds for all of them.
+- Shapes of `ENV`: 0 falls then silence; 4 rises then silence; 8 falling sawtooth; 10
+  triangle; 11 falls then stays at maximum; 12 rising sawtooth; 13 rises then stays at
+  maximum; 14 triangle that starts by rising (1 to 3 and 9 are like 0, 5 to 7 and 15 like
+  4). A ramp lasts p × 256 millionths of a second: one second for p = 3906.
+- **Before a disk access**, `QUIET`: interrupts are off during it and a current note would be
+  held.
+- An array `S$` reloaded or changed while one of its sounds is playing changes what is
+  played.
+- Remote console active (`REMOTE ON`): the program runs without sound, `PLAYING` is 0.
+- Not yet with `GRXASM /O` (`not with /O`).
+
+    DIM S$(1024)
+    BLOAD S$ DUN.SFX
+    SFX 0 S$ 1                  ; a sound effect, the program goes on
+    SOUND 1 NOTE(4,10) 12 25    ; an A for half a second
+    WHILE PLAYING(1)            ; wait for its end
+    NEXT
+    ENV 0 1500                  ; struck note, dying away
+    SOUND 2 NOTE(3,1) 16 0
+
+### 8.2 Phases of a program: `RUN`
+
+`RUN NAME` ends the program and starts `NAME` in its place: a game is cut into phases (title,
+level generation, game, end), each with the whole memory. The name is written as for `BLOAD`
+(drive optional), with no type and no parameters (otherwise `parameters?`).
+
+- When interpreted, `RUN LEVEL` starts `LEVEL.GRX` (`GRAPHER LEVEL`); in a translated program,
+  `LEVEL.COM`. The same source thus serves both; each phase is translated separately.
+- Variables, arrays, screen and sound are lost. What must survive goes through a file, written
+  before (`BSAVE`), read back by the next phase (`BLOAD`).
+- Between two phases, the console appears while loading: 2 to 4 seconds, writing the state
+  included.
+- Missing phase: back to the prompt, with the message of the system or of GRAPHER.
+- Not with `GRXASM /O` (`not with /O`).
+
+    BSAVE E STATE               ; life, gold, floor
+    RUN LEVEL
+
 ## 9. Arrays and strings
 
 **Names.** Each letter serves three independent purposes: `A` (integer), `A(...)` (array of
@@ -643,6 +703,7 @@ checked during translation). ESC does not stop it (§ 8). The messages are in En
 | Arrays | `already dimensioned`, `array not dimensioned`, `index out of range`, `memory full`, `string too long`, `string in a calculation` |
 | Sprites | `SPRITES first`, `SPOOL first`, `.SPR file?` (not a sprite `.SPR`, or malformed sprite), `no more characters for sprites` (empty pool); `value out of range`: slot, sprite rank, pool code, sprite off the screen |
 | Files | `File not found` and `File too big` for the `.GRX`, `picture not found`, `disk full`, `directory full`, `read-only file`, `animation not found`, `animation too big`; data (§ 10): `line too long : L n`, `too many lines : L n`, `number? : L n`, `code 0-31: BSAVE` |
+| Sound | `.SFX file?` (not a `.SFX`, or array too small); `value out of range`: voice, period, volume, shape, octave, note, sound rank |
 | Bare Oric (GRXASM `/O`, § 12.1) | `not with /O`, `too many files (/O)`; `NAME.EXT missing: not included` (warning) |
 
 An `ENDIF` forgotten after a true `IF` is not reported: the rest runs normally.
@@ -733,7 +794,7 @@ An `ENDIF` forgotten after a true `IF` is not reported: the rest runs normally.
   (those it calls, and those they call), taken from `GRX.INC` and `HIRES.INC` always
   (`HIRES.INC` also holds the text screen: `h_init`, `h_text`, `PRINT`), plus `ARR.INC` if the
   program has arrays or strings (a `PRINT "..."` is enough), `FIL.INC` if it reads or writes data files (`SAVE`... `FOUND`),
-  `SPR.INC` if it has sprites and `ANIM.INC` if it animates (with `/O`: `ORIC.INC` too,
+  `SPR.INC` if it has sprites, `SND.INC` if it has sound and `ANIM.INC` if it animates (with `/O`: `ORIC.INC` too,
   § 12.1). The interpreter's checks are not there: the disk copies are stripped of them
   (§ 15). These files are looked for on the
   drive of the `.GRX`, then on the drives already read from A: to D: (system disk in A:,
@@ -743,8 +804,8 @@ An `ENDIF` forgotten after a true `IF` is not reported: the rest runs normally.
   names of the routines in `GRX.LIB`, chooses the same ones, and ends `NAME.ASM` with a single
   line `#lib "GRX.LIB",SSBB...` (libraries read, routines kept) instead of their lines. ASM
   takes the already assembled bytes of these routines from it and links them at that point:
-  the `.COM` (the `.TAP` with `/O`) is the same, byte for byte. `GRX.LIB` (32 KB) holds the
-  seven libraries; `NAME.ASM` becomes short (the program only), translating and assembling
+  the `.COM` (the `.TAP` with `/O`) is the same, byte for byte. `GRX.LIB` (37 KB) holds the
+  eight libraries; `NAME.ASM` becomes short (the program only), translating and assembling
   are two to five times faster depending on the size of the program (instructions run,
   measured in the simulated 6502: `MAP`, GRXASM 2.2 million instead of 5.9, ASM 3.7 instead
   of 8.9; a small test program, GRXASM 4 to 5 times fewer). Without `GRX.LIB`, everything
@@ -804,7 +865,7 @@ the LOCI's USB key, tape mounted from the LOCI's menu; in Oricutron, `-t NAME.TA
   time, `FOUND` is then 0, and `GLOAD` or `ANIM` stop on their error. A file read takes its
   room twice: in the program, then in the array or picture where it is read (a 12 KB
   animation takes 24). 16 files at most (`too many files (/O)`), 32 KB each.
-- **Refused during translation** (`not with /O`): `SPLIT`, `SAVE`, `BSAVE`, `GSAVE`, and
+- **Refused during translation** (`not with /O`): sound (§ 8.1), `RUN`, `SPLIT`, `SAVE`, `BSAVE`, `GSAVE`, and
   `GLOAD` of an `.IMG` picture (the SPLIT format): a bare Oric has neither a console below
   the picture nor a disk to write to.
 - **Console**: in text mode (at start, and after `TEXT`), 27 lines (lines 1 to 27, columns 2
@@ -822,15 +883,15 @@ the LOCI's USB key, tape mounted from the LOCI's menu; in Oricutron, `-t NAME.TA
 
 ## 13. Memory, speed, limits
 
-- **Memory** (interpreted): GRAPHER.COM (19,281 bytes) at `$0500`, then the tables of
+- **Memory** (interpreted): GRAPHER.COM (20,870 bytes) at `$0500`, then the tables of
   `hires.inc`, the buffers and the variables. The text of the `.GRX` comes next and ends at
   `$9D60` at the latest. Arrays are reserved below `$9D60`, downwards, as far as the end of
   the text. An animation or a `.HIZ` picture is loaded after the text, never covering the
   arrays. The array descriptors take `$9D60-$9EFF`. `SPRITES n` reserves, below the arrays, 5
   bytes per slot and 192 bytes for the two pools, the first `HSHOW` 128 bytes per slot;
   `TILESET`, (wid × hgt + 1) pages (§ 7.3).
-  The free area for the text, the arrays and an animation is about 15.2 KB (text from
-  `$60BA`): `SHIP.ANI` (12.5 KB) plays there, not `CUBE.ANI` or `BALL.ANI` (18 and
+  The free area for the text, the arrays and an animation is about 13.6 KB (text from
+  `$66EF`): `SHIP.ANI` (12.5 KB) plays there, not `CUBE.ANI` or `BALL.ANI` (18 and
   21 KB), which need translation.
 - **Memory** (translated): the program at `$0500` (`$0503` for a bare Oric, § 12.1), then
   the tables of `hires.inc`. Arrays are reserved below `$9D60` as when interpreted: fixed
@@ -849,9 +910,9 @@ the LOCI's USB key, tape mounted from the LOCI's menu; in Oricutron, `-t NAME.TA
   commented program, 1.5 for `PUZZLE`.) The compiled program is thus roughly the `.GRX` in clear, plus the
   library routines it
   uses: 0.8 KB (SKETCH) to 5.3 KB (MAP) in the examples. The intermediate `.ASM` is about
-  5.5 times the `.GRX`, plus the text of the copied routines (5 to 32 KB; the six libraries
-  are 69 KB on the disk, no program takes them all). A `.GRX` does not exceed ~15 KB
-  interpreted (text and arrays together) nor ~16.7 KB for GRXASM (text from `$5A16` to
+  5.5 times the `.GRX`, plus the text of the copied routines (5 to 32 KB; the eight libraries
+  are 80 KB on the disk, no program takes them all). A `.GRX` does not exceed ~13.5 KB
+  interpreted (text and arrays together) nor ~16.3 KB for GRXASM (text from `$5BDE` to
   `$9CE0`). Worst case for a 16.7 KB `.GRX`: a 125 to 160 KB `.ASM` and a ~25 KB `.COM`, both
   present during assembly, so ~185 KB on the project disk (658 KB); `/C` then leaves only
   the `.COM`. The limit that matters is memory: the `.COM` and its arrays fit between
@@ -947,6 +1008,7 @@ that take parameters `$1`-`$9` for instance.
 | `progs/hires.inc` (`HIRES.INC`) | screen: drawing, LORES (`h_lores`, `h_loc`, `h_chr`...), vertical writing (`h_lvon`, `h_lvoff`), pictures; `h_buf`: 40 free bytes after its tables (buffer of `r_scrl`) |
 | `progs/anim.inc` (`ANIM.INC`) | `.ANI` animations; the `ANIM` of translated programs (`a_grx`) is in `GRX.INC`, so that it costs nothing to the interpreter or to VOIR |
 | `progs/spr.inc` (`SPR.INC`) | sprites (`s_res`, `s_pool`, `s_show`, `s_hide`; in the picture: `s_hshow`) and tiles (`t_set`, `t_map`, `t_get`, `t_font`; `g_tmap` of `GRX.INC` for translated programs), shared by both; uses `arr.inc` (descriptors, room below the arrays) and `hz_tad`, `h_ylo`, `h_yhi`, `h_lines` (`hires.inc`); asks the program for the byte `s_hst` |
+| `progs/snd.inc` (`SND.INC`) | sound (`sn_snd`, `sn_nse`, `sn_env`, `sn_sfx`, `sn_stop`, `sn_act`, `sn_note`), shared by both, on top of the player `progs/snd_inc.s`; uses `arr.inc` (`rz_desc`) and `g_sp`. `sn_on`, at the first sound, hooks the player to the IRQ and replaces the return address to the system, at the top of the stack, with `sn_bye`, which unhooks it: a program without sound carries nothing. `SOUND` and `NOISE` write a step into the buffer of their voice; held: a looping step. Tests: `son*.grx`, `e_son*.grx` (AY registers recorded by `run_com.py`, `SON=1`) |
 | `progs/fil.inc` (`FIL.INC`) | data files (`SAVE`... `FOUND`), shared by both; records in `DEF_DMA`; asks the program for its FCB (`f_fcb`), number writing (`f_fmt`, `f_nbuf`) and two messages |
 | `progs/oric.inc` (`ORIC.INC`) | base of programs translated for a bare Oric (`/O`), instead of `CPA.INC`: taking over the machine (`o_init`), interrupt (`o_irq`), keyboard (`o_kscan`), reduced BDOS (`BDOS`, `o_ftab`), console (`o_con`, `o_rdl`), copied files (`o_open`, `o_read`), return to text (`o_text`), beep (`o_snd`), end (`o_end`, `o_nmi`) |
 
@@ -994,9 +1056,9 @@ resets it to 0 (`o_tab`); `o_skipz` then only writes `bne *+5` / `jmp`. `k_incde
 `V = V + 1` and `V = V - 1`.
 
 **Copied libraries** (GRXASM): `build.sh` passes the disk's stripped copies
-(`tools/strip_inc.py`) through `tools/mark_inc.py`, which cuts the seven libraries of translated
+(`tools/strip_inc.py`) through `tools/mark_inc.py`, which cuts the eight libraries of translated
 programs into routines (from a label in column 0, outside a `.( .)` block, to the next one),
-numbers them in sequence in the order of `NAME.ASM` (GRX, ARR, FIL, SPR, ANIM, ORIC, HIRES) and
+numbers them in sequence in the order of `NAME.ASM` (GRX, ARR, FIL, SPR, ANIM, SND, ORIC, HIRES) and
 writes comment lines: `;@#NNN` (the file's first routine is NNN+1), `;@DDDEEE` before each
 routine (the routines it needs: what its instructions and data name, and the next one if it
 ends neither with `rts`, nor `jmp`, nor data; `;@*`: always kept, `g_init` and `o_init`), `;@+DDD`
@@ -1026,7 +1088,7 @@ reads then removes:
   copied with their routine.
 
 **Precompiled libraries** (`GRX.LIB`): `tools/mk_lib.py` (run by `build.sh` after
-`mark_inc.py`, in `build/src` and `build/src-en`) assembles the seven marked libraries, in
+`mark_inc.py`, in `build/src` and `build/src-en`) assembles the eight marked libraries, in
 the order and with the lines GRXASM would copy, with an assembler of ASM's subset that keeps
 for each byte the expression it comes from. The lines are grouped into fragments
 (consecutive lines of the same routine of the same library; routine 0: the lines always
@@ -1130,7 +1192,7 @@ includes `ARR.INC`, of which GRXASM copies only the useful routines.
   `GRAB`), `rect.grx` (picture, through `POINT`), `e_rect*.grx` (errors).
 
 Zero page: `$10-$5C` for GRAPHER and GRXASM, plus `$5E-$61` (GRAPHER: random seed; GRXASM:
-pointers) and `$5D` (GRXASM: `/O`), `$10-$2C` for `GRX.INC`, `$B0-$BF` for `spr.inc`, `$C0-$C7`
+pointers), `$5D` and `$62` (GRXASM: `/O`, sound), `$10-$2C` for `GRX.INC`, `$B0-$BF` for `spr.inc`, `$C0-$C7`
 for `hires.inc`, `$C8-$CF` for `arr.inc`, `$D0-$DF` for `fil.inc`, `$E0-$EF` and `$FA` for
 `oric.inc`.
 
@@ -1254,12 +1316,7 @@ interpreted it displays what the `.ref` expects (apart from the line number).
 
 - Characters animated at the 50 Hz rate (rippling water), without touching the map.
 - `HSHOW` to the dot across (sprite shifted by 0 to 5 dots, one more column).
-- **`RUN NAME [p...]`**, minimal: the program ends and starts another program by CHAIN
-  (BDOS function 47); the state goes through data files that the next phase reads back (a
-  game is saved that way anyway). The screen is lost, the next program is loaded again.
-  Syntax to be proposed before coding.
-- **Sound**: `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING(v)`, `NOTE(octave, note)`
-  (`docs/son.md` § 2.2, in French).
+- Sound with `/O`: the player hooked to the interrupt of the `ORIC.INC` base (`o_irq`).
 
 ## 17. Open questions
 

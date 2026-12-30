@@ -1,0 +1,3 @@
+DIM S$(64)
+BLOAD S$ HERO.SPR
+SFX 0 S$ 0
