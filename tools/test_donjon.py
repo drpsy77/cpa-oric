@@ -44,6 +44,7 @@ def essai(T, com, et, g, table):
     s = open(os.path.join(SRC, 'monstres.txt')).read()
     open(os.path.join(d, 'MONSTRES.TXT'), 'w', newline='').write(s.replace('\n', '\r\n'))
     e = [0] * 228
+    e[0] = 1
     e[1:5] = et, 20, 20, 3
     open(os.path.join(d, 'PARTIE.DAT'), 'wb').write(struct.pack('<228h', *e))
     env = dict(os.environ, TICKS=str((et * 7919 + g * 104729 + 77) & 65535))

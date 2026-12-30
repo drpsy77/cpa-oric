@@ -4,10 +4,11 @@
 ; E : la partie (E(0) a E(35)), puis une ligne par monstre (6 a 21) et
 ;     par objet (22 a 37) ; un seul fichier : chacun coute une seconde
 ; Donnees : docs/donjon.md
-DIM E(6,38) C$(48,32) T(6,10)
+DIM E(6,38) C$(48,32) T(7,10)
 DIM X(9) Y(9) W(9) H(9) G(9) D(9) R(9) B(9)
 BLOAD E PARTIE
-IF FOUND = 0
+IF FOUND = 0 | E(0) = 0 | E(0)>2 ; pas de partie, ou finie
+  FILL E 0
   E(1) = 1                     ; etage
   E(2) = 20                    ; vie
   E(3) = 20                    ; vie au plus

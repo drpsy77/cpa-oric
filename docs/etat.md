@@ -117,7 +117,7 @@ D'après `docs/vision.md`. Ce qui n'est pas dans cette liste attend (`docs/suite
 | Atelier créatif : dessin assisté | à spécifier |
 | GRAPHER plateforme : phases d'un jeu (`RUN`) | fait (`docs/grapher.md` § 8.2) |
 | GRAPHER plateforme : son | fait (EDSOUND, commandes de GRAPHER : `docs/grapher.md` § 8.1) |
-| GRAPHER plateforme : un jeu complet fait sur l'Oric (le rogue-like) | commencé (`docs/donjon.md`) : étages, déplacement et exploration faits |
+| GRAPHER plateforme : un jeu complet fait sur l'Oric (le rogue-like) | commencé (`docs/donjon.md`) : étages, exploration, monstres et combats faits |
 | Pont vers l'Oric de base : `.TAP` autonome | fait (`MKTAP`, `GRXASM /O`) |
 | Pont vers l'Oric de base : lire les `.TAP` (UNTAP, DIS) | fait (`docs/oric-basic.md` § 5) |
 | Extérieur : terminal et transfert par le modem du LOCI | fait (TERM, XFER) |

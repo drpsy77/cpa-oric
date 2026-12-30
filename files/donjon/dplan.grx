@@ -71,6 +71,7 @@ WHILE 1
     K = 32
   ENDIF
   IF K = 32
+    E(0) = 1
     E(16) = 1                  ; DETAGE : revenir ici
     BSAVE E PARTIE
     RUN DETAGE

@@ -2,7 +2,7 @@
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore et on descend ; ni monstres ni objets à l'écran pour l'instant.
+les explore, on combat les monstres et on descend ; pas encore d'objets à l'écran.
 
 ## 1. Programmes
 
@@ -10,7 +10,7 @@ les explore et on descend ; ni monstres ni objets à l'écran pour l'instant.
 |---|---|---|---|
 | `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE` ou `DJEU` | à écrire |
 | `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
-| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | déplacement et exploration |
+| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | exploration, monstres et combats |
 | `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | à écrire |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
@@ -61,7 +61,7 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 
 | Élément | Contenu |
 |---|---|
-| `E(0)` | 0 pas de partie, 2 étage prêt |
+| `E(0)` | 0 pas de partie, 1 étage à tirer, 2 étage prêt, 3 mort (0 ou 3 : `DETAGE` commence une partie neuve) |
 | `E(1)` | étage, 1 à 8 |
 | `E(2)`, `E(3)` | vie, vie au plus |
 | `E(4)` | force |
@@ -71,20 +71,23 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 | `E(13)`, `E(14)` | nombre de monstres, d'objets |
 | `E(15)` | tours joués |
 | `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
-| `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie |
+| `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie (0 : mort) |
+| `E(4,6+i)` | 1 : le monstre i est réveillé |
 | `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette), colonne, ligne, valeur |
 
 ## 5. Monstres : `MONSTRES.TXT`
 
 Une ligne par monstre, modifiable dans EDIT : premier étage, dernier étage, vie, attaque,
-défense, expérience. Dans l'ordre : rat, chauve-souris, gobelin, squelette, orque, zombie, loup,
+défense, expérience, allure (0 normale, 1 volette au hasard, 2 lent : un tour sur deux,
+3 rapide : deux fois par tour). Noms : `MONNOMS.TXT`, même ordre, 16 caractères au plus. Dans l'ordre : rat, chauve-souris, gobelin, squelette, orque, zombie, loup,
 spectre, troll, dragon (étage 9 : jamais tiré, `DETAGE` le place près de l'Amulette). Il faut au
 moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à régler en jouant.
 
 ## 6. `DJEU`
 
 - Écran (LORES) : ligne 0, étage, vie, or ; lignes 1 à 24, 19 × 12 tuiles de 2 × 2 caractères,
-  le héros au milieu ; ligne 25, ce qu'il y a sous les pieds ; ligne 27, les touches.
+  le héros au milieu ; ligne 25, ce qu'il fait et ce qu'il y a sous ses pieds ; ligne 26, les
+  coups reçus ; ligne 27, les touches.
 - Touches : flèches ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
 - Découverte (`VOIR`) : les huit tuiles autour du héros ; la salle entière, murs compris, dès
   sa porte. Environ 0,15 s pour une salle.
@@ -92,10 +95,31 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   `INKEY` ne garde que la dernière touche : `TOUCHE` l'interroge pendant le pas, pour ne pas
   perdre une frappe rapide (sans cela, une touche refrappée pendant la découverte d'une salle
   passait pour une touche tenue).
-- Dessins : `DTUILES.SPR` (genre 1 : roche, mur, sol, couloir, porte, escalier, dans l'ordre
-  de `TILESET`, codes 33 à 56 du jeu secondaire) et `DHEROS.SPR` (genre 0 : tourné à droite,
-  à gauche), 2 × 2 cases chacun. Provisoires, à refaire dans EDSPRITE ; leur source en texte
-  est dans `tools/donjon/` (`tools/mkspr.py`). Codes 64 à 111 : les sprites.
+- Dessins, provisoires, à refaire dans EDSPRITE (genre 1, 2 × 2 cases) ; leur source en texte
+  est dans `tools/donjon/` (`tools/mkspr.py`). `DTUILES.SPR` : roche, mur, sol, couloir,
+  porte, escalier, héros vers la droite, vers la gauche ; `DMONST.SPR` : les dix monstres, dans
+  l'ordre de `MONSTRES.TXT`.
+- Héros et monstres sont des **tuiles**, posées dans la carte le temps du `TMAP`, pas des
+  sprites : tout se dessine d'un coup, sans clignotement (un sprite est à retirer avant
+  chaque `TMAP`). Codes du jeu secondaire : 32-63 décor et héros, 64-91 les monstres de
+  l'étage (sept genres au plus, copiés un par un), 92-111 les objets à venir.
+- Ne passe plus en interprété (texte et tableaux : plus que les 13,6 Ko libres) : `DJEU.COM`.
+
+### Monstres et combats
+
+- **Vus** s'ils sont à côté du héros ou dans la même salle. Un monstre endormi qui est vu se
+  réveille deux fois sur trois à chaque tour, ou quand il est frappé.
+- **Poursuite** : dans la même salle, tout droit ; ailleurs, il suit la trace du héros
+  (`Q(48,32)` : le tour où il est passé sur chaque tuile), donc aussi dans les couloirs. La
+  trace n'est pas enregistrée.
+- **Coup du héros** : f/2 + hasard de 0 à f, moins la défense du monstre, avec
+  f = force + 2 × arme. **Coup d'un monstre** : hasard de 0 à attaque + 1, moins l'armure.
+  Zéro ou moins : raté ou paré.
+- **Niveau suivant** à 6 × niveau² points d'expérience : vie + 6, force + 1. Un point de vie
+  revient tous les 12 tours ; `ESPACE` laisse passer un tour.
+- Équilibre estimé par un modèle simple, sans objets : mort le plus souvent à l'étage 4. À
+  reprendre avec les armes, les armures et les potions.
+- Mort : `E(0)` = 3, enregistré tout de suite ; relancer `DJEU` commence une partie neuve.
 
 ## 7. Essai
 
