@@ -3,7 +3,7 @@
 ;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR, POLICE.SPR
 ;   fleches ; ESPACE : attendre ; P : potion ; E : descendre ; S : sauver et quitter
 ; Textes : { } @ ^ sont e aigu, e grave, a grave, e circonflexe ; _ E aigu ;
-;   * $ % & # : coeur, piece, potion, epee, bouclier (POLICE.SPR)
+;   * $ % & # = : coeur, piece, potion, epee, bouclier, etoile (POLICE.SPR)
 ; Donnees : docs/donjon.md
 DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
 DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14)
@@ -496,8 +496,11 @@ SUB ETAT
   Z2 = E(2)
   Z3 = E(3)
   Z5 = E(5)
+  CHAR 34 0 5                  ; trois etoiles magenta, que la ligne peut recouvrir
+  LOCATE 35 0
+  PRINT "= = ="
   LOCATE 2 0
-  PRINT "_tage " E(1) "   *" E(2) "/" E(3) "   $" E(5) "   Niveau " E(7) "   "
+  PRINT "_tage " E(1) "  *" E(2) "/" E(3) "  $" E(5) "  Niveau " E(7) " "
 ENDSUB
 
 ; SAC : la ligne du bas

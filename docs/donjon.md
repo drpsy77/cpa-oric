@@ -141,7 +141,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 
 ## 7. Titre, fin, police
 
-- **`DONJON`** : image `TITRE.HIR` (HIRES), menu sur les lignes de points 172 et 184.
+- **`DONJON`** : image `TITRE.HIR` (HIRES), vœux sur la ligne de points 166, menu sur 177 et 188.
   `ESPACE` commence ou reprend la partie, `N` en commence une autre (demande confirmation :
   celle en cours est perdue), `S` montre les scores, `Q` quitte.
 - **`DTITRE`** dessine l'image sous les yeux et l'enregistre (`GSAVE`) ; à relancer seulement
@@ -153,6 +153,10 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   caractères au plus (lettres, chiffres, espace, tiret). Puis les huit meilleurs scores, le
   nouveau en jaune. Dessins : `DFIN.SPR` (crâne, Amulette, coins de la stèle, plein, herbe),
   source `tools/donjon/dfin.txt`.
+- **Étoiles** du Nouvel An, magenta, sans texte, sur tous les écrans sauf le titre (« Bonne
+  année 2027 » en dégradé, `DONJON` après `GLOAD`) : toujours en nombre impair, espacées, 7 au
+  plus par ligne. Sept dans `DFIN` (`ETOILES`), sept puis trois dans `DETAGE` (`*` de la police du système), trois dans `DJEU`
+  (`ETAT`, en haut à droite ; la ligne d'état les recouvre si elle est trop longue).
 - **Score** : or + expérience + 100 par étage descendu + 1 000 pour l'Amulette.
 - **`HEROS.DAT`** : `H$(16,9)`, une ligne par héros (la neuvième ne sert pas) : nom (0 à 10,
   fini par 0), score (11 haut, 12 bas), étage (13), monstre qui l'a tué (14 ; 10 :
@@ -168,7 +172,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 | `^` | ê | `~` | î | `%` | potion |
 | `@` | à | `` ` `` | û | `&` | épée |
 | <code>&#124;</code> | ù | `\` | ç | `#` | bouclier |
-| `_` | É | | | `<` | case pleine |
+| `_` | É | `=` | étoile | `<` | case pleine |
 
   `OBJETS.TXT` et `MONNOMS.TXT` suivent la même règle (`{p{e courte`).
 

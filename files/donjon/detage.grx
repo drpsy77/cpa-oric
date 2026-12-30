@@ -19,6 +19,12 @@ ET = E(1)
 LORES
 LOCATE 15 12
 PRINT "ETAGE " ET
+CHAR 1 9 5                     ; etoiles magenta : 7, puis 3
+LOCATE 6 9
+PRINT "*   *   *   *   *   *   *"
+CHAR 1 15 5
+LOCATE 14 15
+PRINT "*   *   *"
 LOAD T MONSTRES
 IF FOUND = 0
   TEXT

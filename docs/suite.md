@@ -74,6 +74,10 @@ du banc à réparer d'abord).
      gêne, qui fait la suite de GRAPHER.
    - **Son** : `docs/son.md` (EDSOUND et les commandes de GRAPHER sont faits ; reste
      `GRXASM /O`, où le joueur rejoindra le socle `ORIC.INC`).
+   - **`LORES x`** (idée de Pierre, plus tard) : remplir les 1 120 cases de l'écran avec
+     l'octet x au lieu de l'attribut 16 ; `LORES` seul ne change pas. Aucun contrôle de ce que
+     x donne à l'écran : c'est l'affaire du programmeur. À trancher : `CLS` ensuite (x ou 16),
+     et `CLS x`. À faire dans GRAPHER, GRXASM et `h_lcls` (`hires.inc`).
    - Savoir si un fichier existe sans le charger (`FOUND` ne vaut qu'après `LOAD` ou
      `BLOAD`) : une fonction du genre `EXIST("NOM")`, ou une commande qui pose `FOUND`, à
      décider.

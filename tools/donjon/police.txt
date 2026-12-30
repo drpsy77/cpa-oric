@@ -1,7 +1,7 @@
 ; Police du donjon : caracteres 33 a 126, dans l ordre (TFONT ... 33).
 ; Lettres accentuees : { e aigu, } e grave, ^ e circ., @ a grave, [ a circ.,
 ; ] o circ., ~ i circ., ` u circ., | u grave, \ c cedille, _ E aigu.
-; Dessins : * coeur, $ or, % potion, & epee, # bouclier, < case pleine.
+; Dessins : = etoile, * coeur, $ or, % potion, & epee, # bouclier, < case pleine.
 ; Une fois retouche dans EDSPRITE, c est POLICE.SPR qui fait foi.
 GENRE 1
 c33 1 1
@@ -256,14 +256,14 @@ PLEI 1 1
 ######
 ######
 ######
-c61 1 1
-......
-......
-####..
-......
-####..
-......
-......
+ETOI 1 1
+..#...
+..#...
+#####.
+.###..
+.###..
+##.##.
+#...#.
 ......
 c62 1 1
 .#....

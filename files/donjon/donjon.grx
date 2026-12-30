@@ -12,6 +12,13 @@ IF FOUND
 ENDIF
 HIRES
 GLOAD TITRE
+ATTR 0 166 167 3               ; voeux : jaune, vert, cyan, magenta
+ATTR 0 168 169 2
+ATTR 0 170 171 6
+ATTR 0 172 173 5
+A$ = "=  =  Bonne ann{e 2027  =  ="
+Y = 166
+CALL ECRIT
 CALL MENU
 WHILE 1
   GET K
@@ -27,10 +34,10 @@ WHILE 1
   IF K = 78 & EC               ; N : la partie en cours sera perdue
     CALL EFFACE
     A$ = "Abandonner la partie en cours ?"
-    Y = 172
+    Y = 177
     CALL ECRIT
     A$ = "O oui    N non"
-    Y = 184
+    Y = 188
     CALL ECRIT
     K = 0
     WHILE K<>79 & K<>111 & K<>78 & K<>110
@@ -67,14 +74,14 @@ SUB MENU
   ELSE
     A$ = "ESPACE descendre dans le donjon"
   ENDIF
-  Y = 172
+  Y = 177
   CALL ECRIT
   IF EC
     A$ = "N nouvelle partie  S scores  Q fin"
   ELSE
     A$ = "S meilleurs scores    Q quitter"
   ENDIF
-  Y = 184
+  Y = 188
   CALL ECRIT
 ENDSUB
 
@@ -99,6 +106,6 @@ ENDSUB
 
 SUB EFFACE
   FILL L$ 64
-  PASTE L$(0,0) 1 172 39 8
-  PASTE L$(0,0) 1 184 39 8
+  PASTE L$(0,0) 1 177 39 8
+  PASTE L$(0,0) 1 188 39 8
 ENDSUB
