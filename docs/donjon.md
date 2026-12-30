@@ -9,10 +9,11 @@ gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
 
 | Programme | Rôle | Passe la main (`RUN`) à | État |
 |---|---|---|---|
-| `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE`, `DJEU` ou `DFIN` (scores) | fait (image provisoire) |
+| `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE`, `DJEU` ou `DFIN` (scores) | fait |
 | `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
 | `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | fait (sans les sons) |
 | `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | fait (dessins provisoires) |
+| `DTITRE` | outil : dessine l'image du titre, `TITRE.HIR` | — | fait |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
 `tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` (CP/A, `.COM`,
@@ -140,11 +141,14 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 
 ## 7. Titre, fin, police
 
-- **`DONJON`** : image `TITRE.HIZ` (HIRES), menu sur les lignes de points 172 et 184.
+- **`DONJON`** : image `TITRE.HIR` (HIRES), menu sur les lignes de points 172 et 184.
   `ESPACE` commence ou reprend la partie, `N` en commence une autre (demande confirmation :
-  celle en cours est perdue), `S` montre les scores, `Q` quitte. L'image est provisoire,
-  faite par `tools/donjon/titre.py` ; pour la remplacer, garder le nom et laisser libres les
-  lignes 164 à 199 (première colonne : encre blanche).
+  celle en cours est perdue), `S` montre les scores, `Q` quitte.
+- **`DTITRE`** dessine l'image sous les yeux et l'enregistre (`GSAVE`) ; à relancer seulement
+  quand on change le dessin (une touche pour finir). Les lettres sont des traits à la plume
+  large, décrits dans `LETTRES.TXT` : un trait par ligne, `lettre x1 y1 x2 y2` (0 D, 1 O,
+  2 N, 3 J), dans une case de 37 points sur 50. Les lignes 164 à 199 restent libres pour le
+  menu. Le grain de la pierre et les lueurs sont tirés au hasard à chaque fois.
 - **`DFIN`** : mort, une stèle où s'écrit le nom tapé ; victoire, l'Amulette. Nom de 10
   caractères au plus (lettres, chiffres, espace, tiret). Puis les huit meilleurs scores, le
   nouveau en jaune. Dessins : `DFIN.SPR` (crâne, Amulette, coins de la stèle, plein, herbe),
@@ -192,6 +196,9 @@ chaque gêne).
   caractères sont mis dans un tableau, posé par `PASTE`.
 - `&` et `|` ont le même rang, lus de gauche à droite : `A | B & C` vaut `(A | B) & C`. Mettre
   des parenthèses dès qu'ils sont mêlés.
+- Défaut trouvé et corrigé dans `GRX.INC` : un programme traduit qui faisait `GSAVE` d'un HIRES sans aucun
+  `GLOAD` écrivait `TITRE.Err`, vide, au lieu de `TITRE.HIR`
+  (`tools/grapher_tests/gsave.grx`).
 - Pas de constantes ni de noms longs : `E(8)`, `E(9)` se lisent mal.
 - Défaut trouvé et corrigé dans GRXASM : au-delà de 100 étiquettes, un zéro pouvait manquer
   dans un numéro, d'où un saut au mauvais endroit (`tools/grapher_tests/etiq.grx`).

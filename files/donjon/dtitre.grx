@@ -1,0 +1,177 @@
+; DTITRE.GRX : dessine l'image de l'ecran titre du donjon
+;   lit    LETTRES.TXT : un trait par ligne : lettre (0 D, 1 O, 2 N, 3 J),
+;          x1 y1 x2 y2, dans une case de 37 points sur 50
+;   ecrit  TITRE.HIR, que DONJON affiche
+; A lancer une fois, puis chaque fois qu'on change le dessin.
+; Lignes 164 a 199 : libres, DONJON y ecrit son menu
+DIM T(5,24) M(6)
+LOAD T LETTRES
+IF FOUND = 0
+  PRINT "LETTRES.TXT absent"
+  END
+ENDIF
+HIRES
+M(0) = 0                       ; D O N J O N
+M(1) = 1
+M(2) = 2
+M(3) = 3
+M(4) = 1
+M(5) = 2
+FOR I 0 5
+  CALL LETTRE
+NEXT
+CALL PORTE
+CALL MARCHES
+CALL YEUX
+CX = 34
+CALL TORCHE
+CX = 208
+CALL TORCHE
+CALL COULEURS
+GSAVE TITRE
+WAIT                           ; une touche : fin
+TEXT
+END
+
+; LETTRE : la lettre M(I), a la plume large : un petit trait oblique
+; repete le long de chaque trait de LETTRES.TXT
+SUB LETTRE
+  FOR J 0 23
+    IF T(0,J) = M(I)
+      XA = 14+37*I+T(1,J)
+      YA = 4+T(2,J)
+      DX = T(3,J)-T(1,J)
+      DY = T(4,J)-T(2,J)
+      N = ABS(DX)
+      IF ABS(DY)>N
+        N = ABS(DY)
+      ENDIF
+      FOR K 0 N
+        X = XA+DX*K/N
+        Y = YA+DY*K/N
+        LINE X-4 Y+3 X+4 Y-3
+        LINE X-4 Y+4 X+4 Y-2
+      NEXT
+    ENDIF
+  NEXT
+ENDSUB
+
+; PORTE : arche de centre (122,112), rayons 54 et 38, et ses montants
+SUB PORTE
+  CIRCLE 122 112 54
+  CIRCLE 122 112 38
+  PEN 0                        ; moitie du bas des cercles
+  FBOX 66 113 178 170
+  PEN 1
+  FBOX 68 112 84 163
+  FBOX 160 112 176 163
+  PAINT 122 66
+  PEN 0                        ; joints : 20, 40, 60 et 80 degres
+  FOR S -1 1 2
+    LINE 122+36*S 99 122+52*S 93
+    LINE 122+36*S 98 122+52*S 92
+    LINE 122+28*S 88 122+42*S 77
+    LINE 122+28*S 87 122+42*S 76
+    LINE 122+18*S 80 122+28*S 64
+    LINE 123+18*S 80 123+28*S 64
+    LINE 122+6*S 75 122+10*S 57
+    LINE 123+6*S 75 123+10*S 57
+  NEXT
+  FOR Y 112 151 13
+    FBOX 68 Y 176 Y+1
+  NEXT
+  REPEAT 260                   ; grain de la pierre
+    PLOT 68+RND(109) 58+RND(106)
+  NEXT
+  PEN 1
+ENDSUB
+
+; MARCHES : elles descendent dans le noir (Y et H en demi-points)
+SUB MARCHES
+  Y = 326
+  D = 36
+  H = 18
+  WHILE H>4
+    Z = (Y-H)/2+2
+    FBOX 122-D Z 122+D Z+1
+    FOR X 122-D 122+D 11-H/2
+      PLOT X Z+3
+    NEXT
+    Y = Y-H
+    D = D-5
+    H = H-3
+  NEXT
+ENDSUB
+
+; YEUX : colonne par colonne, sans la pupille
+SUB YEUX
+  FOR X 4 15
+    Y = 117-7*(X-4)/11
+    IF X<8
+      Z = 113+X
+    ELSE
+      Z = 120-(X-7)/2
+    ENDIF
+    IF X>13
+      Z = 117-7*(X-13)/2
+    ENDIF
+    IF X<>10
+      LINE 122+X Y 122+X Z
+      LINE 122-X Y 122-X Z
+    ENDIF
+  NEXT
+ENDSUB
+
+; TORCHE : en CX
+SUB TORCHE
+  LINE CX 78 CX+4 87           ; flamme
+  LINE CX+4 87 CX+8 95
+  LINE CX+8 95 CX+7 102
+  LINE CX+7 102 CX+3 106
+  LINE CX+3 106 CX-3 106
+  LINE CX-3 106 CX-7 102
+  LINE CX-7 102 CX-7 96
+  LINE CX-7 96 CX-3 91
+  LINE CX-3 91 CX 78
+  PAINT CX 92
+  PEN 0                        ; son coeur sombre
+  FOR J 0 11
+    D = J/2
+    IF J>7
+      D = 11-J
+    ENDIF
+    LINE CX-D 93+J CX+D 93+J
+  NEXT
+  PEN 1
+  FBOX CX-7 108 CX+7 111       ; le manche
+  FOR J 0 25
+    D = 5-3*J/25
+    LINE CX-D 113+J CX+D 113+J
+  NEXT
+  REPEAT 170                   ; lueur : un anneau de points
+    X = RND(39)-19             ; hors de la zone blanche de la porte
+    Y = RND(57)-28
+    D = X*X+Y*Y
+    IF D>200 & D<700 & RND(700)>D-200
+      PLOT CX+X 95+Y
+    ENDIF
+  NEXT
+ENDSUB
+
+; COULEURS : en dernier, une case d'attribut n'est plus dessinee
+SUB COULEURS
+  ATTR 0 0 25 3
+  ATTR 0 26 87 1
+  FOR Y 27 33 2                ; du jaune au rouge
+    ATTR 0 Y Y 3
+  NEXT
+  ATTR 0 88 106 3
+  ATTR 0 107 163 6
+  ATTR 0 164 199 7
+  ATTR 9 56 163 7              ; la porte, blanche
+  ATTR 31 56 87 1              ; la torche de droite
+  ATTR 31 88 106 3
+  ATTR 31 107 163 6
+  ATTR 15 108 121 1            ; les yeux
+  ATTR 25 108 121 7
+ENDSUB

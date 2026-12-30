@@ -1,5 +1,5 @@
 ; DONJON.GRX : le donjon, ecran titre
-;   lit    TITRE.HIZ, POLICE.SPR, PARTIE.DAT
+;   lit    TITRE.HIR, POLICE.SPR, PARTIE.DAT
 ;   ESPACE : jouer (ou reprendre la partie) ; N : nouvelle partie ;
 ;   S : meilleurs scores ; Q : quitter
 ; Donnees : docs/donjon.md
@@ -11,7 +11,7 @@ IF FOUND
   EC = E(0) = 1 | E(0) = 2
 ENDIF
 HIRES
-GLOAD TITRE.HIZ
+GLOAD TITRE
 CALL MENU
 WHILE 1
   GET K

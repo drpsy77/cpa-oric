@@ -977,14 +977,13 @@ g_deftype
         cmp #" "
         bne r
         ldx #2
-        ldy #2
-        lda h_lines
-        cmp #200
-        bne l
-        ldy #5
-l       lda g_timg,y
-        sta g_fcbuf+9,x
-        dey
+l       ldy h_lines             ; chaque texte par son nom : GRXASM ne
+        cpy #200                ; recopie que ce qui est nommé
+        beq h
+        lda g_timg,x
+        bne s
+h       lda g_thir,x
+s       sta g_fcbuf+9,x
         dex
         bpl l
 r       rts

@@ -96,6 +96,20 @@ du banc à réparer d'abord).
      `USBMOUNT JEU.TAP /B` (le LOCI émulé de Phosphoric ne redémarre pas en BASIC :
      signalé).
    - Décidé, pas encore fait : SPLIT et le son dans `ORIC.INC`.
+   - **Le donjon en `.TAP`**, pour un Oric seul (après la version disquette, sons compris) : un seul
+     programme, l'étage tiré par un `CALL`, l'image du titre en écran de chargement, la partie et les
+     scores en mémoire seulement ; à la fin, l'Oric redémarre. Mesures (octets) : les quatre
+     sources font 14 208 une fois compactés par GRXPACK, sous la limite de GRXASM ; leur code
+     propre, 27 064 sans le titre ; les routines communes, 6 215 en un seul exemplaire (14 035 en
+     trois). Avec tableaux et tables, environ 42 Ko sur les 44 800 octets de `$0500` à `$B3FF`,
+     si la police est chargée à sa place et les tables du HIRES omises : reste 2 à 3 Ko pour
+     le son et le socle (`ORIC.INC`), à confirmer. À faire dans `GRXASM /O` :
+     le son ; les tableaux au-dessus de `$9D60` pour un programme sans HIRES (la limite vient du
+     plan mémoire de CP/A) ; des données (dessins, tables) incluses dans le `.TAP` ; l'image
+     de chargement.
+   - **GRXASM : lire le source morceau par morceau**, au lieu de le garder entier en mémoire
+     (~16,3 Ko au plus, commentaires compris). Un `INCLUDE` dans les `.GRX` pourrait suivre
+     (`#include` n'existe que dans ASM) : partager `ECRIT` ou la lecture de la partie.
    - Plus tard : la boîte à outils appelée par `!` depuis le BASIC
      (`docs/oric-basic.md` § 6). Écartées : la traduction de GRAPHER en BASIC (§ 7),
      `CASSETTE.COM` (`docs/fausses-bonnes-idees.md`).

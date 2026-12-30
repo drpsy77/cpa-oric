@@ -1,0 +1,8 @@
+; GSAVE sans GLOAD : le type .HIR est mis (routines utiles seulement)
+DIM T$(8064)
+HIRES
+PLOT 10 10
+GSAVE TEST2
+TEXT
+BLOAD T$ TEST2.HIR
+PRINT FOUND " " T$(401)
