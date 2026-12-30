@@ -1,0 +1,75 @@
+; DPLAN.GRX : le plan entier de l'etage tire par DETAGE (mise au point)
+;   une tuile : 5 x 6 points. Heros : disque ; monstre : croix ;
+;   objet : petit carre ; Amulette : cercle ; escalier : triangle
+;   ESPACE : un autre tirage ; fleches haut et bas : etage ; Q : fin
+DIM E(6,38) C$(48,32)
+BLOAD E PARTIE
+BLOAD C$ NIVEAU
+HIRES
+FOR J 0 31
+  Y = J*6
+  FOR I 0 47
+    C = C$(I,J)
+    IF C<>160
+      X = I*5
+      IF C = 163               ; mur
+        FBOX X Y X+4 Y+5
+      ENDIF
+      IF C = 186               ; couloir
+        PLOT X+1 Y+2
+        PLOT X+3 Y+4
+      ENDIF
+      IF C = 171               ; porte
+        BOX X+1 Y+1 X+3 Y+4
+      ENDIF
+      IF C = 190               ; escalier
+        LINE X Y+5 X+4 Y+5
+        LINE X Y+5 X+2 Y
+        LINE X+4 Y+5 X+2 Y
+      ENDIF
+    ENDIF
+  NEXT
+NEXT
+FOR I 6 5+E(13)
+  X = E(1,I)*5
+  Y = E(2,I)*6
+  LINE X Y X+4 Y+4
+  LINE X Y+4 X+4 Y
+NEXT
+FOR I 22 21+E(14)
+  X = E(1,I)*5+2
+  Y = E(2,I)*6+2
+  IF E(0,I) = 5
+    CIRCLE X Y 3
+  ELSE
+    BOX X-1 Y X+1 Y+2
+  ENDIF
+NEXT
+X = E(11)*5+2
+Y = E(12)*6+2
+FBOX X-2 Y-1 X+2 Y+1
+FBOX X-1 Y-2 X+1 Y+2
+GTEXT 0 192 Etage
+GNUM 6 192 E(1)
+GTEXT 9 192 Monstres
+GNUM 18 192 E(13)
+GTEXT 22 192 ESPACE HAUT BAS Q
+WHILE 1
+  GET K
+  IF K = 81 | K = 113
+    TEXT
+    END
+  ENDIF
+  IF K = 11 & E(1)>1
+    E(1) = E(1)-1
+    K = 32
+  ENDIF
+  IF K = 10 & E(1)<8
+    E(1) = E(1)+1
+    K = 32
+  ENDIF
+  IF K = 32
+    BSAVE E PARTIE
+    RUN DETAGE
+  ENDIF
+NEXT

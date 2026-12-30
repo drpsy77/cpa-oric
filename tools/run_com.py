@@ -25,6 +25,7 @@ Variables :
                 (lda $021B) au lieu de suivre les cycles ; FINTOUCHES=n : fin au n-ième appel
                 de CONST ou CONIN du BIOS (pour comparer deux versions d'un
                 programme au même point, tools/test_grxopt.py)
+  TICKS=n       valeur de départ du compteur 50 Hz (graine de RND)
   SON=1         son : l'interruption du timer 1 est prise toutes les 20 000
                 cycles par le vecteur $0206, et les registres de l'AY écrits
                 par le VIA sont relevés ; à la fin, la suite des états
@@ -50,6 +51,8 @@ def main():
     mem[0x206:0x209] = bytes([0x4C, 0xF3, 0xFF])     # IRQ/BRK -> $FFF3 : fin
     mem[0xFFFE] = 0x06; mem[0xFFFF] = 0x02
     mem[0x210] = 2                                   # CON_CURX
+    t = int(os.environ.get('TICKS', '0'))
+    mem[0x21B] = t & 255; mem[0x21C] = (t >> 8) & 255
     lines = [l for l in os.environ.get('INPUT', '').split('|')]
     keys = [int(k) for k in os.environ.get('KEYS', '').split(',') if k]
     def setfcb(a, name):

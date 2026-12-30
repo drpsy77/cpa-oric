@@ -43,6 +43,7 @@ après `./build.sh`, `git status` montre si une image a changé.
     python3 tools/test_mou.py                            # souris du LOCI (mou_inc.s, 6502 simulé)
     python3 tools/test_snd.py                            # joueur de sons (snd_inc.s, 6502 simulé) == modèle de mksfx.py
     python3 tools/test_edsound.py                        # EDSOUND : frappes au hasard contre un modèle, écoute, fichiers
+    python3 tools/test_donjon.py [-n N] [-v]             # donjon : étages tirés dans le 6502 simulé, tous accessibles (docs/donjon.md)
     python3 tools/test_remote_code.py                    # console à distance : code pour taper, passerelle, page
     python3 tools/test_untap.py                          # UNTAP (.TAP lus), aller-retour BASIC par MKTAP
     python3 tools/test_txtascii.py                       # TXTASCII, asc_inc.s (texte en ASCII) == xfer_server.py

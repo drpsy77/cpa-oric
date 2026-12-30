@@ -1,0 +1,85 @@
+# Le donjon : rogue-like en GRAPHER
+
+Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
+`files/donjon/`. En cours d'écriture : le tirage des étages est fait.
+
+## 1. Programmes
+
+| Programme | Rôle | Passe la main (`RUN`) à | État |
+|---|---|---|---|
+| `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE` ou `DJEU` | à écrire |
+| `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (pour l'instant `DPLAN`) | fait |
+| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | à écrire |
+| `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | à écrire |
+| `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
+
+`tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` (CP/A, `.COM`,
+`.GRX`, données). `DETAGE` tire un étage et `DPLAN` l'affiche : héros en disque plein,
+monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
+un autre tirage, flèches haut et bas : un autre étage, Q : fin.
+
+Le jeu est fait pour être traduit : en interprété, `DETAGE` marche aussi, mais met une à deux
+minutes (moins de 8 s traduit, chargement et écritures compris).
+
+## 2. Règles décidées
+
+- Tour par tour ; avancer sur un monstre l'attaque.
+- 8 étages, on descend sans remonter ; la partie est gagnée en prenant l'Amulette, au
+  dernier, gardée par le dragon.
+- On ne voit que ce qu'on a exploré.
+- Une arme et une armure (la meilleure est gardée), des potions, de l'or ; l'expérience
+  augmente la vie et la force.
+- Mort définitive : la sauvegarde sert à s'arrêter et à reprendre.
+
+## 3. Étage : `NIVEAU.DAT`
+
+`C$(48,32)` : un caractère par tuile, plus 128 tant que le héros ne l'a pas vue. Un octet
+absent de la liste de `TILESET` s'affiche comme la tuile 0 : ce qui n'a pas été vu reste noir
+sans rien faire de plus.
+
+| Caractère | Tuile |
+|---|---|
+| espace | roche |
+| `#` | mur |
+| `.` | sol d'une salle |
+| `:` | couloir |
+| `+` | porte |
+| `>` | escalier |
+
+Tirage : neuf cases de 16 × 10 tuiles (3 × 3). Une promenade au hasard relie chaque case neuve à
+la précédente, donc tout est accessible ; puis chaque autre lien est ajouté une fois sur
+quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, de 4 × 3 à
+12 × 6 tuiles.
+
+## 4. Partie : `PARTIE.DAT`
+
+`E(6,38)`, entiers. Un seul fichier pour la partie, les monstres et les objets : chaque fichier
+écrit coûte plus d'une seconde.
+
+| Élément | Contenu |
+|---|---|
+| `E(0)` | 0 pas de partie, 2 étage prêt |
+| `E(1)` | étage, 1 à 8 |
+| `E(2)`, `E(3)` | vie, vie au plus |
+| `E(4)` | force |
+| `E(5)`, `E(6)`, `E(7)` | or, expérience, niveau |
+| `E(8)`, `E(9)`, `E(10)` | arme, armure, potions |
+| `E(11)`, `E(12)` | tuile du héros |
+| `E(13)`, `E(14)` | nombre de monstres, d'objets |
+| `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie |
+| `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette), colonne, ligne, valeur |
+
+## 5. Monstres : `MONSTRES.TXT`
+
+Une ligne par monstre, modifiable dans EDIT : premier étage, dernier étage, vie, attaque,
+défense, expérience. Dans l'ordre : rat, chauve-souris, gobelin, squelette, orque, zombie, loup,
+spectre, troll, dragon (étage 9 : jamais tiré, `DETAGE` le place près de l'Amulette). Il faut au
+moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à régler en jouant.
+
+## 6. Essai
+
+    python3 tools/test_donjon.py [-n N] [-v] [DETAGE.COM]
+
+Tire N étages de chaque profondeur dans le 6502 simulé et contrôle chacun : tout accessible à
+pied, nombre de salles, rien l'un sur l'autre, monstres de l'étage, escalier ou Amulette loin
+du héros. `-v` affiche les plans.
