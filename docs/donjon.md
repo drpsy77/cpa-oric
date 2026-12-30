@@ -16,7 +16,8 @@ gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
 | `DTITRE` | outil : dessine l'image du titre, `TITRE.HIR` | — | fait |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
-`tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` (CP/A, `.COM`,
+`tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk`, versionnée : à
+refaire et à commiter avec le jeu (CP/A, `.COM`,
 `.GRX`, données) ; il ne retraduit que ce qui a changé (`build/donjon/`). On joue par
 `DONJON`. `DJEU` appelle `DETAGE` s'il n'y a pas d'étage prêt. `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
 monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
