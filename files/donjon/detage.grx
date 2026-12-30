@@ -270,8 +270,8 @@ SUB PEUPLE
   FOR I 6 NM-1
     C$(E(1,I),E(2,I)) = 174
   NEXT
-  FOR I 22 NO-1
-    C$(E(1,I),E(2,I)) = 174
+  FOR I 22 NO-1                ; objets : a a e dans la carte
+    C$(E(1,I),E(2,I)) = 224+E(0,I)
   NEXT
   IF SX>0
     C$(SX,SY) = 190

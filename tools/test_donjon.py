@@ -58,7 +58,7 @@ def essai(T, com, et, g, table):
     ch = [[chr(c[y * LC + x] & 127) for x in range(LC)] for y in range(LL)]
     if any(b < 128 for b in c):
         err.append('case déjà vue')
-    if set(''.join(map(''.join, ch))) - set(' #.:+>'):
+    if set(''.join(map(''.join, ch))) - set(' #.:+>abcde'):
         err.append('case inconnue')
     if e[0] != 2 or e[1] != et:
         err.append('partie : %s' % (e[:3],))
@@ -70,14 +70,14 @@ def essai(T, com, et, g, table):
         for u, v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if not (0 <= u < LC and 0 <= v < LL):
                 err.append('bord atteint')
-            elif ch[v][u] in '.:+>' and (u, v) not in vu:
+            elif ch[v][u] in '.:+>abcde' and (u, v) not in vu:
                 vu.add((u, v))
                 pile.append((u, v))
-    libres = {(x, y) for y in range(LL) for x in range(LC) if ch[y][x] in '.:+>'}
+    libres = {(x, y) for y in range(LL) for x in range(LC) if ch[y][x] in '.:+>abcde'}
     if libres - vu:
         err.append('%d cases inaccessibles' % len(libres - vu))
     # salles : zones de sol
-    reste = {p for p in libres if ch[p[1]][p[0]] in '.>'}
+    reste = {p for p in libres if ch[p[1]][p[0]] in '.>abcde'}
     salle = {}
     ns = 0
     while reste:
@@ -101,8 +101,11 @@ def essai(T, com, et, g, table):
     esc = [(x, y) for (x, y) in libres if ch[y][x] == '>']
     if len(set(pos + esc)) != len(pos) + len(esc):
         err.append('deux choses sur une case')
-    if any(ch[y][x] != '.' for x, y in pos):
+    if any(ch[y][x] != '.' for x, y in [pos[0]] + [q[1:3] for q in mm]):
         err.append('chose hors du sol')
+    if any(ch[q[2]][q[1]] != 'abcde'[q[0] - 1] for q in oo if 1 <= q[0] <= 5) or \
+            sum(c in 'abcde' for l in ch for c in l) != no:
+        err.append('objets : la carte ne suit pas la liste')
     if len(esc) != (1 if et < 8 else 0):
         err.append('escaliers : %d' % len(esc))
     but = esc + [q[1:3] for q in oo if q[0] == 5]

@@ -1,10 +1,10 @@
-; DJEU.GRX : le donjon, un etage : exploration, monstres, combats
+; DJEU.GRX : le donjon, un etage : exploration, combats, butin
 ;   lit    PARTIE.DAT, NIVEAU.DAT (DETAGE), MONSTRES.TXT, MONNOMS.TXT,
-;          DTUILES.SPR, DMONST.SPR
-;   fleches ; ESPACE : attendre ; E : descendre ; S : sauver et quitter
+;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR
+;   fleches ; ESPACE : attendre ; P : potion ; E : descendre ; S : sauver et quitter
 ; Donnees : docs/donjon.md
 DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
-DIM D$(4,18) U$(328) M$(408) B$(48)
+DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14)
 BLOAD E PARTIE
 IF FOUND = 0 | E(0)<>2         ; pas d'etage pret : le tirer
   RUN DETAGE
@@ -12,9 +12,12 @@ ENDIF
 BLOAD C$ NIVEAU
 LOAD T MONSTRES
 LOAD N$ MONNOMS
+LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
 BLOAD U$ DTUILES.SPR
 BLOAD M$ DMONST.SPR
+BLOAD G$ DOBJETS.SPR
 MF = 5+E(13)                   ; dernier monstre (lignes 6 a MF de E)
+MO = 21+E(14)                  ; dernier objet (lignes 22 a MO)
 LORES
 CALL TUILES
 FOR L 1 24
@@ -25,8 +28,10 @@ CHAR 1 0 3
 CHAR 1 25 6
 CHAR 1 26 1
 CHAR 1 27 2
-LOCATE 2 27
-PRINT "fleches ESPACE E descendre S sauver"
+CALL SAC
+LOCATE 2 26
+ECHO "E descendre  S sauver  ESPACE attendre"
+T6 = 1
 PX = E(11)
 PY = E(12)
 HE = 64
@@ -44,7 +49,10 @@ WHILE 1
   IF K = 0
     RE = 0
   ENDIF
-  IF K>7 & K<12 | K = 32
+  IF K = 112
+    K = 80                     ; p : P
+  ENDIF
+  IF K>7 & K<12 | K = 32 | K = 80
     TU = TIMER
     CALL TOUR
     DU = 6                     ; tenue : un pas tous les 6/50 s ; apres
@@ -94,7 +102,7 @@ SUB TOUCHE
 ENDSUB
 
 ; TUILES : codes 32-63 decor et heros, 64-91 monstres de l'etage (sept
-; genres au plus), 92-111 libres (objets)
+; genres au plus), 92-111 objets
 SUB TUILES
   TFONT U$ 32 ALT
   FOR I 0 7
@@ -120,17 +128,28 @@ SUB TUILES
       N = N+4
     ENDIF
   NEXT
-  TILESET D$ 2 2 " #.:+>@&ABCDEFGHIJ"
+  TFONT G$ 92 ALT
+  FOR I 0 4
+    FOR J 0 3
+      D$(J,18+I) = 92+4*I+J
+    NEXT
+  NEXT
+  TILESET D$ 2 2 " #.:+>@&ABCDEFGHIJabcde"
   K = 0
 ENDSUB
 
 ; TOUR : le heros (touche K), puis les monstres, puis l'ecran
 SUB TOUR
-  L = 25
-  CALL LIGNE
-  L = 26
-  CALL LIGNE
-  LU = 0
+  IF T5                        ; messages du tour precedent
+    L = 25
+    CALL LIGNE
+    T5 = 0
+  ENDIF
+  IF T6
+    L = 26
+    CALL LIGNE
+    T6 = 0
+  ENDIF
   NX = PX
   NY = PY
   IF K = 8
@@ -148,6 +167,12 @@ SUB TOUR
     NY = PY-1
   ENDIF
   C = C$(NX,NY)
+  IF K = 80 & E(10) = 0
+    LOCATE 2 25
+    PRINT "Tu n'as pas de potion."
+    T5 = 1
+    C = 35
+  ENDIF
   IF C = 32 | C = 35           ; roche, mur : le tour ne compte pas
     DG = 0
     OV = NV
@@ -155,16 +180,28 @@ SUB TOUR
   ENDIF
   E(15) = E(15)+1
   CALL QUI
-  IF A
-    CALL FRAPPE
+  IF K = 80
+    CALL BOIRE
+    A = 1
   ELSE
+    IF A
+      CALL FRAPPE
+    ENDIF
+  ENDIF
+  IF A = 0
     PX = NX
     PY = NY
     Q(PX,PY) = E(15)           ; sa trace, que les monstres suivent
     CALL VOIR
     CALL LIEU
+    IF K<>32 & C$(PX,PY)>96
+      CALL RAMASSE
+    ENDIF
   ENDIF
-  CALL MONSTRES
+  DG = 0
+  IF E(0) = 2                  ; (4 : l'Amulette est prise)
+    CALL MONSTRES
+  ENDIF
   CALL TOUCHE
   IF E(15)%12 = 0 & E(2)<E(3)  ; il se remet peu a peu
     E(2) = E(2)+1
@@ -175,6 +212,63 @@ SUB TOUR
   IF E(2)<1
     CALL MORT
   ENDIF
+  IF E(0) = 4
+    CALL GAGNE
+  ENDIF
+ENDSUB
+
+; BOIRE : une potion
+SUB BOIRE
+  T5 = 1
+  F = 10+RND(11)
+  IF F>E(3)-E(2)
+    F = E(3)-E(2)
+  ENDIF
+  E(2) = E(2)+F
+  E(10) = E(10)-1
+  CALL SAC
+  LOCATE 2 25
+  PRINT "Tu bois une potion : +" F
+ENDSUB
+
+; RAMASSE : l'objet qui est sous les pieds
+SUB RAMASSE
+  T5 = 1
+  FOR I 22 MO
+    IF E(0,I)>0 & E(1,I) = PX & E(2,I) = PY
+      G = E(0,I)
+      W = E(3,I)
+      F = 1                    ; pris
+      LOCATE 2 25
+      IF G = 1
+        E(5) = E(5)+W
+        PRINT "Tu ramasses " W " pieces d'or."
+      ENDIF
+      IF G = 2
+        E(10) = E(10)+1
+        PRINT "Tu trouves une potion."
+      ENDIF
+      IF G = 3 | G = 4         ; arme E(8), armure E(9) : la meilleure
+        IF W>E(5+G)
+          E(5+G) = W
+          PRINT "Tu prends : " O$(W+7*(G = 4)) " (+" W ")"
+        ELSE
+          F = 0
+          PRINT "Tu as mieux : " O$(W+7*(G = 4)) " (+" W ")"
+        ENDIF
+      ENDIF
+      IF G = 5
+        E(0) = 4
+      ENDIF
+      IF F
+        E(0,I) = 0
+        C$(PX,PY) = 46
+        IF G>1
+          CALL SAC
+        ENDIF
+      ENDIF
+    ENDIF
+  NEXT
 ENDSUB
 
 ; QUI : A, ligne de E du monstre vivant en (NX,NY), 0 si aucun
@@ -189,8 +283,9 @@ ENDSUB
 
 ; FRAPPE : le heros frappe le monstre A
 SUB FRAPPE
+  T5 = 1
   M = E(0,A)
-  F = E(4)+2*E(8)              ; force et arme
+  F = E(4)+E(8)                ; force et arme
   F = F/2+RND(F+1)-T(4,M)
   E(4,A) = 1                   ; reveille
   LOCATE 2 25
@@ -239,6 +334,7 @@ SUB MONSTRES
     ENDIF
   NEXT
   IF NC
+    T6 = 1
     LOCATE 2 26
     IF DG = 0
       PRINT "Tu pares " N$(MA)
@@ -272,7 +368,7 @@ SUB AGIT
   DY = PY-MY
   IF ABS(DX)+ABS(DY) = 1
     IF T(6,M)<>1 | RND(3)      ; frappe ; armure : E(9)
-      F = RND(T(3,M)+2)-E(9)
+      F = RND(T(3,M)+2)-RND(E(9)+1)
       IF F>0
         DG = DG+F
       ENDIF
@@ -378,6 +474,7 @@ SUB DESSIN
       ENDIF
     ENDIF
   NEXT
+  CALL TOUCHE
   TMAP C$ PX*2-18 PY*2-12 2 1 38 24
   FOR I 6 MF
     IF S(I)
@@ -387,10 +484,24 @@ SUB DESSIN
   C$(PX,PY) = HB
 ENDSUB
 
-; ETAT : la ligne du haut ; LIGNE : efface la ligne L
+; ETAT : la ligne du haut, si elle change ; LIGNE : efface la ligne L
 SUB ETAT
+  IF E(2) = Z2 & E(3) = Z3 & E(5) = Z5
+    RETURN
+  ENDIF
+  Z2 = E(2)
+  Z3 = E(3)
+  Z5 = E(5)
   LOCATE 2 0
   PRINT "ETAGE " E(1) "  VIE " E(2) "/" E(3) "  OR " E(5) "  NIVEAU " E(7) "  "
+ENDSUB
+
+; SAC : la ligne du bas
+SUB SAC
+  L = 27
+  CALL LIGNE
+  LOCATE 2 27
+  PRINT "P potion " E(10) "  " O$(E(8)) "  " O$(7+E(9))
 ENDSUB
 
 SUB LIGNE
@@ -398,20 +509,36 @@ SUB LIGNE
   SPC 38
 ENDSUB
 
-; MORT : la partie est finie
+; MORT, GAGNE : la partie est finie
 SUB MORT
   E(0) = 3
   E(2) = 0
   CALL ETAT
-  BSAVE E PARTIE
   L = 25
   CALL LIGNE
   LOCATE 2 25
   PRINT "Tu es mort, tue par " N$(MA)
+  CALL FIN
+ENDSUB
+
+SUB GAGNE
+  L = 25
+  CALL LIGNE
+  L = 26
+  CALL LIGNE
+  LOCATE 2 25
+  PRINT "L'Amulette est a toi : victoire !"
+  LOCATE 2 26
+  PRINT "Or : " E(5) "  Tours : " E(15)
+  CALL FIN
+ENDSUB
+
+SUB FIN
   L = 27
   CALL LIGNE
   LOCATE 2 27
   PRINT "RETURN : fin"
+  BSAVE E PARTIE
   WHILE K<>13
     GET K
   NEXT
@@ -425,9 +552,11 @@ SUB LIEU
   LOCATE 2 25
   IF C = 43
     PRINT "Une porte."
+    T5 = 1
   ENDIF
   IF C = 62
     PRINT "Un escalier : E pour descendre."
+    T5 = 1
   ENDIF
 ENDSUB
 
@@ -437,7 +566,7 @@ SUB VOIR
   C = C$(PX,PY)&127
   IF RS = 0 | PX<RA | PX>RB | PY<RC | PY>RD
     RS = 0
-    IF C = 46 | C = 62
+    IF C = 46 | C>59
       XA = PX
       YA = PY
       CALL SALLE
@@ -447,7 +576,7 @@ SUB VOIR
         XA = PX+(J = 0)-(J = 1)
         YA = PY+(J = 2)-(J = 3)
         C = C$(XA,YA)&127
-        IF RS = 0 & (C = 46 | C = 62)
+        IF RS = 0 & (C = 46 | C>59)
           CALL SALLE
         ENDIF
       NEXT
@@ -464,30 +593,31 @@ SUB VOIR
 ENDSUB
 
 ; SALLE : la salle de la case (XA,YA), murs compris, dans RA RB RC RD ;
-; decouverte si elle ne l'est pas deja
+; decouverte si elle ne l'est pas deja. Sol : 46, ou plus de 59
+; (escalier 62, objets 97 a 101)
 SUB SALLE
   RS = 1
   RA = XA
   C = 46
-  WHILE C = 46 | C = 62
+  WHILE C = 46 | C>59
     RA = RA-1
     C = C$(RA,YA)&127
   NEXT
   RB = XA
   C = 46
-  WHILE C = 46 | C = 62
+  WHILE C = 46 | C>59
     RB = RB+1
     C = C$(RB,YA)&127
   NEXT
   RC = YA
   C = 46
-  WHILE C = 46 | C = 62
+  WHILE C = 46 | C>59
     RC = RC-1
     C = C$(XA,RC)&127
   NEXT
   RD = YA
   C = 46
-  WHILE C = 46 | C = 62
+  WHILE C = 46 | C>59
     RD = RD+1
     C = C$(XA,RD)&127
   NEXT

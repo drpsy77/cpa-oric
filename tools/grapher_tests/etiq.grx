@@ -1,0 +1,435 @@
+; numeros d'etiquette de GRXASM en fin d'enregistrement
+; xxxxxxxxxxxxxxxxxxxxxxx
+IF A < 0
+  B = B+1
+ENDIF
+A = A+1
+IF A < 1
+  B = B+1
+ENDIF
+A = A+1
+IF A < 2
+  B = B+1
+ENDIF
+A = A+1
+IF A < 3
+  B = B+1
+ENDIF
+A = A+1
+IF A < 4
+  B = B+1
+ENDIF
+A = A+1
+IF A < 5
+  B = B+1
+ENDIF
+A = A+1
+IF A < 6
+  B = B+1
+ENDIF
+A = A+1
+IF A < 7
+  B = B+1
+ENDIF
+A = A+1
+IF A < 8
+  B = B+1
+ENDIF
+A = A+1
+IF A < 9
+  B = B+1
+ENDIF
+A = A+1
+IF A < 10
+  B = B+1
+ENDIF
+A = A+1
+IF A < 11
+  B = B+1
+ENDIF
+A = A+1
+IF A < 12
+  B = B+1
+ENDIF
+A = A+1
+IF A < 13
+  B = B+1
+ENDIF
+A = A+1
+IF A < 14
+  B = B+1
+ENDIF
+A = A+1
+IF A < 15
+  B = B+1
+ENDIF
+A = A+1
+IF A < 16
+  B = B+1
+ENDIF
+A = A+1
+IF A < 17
+  B = B+1
+ENDIF
+A = A+1
+IF A < 18
+  B = B+1
+ENDIF
+A = A+1
+IF A < 19
+  B = B+1
+ENDIF
+A = A+1
+IF A < 20
+  B = B+1
+ENDIF
+A = A+1
+IF A < 21
+  B = B+1
+ENDIF
+A = A+1
+IF A < 22
+  B = B+1
+ENDIF
+A = A+1
+IF A < 23
+  B = B+1
+ENDIF
+A = A+1
+IF A < 24
+  B = B+1
+ENDIF
+A = A+1
+IF A < 25
+  B = B+1
+ENDIF
+A = A+1
+IF A < 26
+  B = B+1
+ENDIF
+A = A+1
+IF A < 27
+  B = B+1
+ENDIF
+A = A+1
+IF A < 28
+  B = B+1
+ENDIF
+A = A+1
+IF A < 29
+  B = B+1
+ENDIF
+A = A+1
+IF A < 30
+  B = B+1
+ENDIF
+A = A+1
+IF A < 31
+  B = B+1
+ENDIF
+A = A+1
+IF A < 32
+  B = B+1
+ENDIF
+A = A+1
+IF A < 33
+  B = B+1
+ENDIF
+A = A+1
+IF A < 34
+  B = B+1
+ENDIF
+A = A+1
+IF A < 35
+  B = B+1
+ENDIF
+A = A+1
+IF A < 36
+  B = B+1
+ENDIF
+A = A+1
+IF A < 37
+  B = B+1
+ENDIF
+A = A+1
+IF A < 38
+  B = B+1
+ENDIF
+A = A+1
+IF A < 39
+  B = B+1
+ENDIF
+A = A+1
+IF A < 40
+  B = B+1
+ENDIF
+A = A+1
+IF A < 41
+  B = B+1
+ENDIF
+A = A+1
+IF A < 42
+  B = B+1
+ENDIF
+A = A+1
+IF A < 43
+  B = B+1
+ENDIF
+A = A+1
+IF A < 44
+  B = B+1
+ENDIF
+A = A+1
+IF A < 45
+  B = B+1
+ENDIF
+A = A+1
+IF A < 46
+  B = B+1
+ENDIF
+A = A+1
+IF A < 47
+  B = B+1
+ENDIF
+A = A+1
+IF A < 48
+  B = B+1
+ENDIF
+A = A+1
+IF A < 49
+  B = B+1
+ENDIF
+A = A+1
+IF A < 50
+  B = B+1
+ENDIF
+A = A+1
+IF A < 51
+  B = B+1
+ENDIF
+A = A+1
+IF A < 52
+  B = B+1
+ENDIF
+A = A+1
+IF A < 53
+  B = B+1
+ENDIF
+A = A+1
+IF A < 54
+  B = B+1
+ENDIF
+A = A+1
+IF A < 55
+  B = B+1
+ENDIF
+A = A+1
+IF A < 56
+  B = B+1
+ENDIF
+A = A+1
+IF A < 57
+  B = B+1
+ENDIF
+A = A+1
+IF A < 58
+  B = B+1
+ENDIF
+A = A+1
+IF A < 59
+  B = B+1
+ENDIF
+A = A+1
+IF A < 60
+  B = B+1
+ENDIF
+A = A+1
+IF A < 61
+  B = B+1
+ENDIF
+A = A+1
+IF A < 62
+  B = B+1
+ENDIF
+A = A+1
+IF A < 63
+  B = B+1
+ENDIF
+A = A+1
+IF A < 64
+  B = B+1
+ENDIF
+A = A+1
+IF A < 65
+  B = B+1
+ENDIF
+A = A+1
+IF A < 66
+  B = B+1
+ENDIF
+A = A+1
+IF A < 67
+  B = B+1
+ENDIF
+A = A+1
+IF A < 68
+  B = B+1
+ENDIF
+A = A+1
+IF A < 69
+  B = B+1
+ENDIF
+A = A+1
+IF A < 70
+  B = B+1
+ENDIF
+A = A+1
+IF A < 71
+  B = B+1
+ENDIF
+A = A+1
+IF A < 72
+  B = B+1
+ENDIF
+A = A+1
+IF A < 73
+  B = B+1
+ENDIF
+A = A+1
+IF A < 74
+  B = B+1
+ENDIF
+A = A+1
+IF A < 75
+  B = B+1
+ENDIF
+A = A+1
+IF A < 76
+  B = B+1
+ENDIF
+A = A+1
+IF A < 77
+  B = B+1
+ENDIF
+A = A+1
+IF A < 78
+  B = B+1
+ENDIF
+A = A+1
+IF A < 79
+  B = B+1
+ENDIF
+A = A+1
+IF A < 80
+  B = B+1
+ENDIF
+A = A+1
+IF A < 81
+  B = B+1
+ENDIF
+A = A+1
+IF A < 82
+  B = B+1
+ENDIF
+A = A+1
+IF A < 83
+  B = B+1
+ENDIF
+A = A+1
+IF A < 84
+  B = B+1
+ENDIF
+A = A+1
+IF A < 85
+  B = B+1
+ENDIF
+A = A+1
+IF A < 86
+  B = B+1
+ENDIF
+A = A+1
+IF A < 87
+  B = B+1
+ENDIF
+A = A+1
+IF A < 88
+  B = B+1
+ENDIF
+A = A+1
+IF A < 89
+  B = B+1
+ENDIF
+A = A+1
+IF A < 90
+  B = B+1
+ENDIF
+A = A+1
+IF A < 91
+  B = B+1
+ENDIF
+A = A+1
+IF A < 92
+  B = B+1
+ENDIF
+A = A+1
+IF A < 93
+  B = B+1
+ENDIF
+A = A+1
+IF A < 94
+  B = B+1
+ENDIF
+A = A+1
+IF A < 95
+  B = B+1
+ENDIF
+A = A+1
+IF A < 96
+  B = B+1
+ENDIF
+A = A+1
+IF A < 97
+  B = B+1
+ENDIF
+A = A+1
+IF A < 98
+  B = B+1
+ENDIF
+A = A+1
+IF A < 99
+  B = B+1
+ENDIF
+A = A+1
+IF A < 100
+  B = B+1
+ENDIF
+A = A+1
+IF A < 101
+  B = B+1
+ENDIF
+A = A+1
+IF A < 102
+  B = B+1
+ENDIF
+A = A+1
+IF A < 103
+  B = B+1
+ENDIF
+A = A+1
+IF A < 104
+  B = B+1
+ENDIF
+A = A+1
+IF A < 105
+  B = B+1
+ENDIF
+A = A+1
+IF A < 106
+  B = B+1
+ENDIF
+A = A+1
+IF A < 107
+  B = B+1
+ENDIF
+A = A+1
+PRINT B " " A

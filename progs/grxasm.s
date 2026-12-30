@@ -503,8 +503,8 @@ dn      pla
         beq nx
         tya
 show    ora #"0"
+        sta gd                  ; (avant oc : A perdu si l'enregistrement est plein)
         jsr oc
-        sta gd
 nx      inx
         cpx #4
         bne dig

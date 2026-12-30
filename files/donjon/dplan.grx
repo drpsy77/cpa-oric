@@ -9,7 +9,7 @@ HIRES
 FOR J 0 31
   Y = J*6
   FOR I 0 47
-    C = C$(I,J)
+    C = C$(I,J)|128            ; vue ou non
     IF C<>160
       X = I*5
       IF C = 163               ; mur

@@ -2,7 +2,8 @@
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore, on combat les monstres et on descend ; pas encore d'objets à l'écran.
+les explore, on combat, on ramasse le butin, on descend et on
+gagne ; restent l'écran titre, la fin et les sons.
 
 ## 1. Programmes
 
@@ -10,7 +11,7 @@ les explore, on combat les monstres et on descend ; pas encore d'objets à l'éc
 |---|---|---|---|
 | `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE` ou `DJEU` | à écrire |
 | `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
-| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | exploration, monstres et combats |
+| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | fait (sans les sons ; fin de partie provisoire, avant `DFIN`) |
 | `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | à écrire |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
@@ -48,6 +49,7 @@ sans rien faire de plus.
 | `:` | couloir |
 | `+` | porte |
 | `>` | escalier |
+| `a` à `e` | objet posé sur le sol : or, potion, arme, armure, Amulette |
 
 Tirage : neuf cases de 16 × 10 tuiles (3 × 3). Une promenade au hasard relie chaque case neuve à
 la précédente, donc tout est accessible ; puis chaque autre lien est ajouté une fois sur
@@ -61,19 +63,19 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 
 | Élément | Contenu |
 |---|---|
-| `E(0)` | 0 pas de partie, 1 étage à tirer, 2 étage prêt, 3 mort (0 ou 3 : `DETAGE` commence une partie neuve) |
+| `E(0)` | 0 pas de partie, 1 étage à tirer, 2 étage prêt, 3 mort, 4 gagné (0, 3 ou 4 : `DETAGE` commence une partie neuve) |
 | `E(1)` | étage, 1 à 8 |
 | `E(2)`, `E(3)` | vie, vie au plus |
 | `E(4)` | force |
 | `E(5)`, `E(6)`, `E(7)` | or, expérience, niveau |
-| `E(8)`, `E(9)`, `E(10)` | arme, armure, potions |
+| `E(8)`, `E(9)`, `E(10)` | valeur de l'arme, de l'armure (0 à 6), nombre de potions |
 | `E(11)`, `E(12)` | tuile du héros |
 | `E(13)`, `E(14)` | nombre de monstres, d'objets |
 | `E(15)` | tours joués |
 | `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
 | `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie (0 : mort) |
 | `E(4,6+i)` | 1 : le monstre i est réveillé |
-| `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette), colonne, ligne, valeur |
+| `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette ; 0 ramassé), colonne, ligne, valeur |
 
 ## 5. Monstres : `MONSTRES.TXT`
 
@@ -87,8 +89,9 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 
 - Écran (LORES) : ligne 0, étage, vie, or ; lignes 1 à 24, 19 × 12 tuiles de 2 × 2 caractères,
   le héros au milieu ; ligne 25, ce qu'il fait et ce qu'il y a sous ses pieds ; ligne 26, les
-  coups reçus ; ligne 27, les touches.
-- Touches : flèches ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
+  coups reçus ; ligne 27, les potions, l'arme
+  et l'armure.
+- Touches : flèches ; `ESPACE` attend un tour ; `P` boit une potion ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
 - Découverte (`VOIR`) : les huit tuiles autour du héros ; la salle entière, murs compris, dès
   sa porte. Environ 0,15 s pour une salle.
 - Rythme : un appui, un pas ; touche tenue, un pas tous les 6/50 s après un délai de 14/50 s.
@@ -98,11 +101,11 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - Dessins, provisoires, à refaire dans EDSPRITE (genre 1, 2 × 2 cases) ; leur source en texte
   est dans `tools/donjon/` (`tools/mkspr.py`). `DTUILES.SPR` : roche, mur, sol, couloir,
   porte, escalier, héros vers la droite, vers la gauche ; `DMONST.SPR` : les dix monstres, dans
-  l'ordre de `MONSTRES.TXT`.
+  l'ordre de `MONSTRES.TXT` ; `DOBJETS.SPR` : or, potion, arme, armure, Amulette.
 - Héros et monstres sont des **tuiles**, posées dans la carte le temps du `TMAP`, pas des
   sprites : tout se dessine d'un coup, sans clignotement (un sprite est à retirer avant
   chaque `TMAP`). Codes du jeu secondaire : 32-63 décor et héros, 64-91 les monstres de
-  l'étage (sept genres au plus, copiés un par un), 92-111 les objets à venir.
+  l'étage (sept genres au plus, copiés un par un), 92-111 les objets.
 - Ne passe plus en interprété (texte et tableaux : plus que les 13,6 Ko libres) : `DJEU.COM`.
 
 ### Monstres et combats
@@ -113,13 +116,26 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   (`Q(48,32)` : le tour où il est passé sur chaque tuile), donc aussi dans les couloirs. La
   trace n'est pas enregistrée.
 - **Coup du héros** : f/2 + hasard de 0 à f, moins la défense du monstre, avec
-  f = force + 2 × arme. **Coup d'un monstre** : hasard de 0 à attaque + 1, moins l'armure.
+  f = force + arme. **Coup d'un monstre** : hasard de 0 à attaque + 1, moins un hasard de 0 à
+  l'armure.
   Zéro ou moins : raté ou paré.
 - **Niveau suivant** à 6 × niveau² points d'expérience : vie + 6, force + 1. Un point de vie
   revient tous les 12 tours ; `ESPACE` laisse passer un tour.
-- Équilibre estimé par un modèle simple, sans objets : mort le plus souvent à l'étage 4. À
-  reprendre avec les armes, les armures et les potions.
+- Équilibre estimé par un modèle simple (`tools/donjon/equilibre.py`) : sans objets, mort vers
+  l'étage 3 ; avec, environ deux parties gagnées sur trois pour un joueur qui ne fait aucune
+  faute. À régler en jouant.
 - Mort : `E(0)` = 3, enregistré tout de suite ; relancer `DJEU` commence une partie neuve.
+
+### Objets
+
+- Un objet est dans la carte (`a` à `e`) : il s'affiche dès que sa case a été vue, sans rien
+  coûter à chaque tour. On le ramasse en marchant dessus.
+- Arme et armure : prises si elles valent mieux que celle du héros, laissées sinon. Leur
+  valeur (1 à 6) croît avec l'étage. Noms : `OBJETS.TXT`, 7 armes puis 7 armures, 12 caractères
+  au plus ; les premières (`poignard`, `tunique`) sont celles du départ.
+- Potion : 10 à 20 points de vie, sans dépasser le maximum ; la boire prend un tour.
+- L'or ne sert qu'au score.
+- L'Amulette : `E(0)` = 4, partie gagnée, tout de suite (les monstres ne jouent plus).
 
 ## 7. Essai
 
@@ -128,3 +144,19 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 Tire N étages de chaque profondeur dans le 6502 simulé et contrôle chacun : tout accessible à
 pied, nombre de salles, rien l'un sur l'autre, monstres de l'étage, escalier ou Amulette loin
 du héros. `-v` affiche les plans.
+
+## 8. Ce que le jeu a appris sur GRAPHER
+
+À reprendre dans `docs/suite.md` quand le jeu sera fini (méthode : écrire avec l'existant, noter
+chaque gêne).
+
+- `INKEY` ne rend que la dernière touche : deux frappes pendant un calcul long n'en font
+  qu'une. Il manque une lecture touche par touche qui n'attende pas.
+- Un sprite est à retirer avant chaque `TMAP` : il clignote. Contourné par des tuiles posées
+  dans la carte le temps du dessin.
+- `TFONT` copie un fichier entier : choisir quelques tuiles demande de reconstruire un `.SPR` en
+  mémoire (`TUILES` de `DJEU`).
+- Pas de constantes ni de noms longs : `E(8)`, `E(9)` se lisent mal.
+- Défaut trouvé et corrigé dans GRXASM : au-delà de 100 étiquettes, un zéro pouvait manquer
+  dans un numéro, d'où un saut au mauvais endroit (`tools/grapher_tests/etiq.grx`).
+- Traduire `DJEU` (12 Ko) dans le 6502 simulé prend environ 5 minutes sur le Pi.
