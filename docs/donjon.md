@@ -97,7 +97,13 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - Touches : flèches ; `ESPACE` attend un tour ; `P` boit une potion ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
 - Découverte (`VOIR`) : les huit tuiles autour du héros ; la salle entière, murs compris, dès
   sa porte. Environ 0,15 s pour une salle.
-- Rythme : un appui, un pas ; touche tenue, un pas tous les 6/50 s après un délai de 14/50 s.
+- Rythme : un appui, un pas ; touche tenue, un pas tous les 7/50 s (140 ms) après un délai de
+  10/50 s, sans délai si on change de flèche sans lâcher ; 20/50 s quand un monstre paraît ou
+  frappe. Un tour dure 70 ms sans monstre, 85 avec neuf endormis, 155 avec neuf réveillés
+  (6502 simulé ; avant : 85, 147, 310).
+- Les monstres vivants sont toujours dans les premières lignes (6 à `MF`) : `RETIRE` met le
+  dernier à la place du mort. `P$(48,32)` dit quel monstre est sur chaque tuile ; `X$`, `Y$`
+  doublent leur place en octets, plus vite lus que `E`.
   `INKEY` ne garde que la dernière touche : `TOUCHE` l'interroge pendant le pas, pour ne pas
   perdre une frappe rapide (sans cela, une touche refrappée pendant la découverte d'une salle
   passait pour une touche tenue).
@@ -136,7 +142,8 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - Arme et armure : prises si elles valent mieux que celle du héros, laissées sinon. Leur
   valeur (1 à 6) croît avec l'étage. Noms : `OBJETS.TXT`, 7 armes puis 7 armures, 12 caractères
   au plus ; les premières (`poignard`, `tunique`) sont celles du départ.
-- Potion : 10 à 20 points de vie, sans dépasser le maximum ; la boire prend un tour.
+- Potion : 10 à 20 points de vie, sans dépasser le maximum ; la boire prend un tour ;
+  une par appui, et aucune si la vie est au maximum.
 - L'or ne sert qu'au score.
 - L'Amulette : `E(0)` = 4, partie gagnée, tout de suite (les monstres ne jouent plus).
 
