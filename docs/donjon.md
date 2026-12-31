@@ -18,8 +18,8 @@ gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
 
 `tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk`, versionnée : à
 refaire et à commiter avec le jeu (CP/A, `.COM`,
-`.GRX`, données) ; il ne retraduit que ce qui a changé (`build/donjon/`). On joue par
-`DONJON`. `DJEU` appelle `DETAGE` s'il n'y a pas d'étage prêt. `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
+`.GRX`, données) ; il ne retraduit que ce qui a changé (`build/donjon/`). `AUTO.BAT`
+lance le jeu au démarrage ; après `Q`, `DONJON` le relance. `DJEU` appelle `DETAGE` s'il n'y a pas d'étage prêt. `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
 monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
 un autre tirage, flèches haut et bas : un autre étage (la partie en cours est remplacée),
 Q : fin.
@@ -144,7 +144,9 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 
 - **`DONJON`** : image `TITRE.HIR` (HIRES), vœux sur la ligne de points 166, menu sur 177 et 188.
   `ESPACE` commence ou reprend la partie, `N` en commence une autre (demande confirmation :
-  celle en cours est perdue), `S` montre les scores, `Q` quitte.
+  celle en cours est perdue), `C` montre les commandes et les règles (page d'office au tout
+  premier lancement, sans `PARTIE.DAT` ; à tenir à jour avec `DJEU`), `S` montre les scores,
+  `Q` quitte.
 - **`DTITRE`** dessine l'image sous les yeux et l'enregistre (`GSAVE`) ; à relancer seulement
   quand on change le dessin (une touche pour finir). Les lettres sont des traits à la plume
   large, décrits dans `LETTRES.TXT` : un trait par ligne, `lettre x1 y1 x2 y2` (0 D, 1 O,
