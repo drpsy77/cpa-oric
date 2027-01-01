@@ -119,7 +119,7 @@ SUB AIDE
   LOCATE 2 10
   PRINT "E"
   LOCATE 12 10
-  PRINT "descendre, sur l'escalier"
+  PRINT "monter, sur l'escalier"
   LOCATE 2 11
   PRINT "S"
   LOCATE 12 11

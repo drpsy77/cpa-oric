@@ -102,7 +102,7 @@ SUB GLOIRE
   CHAR 1 17 7
   CHAR 1 15 7
   LOCATE 9 15
-  PRINT "a remont{ l'Amulette du"
+  PRINT "a rapport{ l'Amulette du"
   LOCATE 9 17
   PRINT "donjon en " E(15) " tours."
   YN = 12

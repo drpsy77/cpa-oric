@@ -86,7 +86,7 @@ SUB PORTE
   PEN 1
 ENDSUB
 
-; MARCHES : elles descendent dans le noir (Y et H en demi-points)
+; MARCHES : elles montent dans le noir (Y et H en demi-points)
 SUB MARCHES
   Y = 326
   D = 36

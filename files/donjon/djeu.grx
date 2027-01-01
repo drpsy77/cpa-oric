@@ -1,11 +1,11 @@
 ; DJEU.GRX : le donjon, un etage : exploration, combats, butin
 ;   lit    PARTIE.DAT, NIVEAU.DAT (DETAGE), MONSTRES.TXT, MONNOMS.TXT,
 ;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR, POLICE.SPR, DSONS.SFX
-;   fleches ; ESPACE : attendre ; P : potion ; E : descendre ; S : sauver et quitter
+;   fleches ; ESPACE : attendre ; P : potion ; E : monter ; S : sauver et quitter
 ; Textes : { } @ ^ sont e aigu, e grave, a grave, e circonflexe ; _ E aigu ;
 ;   * $ % & # = : coeur, piece, potion, epee, bouclier, etoile (POLICE.SPR)
 ;   sons (rang dans DSONS.SFX) : 0 pas, 1 coup manque, 2 monstre touche,
-;   3 blesse, 4 objet pris, 5 potion bue, 6 porte, 7 escalier, 8 mort, 9 fond.
+;   3 blesse, 4 objet pris, 5 potion bue, 6 porte, 7 escalier, 8 mort.
 ;   Voix : 0 pas et coups, 1 le reste, 2 fond. Silence avant chaque ecriture
 ; Donnees : docs/donjon.md
 DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
@@ -50,7 +50,7 @@ CHAR 1 26 1
 CHAR 1 27 2
 CALL SAC
 LOCATE 2 26
-ECHO "E descendre  S sauver  ESPACE attendre"
+ECHO "E monter  S sauver  ESPACE attendre"
 T6 = 1
 PX = E(11)
 PY = E(12)
@@ -62,7 +62,6 @@ CALL VOIR
 CALL DESSIN
 CALL ETAT
 CALL LIEU
-SFX 2 Z$ 9                     ; le fond, en boucle
 WHILE 1
   K = AP                       ; touche frappee pendant le tour
   IF K = 0
@@ -689,7 +688,7 @@ SUB LIEU
     T5 = 1
   ENDIF
   IF C = 62
-    PRINT "Un escalier : E pour descendre."
+    PRINT "Un escalier : E pour monter."
     T5 = 1
   ENDIF
 ENDSUB

@@ -2,7 +2,7 @@
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore, on combat, on ramasse le butin, on passe chez le marchand, on descend, on
+les explore, on combat, on ramasse le butin, on passe chez le marchand, on monte, on
 gagne ou on meurt, et les meilleurs scores sont gardés, avec les sons.
 
 ## 1. Programmes
@@ -31,7 +31,7 @@ minutes (moins de 8 s traduit, chargement et écritures compris).
 ## 2. Règles décidées
 
 - Tour par tour ; avancer sur un monstre l'attaque.
-- 8 étages, on descend sans remonter ; la partie est gagnée en prenant l'Amulette, au
+- 8 étages, on monte sans redescendre ; la partie est gagnée en prenant l'Amulette, au
   dernier, gardée par le dragon.
 - On ne voit que ce qu'on a exploré.
 - Une arme et une armure (la meilleure est gardée), des potions, de l'or ; l'expérience
@@ -98,7 +98,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   le héros au milieu ; ligne 25, ce qu'il fait et ce qu'il y a sous ses pieds ; ligne 26, les
   coups reçus ; ligne 27, les potions, l'arme
   et l'armure.
-- Touches : flèches ; `ESPACE` attend un tour ; `P` boit une potion ; `E` descend, sur l'escalier ; `S` enregistre et quitte.
+- Touches : flèches ; `ESPACE` attend un tour ; `P` boit une potion ; `E` monte, sur l'escalier ; `S` enregistre et quitte.
 - Découverte (`VOIR`) : les huit tuiles autour du héros ; la salle entière, murs compris, dès
   sa porte. Environ 0,15 s pour une salle.
 - Rythme : un appui, un pas ; touche tenue, un pas tous les 7/50 s (140 ms) après un délai de
@@ -157,7 +157,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 - Potion : 10 à 20 points de vie, sans dépasser le maximum ; la boire prend un tour ;
   une par appui, et aucune si la vie est au maximum.
 - **Marchand** (`DMARCH`), à chaque escalier : `P` potion, 20 + 5 par étage fini ; `A` arme,
-  `R` armure, un cran au-dessus de celle du héros, 25 × leur valeur ; `ESPACE` descend. L'or dépensé
+  `R` armure, un cran au-dessus de celle du héros, 25 × leur valeur ; `ESPACE` monte. L'or dépensé
   ne compte plus dans le score. `PARTIE.DAT` n'est écrit que s'il y a eu un achat ; machine
   éteinte chez lui : la partie reprend à l'étage suivant, sans marchand.
 - L'Amulette : `E(0)` = 4, partie gagnée, tout de suite (les monstres ne jouent plus).
@@ -176,9 +176,8 @@ les appelle par leur **rang** : on peut les modifier et les renommer, pas les d�
 | 4 | `OR` | objet pris (or, potion, arme, armure, Amulette) ; achat chez le marchand | 1 |
 | 5 | `POTI` | potion bue | 1 |
 | 6 | `PORT` | passage d'une porte (à la place du pas) | 1 |
-| 7 | `ESCA` | descente | 1 |
+| 7 | `ESCA` | montée à l'étage suivant | 1 |
 | 8 | `MORT` | mort | 1 |
-| 9 | `GOUT` | fond, en boucle, dans `DJEU` | 2 |
 
 - Deux voix pour le héros : le coup donné et le coup reçu s'entendent ensemble, et un pas ne
   coupe pas un son plus long. L'AY n'a qu'un bruit pour les trois voix : pas et porte ne se
@@ -186,9 +185,9 @@ les appelle par leur **rang** : on peut les modifier et les renommer, pas les d�
 - Avant chaque écriture, `SILENCE` attend la fin du son de la voix 1, puis coupe tout (une note
   serait tenue pendant l'accès au disque) : un son 7 ou 8 plus long retarde d'autant la suite,
   et **les sons 3 à 8 ne doivent pas être en boucle** (le jeu attendrait sans fin).
-- Tableau de 1 024 octets : avec dix sons, 107 pas en tout. Un fichier plus long serait coupé.
+- Tableau de 1 024 octets : avec neuf sons, 109 pas en tout. Un fichier plus long serait coupé.
   Sans `DSONS.SFX`, ou console à distance active, le jeu est muet. Première version : la copie de
-  `DUN.SFX`.
+  `DUN.SFX`, sans les gouttes d'eau : pas de fond sonore (la voix 2 est libre).
 
 ## 7. Titre, fin, police
 
@@ -210,7 +209,7 @@ les appelle par leur **rang** : on peut les modifier et les renommer, pas les d�
   année 2027 » en dégradé, `DONJON` après `GLOAD`) : toujours en nombre impair, espacées, 7 au
   plus par ligne. Sept dans `DFIN` (`ETOILES`), sept puis trois dans `DETAGE` (`*` de la police du système), trois dans `DJEU`
   (`ETAT`, en haut à droite ; la ligne d'état les recouvre si elle est trop longue).
-- **Score** : or + expérience + 100 par étage descendu + 1 000 pour l'Amulette.
+- **Score** : or + expérience + 100 par étage monté + 1 000 pour l'Amulette.
 - **`HEROS.DAT`** : `H$(16,9)`, une ligne par héros (la neuvième ne sert pas) : nom (0 à 10,
   fini par 0), score (11 haut, 12 bas), étage (13), monstre qui l'a tué (14 ; 10 :
   Amulette). Le fichier est écrit avant `E(0)` = 0 : une partie n'est comptée qu'une fois.

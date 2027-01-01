@@ -1,8 +1,8 @@
 ; DMARCH.GRX : le donjon, le marchand, dans l'escalier entre deux etages
-;   lit    PARTIE.DAT (E(1) : l'etage ou l'on descend), OBJETS.TXT, POLICE.SPR,
+;   lit    PARTIE.DAT (E(1) : l'etage ou l'on monte), OBJETS.TXT, POLICE.SPR,
 ;          DSONS.SFX (son 4 : achat)
 ;   ecrit  PARTIE.DAT (si quelque chose est achete), puis RUN DETAGE
-;   P : potion ; A : arme ; R : armure ; ESPACE : descendre
+;   P : potion ; A : arme ; R : armure ; ESPACE : monter
 ; Prix : potion, 20 + 5 par etage fini ; arme, armure : 25 x leur valeur
 ; Donnees : docs/donjon.md
 DIM E(6,38) O$(12,14) P$(1512) Z$(1024)
@@ -29,8 +29,8 @@ NEXT
 CHAR 1 8 3
 CHAR 1 19 1
 CHAR 1 25 2
-LOCATE 9 25
-PRINT "ESPACE descendre @ l'{tage " E(1)
+LOCATE 10 25
+PRINT "ESPACE monter @ l'{tage " E(1)
 CH = 0                         ; 1 : quelque chose est achete
 CALL ETAL
 K = 0
