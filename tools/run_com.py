@@ -7,6 +7,8 @@ Variables :
   KEYS=27,65    touches rendues par CONST et CONIN du BIOS, dans l'ordre
                 (ensuite : CONST 0, CONIN 13)
                 (MENUBAR du BIOS : accepté, sans effet ; LOGO.COM tourne)
+  TENUE=1       après chaque CONIN, CONST rend 0 une fois : un INKEY de GRAPHER
+                (qui vide le tampon) ne prend qu'une touche de KEYS
   Fonction 115 : une image SPLIT (240 x 128, $A000) est tenue en mémoire
                 (CLS, MODE, PEN, PLOT, LINE, BOX, FBOX ; le reste ignoré) :
                 à lire dans DUMP
@@ -141,6 +143,7 @@ def main():
     horloge = os.environ.get('HORLOGE', '1') != '0'
     fintouches = int(os.environ.get('FINTOUCHES', '0'))
     ntouches = 0
+    tenue, creux = bool(os.environ.get('TENUE')), False
     while True:
         if m.processorCycles >= nexttick:
             nexttick += 20000
@@ -177,8 +180,12 @@ def main():
             if pc == 0xC00C: out.append(chr(a))
             elif pc == 0xC02D: pass             # MENUBAR : rien
             elif pc in (0xC006, 0xC009):       # CONST, CONIN : drapeaux N et Z
-                if pc == 0xC006: m.a = 0xFF if keys else 0  # comme le BIOS
-                else: m.a = keys.pop(0) if keys else 13
+                if pc == 0xC006:                # comme le BIOS
+                    m.a = 0xFF if keys and not creux else 0
+                    creux = False
+                else:
+                    m.a = keys.pop(0) if keys else 13
+                    creux = tenue
                 m.p = (m.p & ~0x82) | (0x80 if m.a & 0x80 else 0) | (0 if m.a else 0x02)
             else:
                 x = m.x; adr = a | (m.y << 8); m.a = 0

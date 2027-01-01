@@ -8,27 +8,27 @@
 ;   3 blesse, 4 objet pris, 5 potion bue, 6 porte, 7 escalier, 8 mort.
 ;   Voix : 0 pas et coups, 1 le reste, 2 fond. Silence avant chaque ecriture
 ; Donnees : docs/donjon.md
-DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
-DIM X$(38) Y$(38) P$(48,32)    ; monstres : colonne, ligne ; P$, qui est sur la tuile
-DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14) Z$(1024)
+DIM E(6,47) C$(48,32) T(7,10) N$(16,10) S(22)
+DIM X$(38) Y$(38) P$(48,32)    ; monstres : colonne, ligne
+; P$ : bits 0 a 4, le monstre qui est sur la tuile (ligne de E, 0 : aucun) ;
+;   bits 5 a 7, par ou le heros en est sorti la derniere fois (0 : jamais
+;   passe, 32 gauche, 64 droite, 96 bas, 128 haut) : la trace a suivre
+DIM D$(4,23) B$(48) O$(12,14) Z$(1024)
 BLOAD E PARTIE
-IF FOUND = 0 | E(0)<>2         ; pas d'etage pret : le tirer
+IF FOUND = 0 | E(0)<>2 | E(20)<>2 ; pas d'etage pret, ou sans ses salles
   RUN DETAGE
 ENDIF
-BLOAD C$ POLICE.SPR           ; C$ sert de tampon, avant la carte
 LORES
+BLOAD C$ POLICE.SPR           ; C$ sert de tampon, avant la carte
 TFONT C$ 33
-BLOAD C$ NIVEAU
 LOAD T MONSTRES
 LOAD N$ MONNOMS
 LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
-BLOAD U$ DTUILES.SPR
-BLOAD M$ DMONST.SPR
-BLOAD G$ DOBJETS.SPR
 BLOAD Z$ DSONS.SFX              ; absent : jeu muet
 MF = 5+E(13)                   ; dernier monstre (lignes 6 a MF de E)
 MO = 21+E(14)                  ; dernier objet (lignes 22 a MO)
 CALL TUILES
+BLOAD C$ NIVEAU
 FILL P$ 0
 FOR I2 MF 6 -1                 ; les vivants d'abord, de 6 a MF
   A = I2
@@ -56,7 +56,6 @@ PX = E(11)
 PY = E(12)
 XE = PX                        ; par ou arrivent les rodeurs
 YE = PY
-Q(PX,PY) = E(15)               ; le debut de la trace
 HE = 64
 CALL VOIR
 CALL DESSIN
@@ -134,16 +133,18 @@ SUB TOUCHE
 ENDSUB
 
 ; TUILES : codes 32-63 decor et heros, 64-91 monstres de l'etage (sept
-; genres au plus), 92-111 objets
+; genres au plus), 92-111 objets. C$ sert de tampon pour les dessins
 SUB TUILES
-  TFONT U$ 32 ALT
+  BLOAD C$ DTUILES.SPR
+  TFONT C$ 32 ALT
   FOR I 0 7
     FOR J 0 3
       D$(J,I) = 32+4*I+J
     NEXT
   NEXT
+  BLOAD C$ DMONST.SPR
   FOR I 0 7                    ; B$ : un .SPR d'une seule tuile
-    B$(I) = M$(I)
+    B$(I) = C$(I,0)
   NEXT
   B$(4) = 1
   N = 64
@@ -151,7 +152,8 @@ SUB TUILES
     K = E(0,I)
     IF D$(0,8+K) = 0 & N<92
       FOR J 0 39
-        B$(8+J) = M$(8+40*K+J)
+        W = 8+40*K+J
+        B$(8+J) = C$(W%48,W/48)
       NEXT
       TFONT B$ N ALT
       FOR J 0 3
@@ -160,7 +162,8 @@ SUB TUILES
       N = N+4
     ENDIF
   NEXT
-  TFONT G$ 92 ALT
+  BLOAD C$ DOBJETS.SPR
+  TFONT C$ 92 ALT
   FOR I 0 4
     FOR J 0 3
       D$(J,18+I) = 92+4*I+J
@@ -186,17 +189,21 @@ SUB TOUR
   NY = PY
   IF K = 8
     NX = PX-1
+    DS = 32                    ; sens, pour la trace
     HE = 38
   ENDIF
   IF K = 9
     NX = PX+1
+    DS = 64
     HE = 64
   ENDIF
   IF K = 10
     NY = PY+1
+    DS = 96
   ENDIF
   IF K = 11
     NY = PY-1
+    DS = 128
   ENDIF
   C = C$(NX,NY)
   IF K = 80 & E(10) = 0
@@ -227,6 +234,9 @@ SUB TOUR
     ENDIF
   ENDIF
   IF A = 0
+    IF K<>32                   ; sa trace, que les monstres suivent
+      P$(PX,PY) = DS          ; (pas de monstre sur sa case)
+    ENDIF
     PX = NX
     PY = NY
     IF K<>32
@@ -236,7 +246,6 @@ SUB TOUR
         SFX 0 Z$ 0
       ENDIF
     ENDIF
-    Q(PX,PY) = E(15)           ; sa trace, que les monstres suivent
     CALL VOIR
     CALL LIEU
     IF K<>32 & C$(PX,PY)>96
@@ -321,19 +330,19 @@ ENDSUB
 
 ; QUI : A, ligne de E du monstre vivant en (NX,NY), 0 si aucun
 SUB QUI
-  A = P$(NX,NY)
+  A = P$(NX,NY)&31
 ENDSUB
 
 ; RETIRE : le monstre A est mort ; le dernier prend sa ligne
 SUB RETIRE
-  P$(X$(A),Y$(A)) = 0
+  P$(X$(A),Y$(A)) = P$(X$(A),Y$(A))&224
   IF A<MF
     FOR J 0 4
       E(J,A) = E(J,MF)
     NEXT
     X$(A) = X$(MF)
     Y$(A) = Y$(MF)
-    P$(X$(A),Y$(A)) = A
+    P$(X$(A),Y$(A)) = (P$(X$(A),Y$(A))&224)+A
   ENDIF
   E(3,MF) = 0
   MF = MF-1
@@ -417,7 +426,7 @@ ENDSUB
 ; il est entre et suit sa trace. E(18), tours avant le prochain, repris de
 ; E(19), qui baisse d'un quart a chaque fois. Pas de place : au tour suivant
 SUB RODEUR
-  IF MF>20 | P$(XE,YE) | (PX = XE & PY = YE)
+  IF MF>20 | (P$(XE,YE)&31) | (PX = XE & PY = YE)
     RETURN
   ENDIF
   M = RND(9)                   ; un genre dont les tuiles sont chargees
@@ -440,7 +449,7 @@ SUB RODEUR
   E(4,MF) = 2
   X$(MF) = XE
   Y$(MF) = YE
-  P$(XE,YE) = MF
+  P$(XE,YE) = P$(XE,YE)+MF
   E(18) = E(19)
   E(19) = E(19)*3/4
   IF E(19)<30
@@ -527,39 +536,54 @@ SUB AGIT
   IF FA
     RETURN
   ENDIF
-  B = Q(MX,MY)                 ; sinon, la trace la plus fraiche
-  BX = MX
-  BY = MY
-  W = Q(MX+1,MY)
-  IF W>B
-    B = W
-    BX = MX+1
+  B = P$(MX,MY)                ; sinon, sur la trace : la suivre (derniere
+  IF B>31                      ; sortie du heros : elle ne tourne pas en rond)
+    NX = MX
+    NY = MY
+    IF B>95
+      NY = MY+1
+      IF B>127
+        NY = MY-1
+      ENDIF
+    ELSE
+      NX = MX+1
+      IF B<64
+        NX = MX-1
+      ENDIF
+    ENDIF
+    CALL AVANCE
+    RETURN
   ENDIF
-  W = Q(MX-1,MY)
-  IF W>B
-    B = W
-    BX = MX-1
+  NY = MY                      ; a cote de la trace : y entrer
+  NX = MX+1
+  IF P$(NX,NY)>31
+    CALL AVANCE
+    IF FA
+      RETURN
+    ENDIF
   ENDIF
-  W = Q(MX,MY+1)
-  IF W>B
-    B = W
-    BX = MX
-    BY = MY+1
+  NX = MX-1
+  IF P$(NX,NY)>31
+    CALL AVANCE
+    IF FA
+      RETURN
+    ENDIF
   ENDIF
-  W = Q(MX,MY-1)
-  IF W>B
-    B = W
-    BX = MX
-    BY = MY-1
+  NX = MX
+  NY = MY+1
+  IF P$(NX,NY)>31
+    CALL AVANCE
+    IF FA
+      RETURN
+    ENDIF
   ENDIF
-  IF BX<>MX | BY<>MY
-    NX = BX
-    NY = BY
+  NY = MY-1
+  IF P$(NX,NY)>31
     CALL AVANCE
   ENDIF
 ENDSUB
 
-; AVANCE : le monstre I va en (NX,NY) si la tuile est libre ; FA = 1 : fait
+; AVANCE : le monstre I, en (MX,MY), va en (NX,NY) si la tuile est libre ; FA = 1 : fait
 SUB AVANCE
   C = C$(NX,NY)&127
   IF C = 32 | C = 35
@@ -568,11 +592,12 @@ SUB AVANCE
   IF NX = PX & NY = PY
     RETURN
   ENDIF
-  IF P$(NX,NY)
+  W = P$(NX,NY)
+  IF W&31
     RETURN
   ENDIF
-  P$(X$(I),Y$(I)) = 0
-  P$(NX,NY) = I
+  P$(MX,MY) = P$(MX,MY)-I
+  P$(NX,NY) = W+I
   X$(I) = NX
   Y$(I) = NY
   E(1,I) = NX
@@ -697,22 +722,11 @@ ENDSUB
 ; salle entiere des sa porte ; RS = 1 : il est dans la salle RA RB RC RD
 SUB VOIR
   C = C$(PX,PY)&127
-  IF RS = 0 | PX<RA | PX>RB | PY<RC | PY>RD
+  IF C = 58                    ; couloir
     RS = 0
-    IF C = 46 | C>59
-      XA = PX
-      YA = PY
+  ELSE
+    IF RS = 0 | PX<RA | PX>RB | PY<RC | PY>RD
       CALL SALLE
-    ENDIF
-    IF C = 43                  ; porte : la salle est du cote du sol
-      FOR J 0 3
-        XA = PX+(J = 0)-(J = 1)
-        YA = PY+(J = 2)-(J = 3)
-        C = C$(XA,YA)&127
-        IF RS = 0 & (C = 46 | C>59)
-          CALL SALLE
-        ENDIF
-      NEXT
     ENDIF
   ENDIF
   FOR J PY-1 PY+1
@@ -725,38 +739,20 @@ SUB VOIR
   NEXT
 ENDSUB
 
-; SALLE : la salle de la case (XA,YA), murs compris, dans RA RB RC RD ;
-; decouverte si elle ne l'est pas deja. Sol : 46, ou plus de 59
-; (escalier 62, objets 97 a 101)
+; SALLE : la salle ou est le heros, murs compris, dans RA RB RC RD ;
+; decouverte a la premiere visite. Lignes 38 a 46 de E, une par case de
+; 16 x 10 tuiles (DETAGE) : bords (0 : pas de salle), 1 si vue
 SUB SALLE
-  RS = 1
-  RA = XA
-  C = 46
-  WHILE C = 46 | C>59
-    RA = RA-1
-    C = C$(RA,YA)&127
-  NEXT
-  RB = XA
-  C = 46
-  WHILE C = 46 | C>59
-    RB = RB+1
-    C = C$(RB,YA)&127
-  NEXT
-  RC = YA
-  C = 46
-  WHILE C = 46 | C>59
-    RC = RC-1
-    C = C$(XA,RC)&127
-  NEXT
-  RD = YA
-  C = 46
-  WHILE C = 46 | C>59
-    RD = RD+1
-    C = C$(XA,RD)&127
-  NEXT
-  IF C$(RA,RC)<128 & C$(RB,RD)<128 & C$(RA+1,RC+1)<128
+  W = 38+PX/16+PY/10*3
+  RA = E(0,W)
+  RB = E(1,W)
+  RC = E(2,W)
+  RD = E(3,W)
+  RS = PX>=RA & PX<=RB & PY>=RC & PY<=RD
+  IF RS = 0 | E(4,W)
     RETURN
   ENDIF
+  E(4,W) = 1
   FOR V RC RD
     CALL TOUCHE
     FOR U RA RB

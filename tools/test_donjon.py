@@ -96,6 +96,22 @@ def essai(T, com, et, g, table):
                     pile.append(q)
     if not 6 <= ns <= 9:
         err.append('%d salles' % ns)
+    # salles de PARTIE.DAT (lignes 38 à 46 de E) == zones de sol de la carte
+    zones = {}
+    for (x, y), k in salle.items():
+        a, b, c1, d1 = zones.get(k, (99, 0, 99, 0))
+        zones[k] = (min(a, x - 1), max(b, x + 1), min(c1, y - 1), max(d1, y + 1))
+    liste = {}
+    for a in range(9):
+        q = e[6 * (38 + a):6 * (38 + a) + 6]
+        if q[1]:
+            liste[a] = tuple(q[:4])
+            if (q[0] // 16 + q[2] // 10 * 3, q[1] // 16 + q[3] // 10 * 3) != (a, a) or q[4]:
+                err.append('salle %d hors de sa case, ou déjà vue' % a)
+        elif any(q):
+            err.append('salle %d : %s' % (a, q))
+    if sorted(zones.values()) != sorted(liste.values()) or e[20] != 2:
+        err.append('salles de la partie : %s' % liste)
     nm, no = e[13], e[14]
     if not 4 <= nm <= 16 or not 4 <= no <= 16:
         err.append('monstres %d, objets %d' % (nm, no))

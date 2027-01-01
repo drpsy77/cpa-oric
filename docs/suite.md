@@ -18,14 +18,14 @@ ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (tirage des
 Les dix sons du donjon (`EDSOUND DSONS`) sont à régler à l'oreille, sans que cela retienne le
 reste (`docs/essais-materiel.md`, « EDSOUND »).
 
-**Donjon, lot 2 (mémoire de `DJEU`)**, pistes retenues, à essayer :
+**Donjon, lots à venir** (le lot 2, mémoire de `DJEU` et liste des salles, est fait) :
 
-- **Trace du héros** : remplacer `Q(48,32)` (3 072 octets, numéro du tour) par 3 bits de
-  direction de sortie (haut, bas, gauche, droite, jamais passé), logés dans les bits libres de
-  `P$(48,32)` (numéro de monstre : 21 au plus, soit 5 bits). Gain : 3 072 octets, moins le code
-  ajouté. À mesurer : temps par monstre réveillé ; à vérifier : la poursuite quand le monstre
-  rejoint la piste par le côté. Les accès actuels à `P$` lisent et écrivent l'octet entier :
-  ils devront masquer les 3 bits et les garder.
+- 3, décors : eau, piliers, salles en L ou en croix. Les 80 caractères de tuiles du jeu
+  secondaire sont tous pris : 11 à récupérer (la roche sur un seul, l'Amulette à la place de
+  l'escalier, six genres de monstres par étage au lieu de sept).
+- 4, surprises : coffres, pièges, passages secrets (jamais sur le seul chemin de l'escalier).
+- 5, épisodes (murs, sol, monstres et pages de récit propres) et 6, progression au choix : Pierre
+  y réfléchit, attendre son avis.
 - **Carte de l'étage** (`C$`) : reste à un octet par case, décidé. `TMAP` la lit telle quelle,
   et la déplier à chaque pas ralentirait le jeu.
 

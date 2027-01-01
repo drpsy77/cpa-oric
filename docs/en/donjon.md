@@ -108,7 +108,7 @@ Three cells at most become plain crossings: 6 to 9 rooms, from 4 × 3 to 12 × 6
 
 ## 4. Game: `GAME.DAT`
 
-`E(6,38)`, integers. A single file for the game, the monsters and the objects: each file written
+`E(6,47)`, integers. A single file for the game, the monsters, the objects and the rooms: each file written
 costs more than a second.
 
 | Element | Contents |
@@ -125,9 +125,16 @@ costs more than a second.
 | `E(16)` | 1: `DETAGE` goes back to `DPLAN` |
 | `E(17)` | monster that killed the hero (line of `MONSTERS.TXT`) |
 | `E(18)`, `E(19)` | turns before the next prowler, then before the one after |
+| `E(20)` | 2: version of the file, with the rooms (otherwise `DJEU` has the floor drawn again, the hero is kept) |
 | `E(0..3,6+i)` | monster i (16 at most): kind (line of `MONSTERS.TXT`, from 0), column, row, life (0: dead) |
 | `E(4,6+i)` | 1: monster i is awake; 2: it is a prowler |
 | `E(0..3,22+i)` | object i (16 at most): kind (1 gold, 2 potion, 3 weapon, 4 armour, 5 Amulet; 0 picked up), column, row, value |
+| `E(0..3,38+a)` | room of cell a (0 to 8): left and right columns, top and bottom rows, walls included; 0: no room |
+| `E(4,38+a)` | 1: room discovered |
+
+The cell of a tile is column/16 + 3 × (row/10): `DJEU` reads the hero's room in the list instead of
+looking for it in the map, which may therefore have pillars or water. `DONJON`, `DMARCH`, `DFIN` and
+`DPLAN` only read and write the first 38 lines: a new draw always follows.
 
 ## 5. Monsters: `MONSTERS.TXT`
 
@@ -152,7 +159,7 @@ values, to be tuned by playing.
   or strikes. A turn lasts 70 ms without monsters, 85 with nine asleep, 155 with nine awake
   (simulated 6502; before: 85, 147, 310).
 - Living monsters are always in the first lines (6 to `MF`): `RETIRE` puts the last one in place
-  of the dead one. `P$(48,32)` tells which monster is on each tile; `X$`, `Y$` duplicate their
+  of the dead one. `P$(48,32)` tells which monster is on each tile (bits 0 to 4); `X$`, `Y$` duplicate their
   position in bytes, faster to read than `E`.
   `INKEY` only keeps the last key: `TOUCHE` polls it during the step, so that a quick press is not
   lost (without this, a key pressed again while a room was being discovered was taken for a key
@@ -171,8 +178,10 @@ values, to be tuned by playing.
 
 - **Seen** if they are next to the hero or in the same room. A sleeping monster that is seen wakes
   up two times out of three at each turn, or when it is struck.
-- **Chase**: in the same room, straight ahead; elsewhere, it follows the hero's trail (`Q(48,32)`:
-  the turn when the hero passed over each tile), so in the corridors too. The trail is not saved.
+- **Chase**: in the same room, straight ahead; elsewhere, it follows the hero's trail, so in the
+  corridors too: bits 5 to 7 of `P$` keep the side by which the hero last left each tile. Each step
+  leads to a tile left later: the trail never goes round in circles. A monster beside the trail steps
+  onto it. The trail is not saved.
 - **Hero's blow**: f/2 + random from 0 to f, minus the monster's defence, with
   f = strength + weapon. **Monster's blow**: random from 0 to attack + 1, minus a random number
   from 0 to the armour. Zero or less: missed or parried.
@@ -186,7 +195,7 @@ values, to be tuned by playing.
   As the trail is not saved, after resuming a game they arrive from the tile where it resumed.
 - **Balance**: `tools/donjon/equilibre.py` plays whole games (floors, rules and prices rewritten in
   Python, to be kept in step with the game) with two automatic players. Chosen goal: about 5
-  victories out of 10. Measured on 200 games each: 31% for the player who rushes, 76% for the
+  victories out of 10. Measured on 600 games each: 30% for the player who rushes, 79% for the
   careful one (before the merchant, the prowlers and the end of resting: 77% and 92%, on 40 games).
 - Death: `E(0)` = 3, saved at once; then `DFIN`.
 
@@ -273,10 +282,15 @@ anything. The game calls them by their **rank**: they can be edited and renamed,
 ## 8. Testing
 
     python3 tools/test_donjon.py [-n N] [-v] [DETAGE.COM]
+    python3 tools/test_djeu.py [-n N] [-t KEYS] [FOLDER]
 
 Draws N floors of each depth in the simulated 6502 and checks each one: everything within walking
 reach, number of rooms, nothing on top of anything else, monsters of the floor, stairs or Amulet
-far from the hero. `-v` shows the maps.
+far from the hero, list of rooms in step with the map. `-v` shows the maps.
+
+The second one plays `DJEU`: N random walks, then a check of the memory (monsters in place, trail
+leading to the hero, rooms discovered), and a zombie that has to join the trail from the side (about
+1 min 30 s for 8 walks).
 
 ## 9. What the game taught about GRAPHER
 

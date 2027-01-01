@@ -7,7 +7,8 @@ Réglages (défaut : ceux du jeu) : nb0, nbr (monstres : nb0 + étage + hasard d
 0 à nbr-1), regen (un point de vie tous les N tours, 0 : jamais), rod, rodi,
 rodm (premier rôdeur, intervalle suivant, intervalle minimal ; rod=0 : aucun),
 march (0 : pas de marchand), pp0, ppe (potion : pp0 + ppe x étage), pa (arme ou
-armure : pa x valeur).
+armure : pa x valeur), piste (1 : les monstres suivent la dernière sortie du héros
+de chaque case ; 0 : la case voisine la plus fraîche, avant le 01/01/2027).
 Deux joueurs : « fonceur » explore tout et se bat où il se trouve ; « prudent »
 attend les monstres dans une porte ou un couloir et descend dès qu'il va mal."""
 import os, random, sys
@@ -16,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 R = random.randrange
 ICI = os.path.dirname(os.path.abspath(__file__))
 T = [list(map(int, l.split())) for l in open(os.path.join(ICI, '../../files/donjon/monstres.txt'))]
-JEU = dict(nb0=5, nbr=4, regen=0, rod=180, rodi=70, rodm=30, march=1, pp0=20, ppe=5, pa=25)
+JEU = dict(nb0=5, nbr=4, regen=0, rod=180, rodi=70, rodm=30, march=1, pp0=20, ppe=5, pa=25, piste=1)
 V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -83,7 +84,7 @@ def partie(o, prudent):
     vie = vmax = 20; force = 3; niv = 1; xp = pot = arme = arm = gold = 0; tours = 0; st = []
     for et in range(1, 9):
         C, (px, py), esc, ms, ob, piece = etage(et, o)
-        entree = (px, py); vu = set(); Q = {(px, py): 0}; t = 0; salle = None; ks = sorted({m[0] for m in ms} - {9})
+        entree = (px, py); vu = set(); Q = {(px, py): 0}; P = {}; t = 0; salle = None; ks = sorted({m[0] for m in ms} - {9})
         rod = o['rod']; ri = o['rodi']; fait = set(); nrod = 0; fui = 0
         def voir():
             nonlocal salle
@@ -150,7 +151,7 @@ def partie(o, prudent):
                 if act != 'w':
                     m = next((m for m in ms if (m[1], m[2]) == act), None)
                     if m: m[4] = 1
-                    else: px, py = act
+                    else: P[px, py] = act; px, py = act
                 Q[px, py] = t; voir()
                 if (px, py) in ob:
                     g, w = ob.pop((px, py))
@@ -177,9 +178,13 @@ def partie(o, prudent):
                         if v:
                             sx = (x+(dx > 0)-(dx < 0), y); sy = (x, y+(dy > 0)-(dy < 0))
                             cand = [sx, sy] if abs(dx) > abs(dy) else [sy, sx]
-                        b = max(V4, key=lambda d: Q.get((x+d[0], y+d[1]), 0))
-                        n = (x+b[0], y+b[1])
-                        if Q.get(n, 0) > Q.get((x, y), 0): cand.append(n)
+                        if o['piste']:
+                            s = P.get((x, y))
+                            cand += [s] if s else [(x+i, y+j) for i, j in ((-1, 0), (1, 0), (0, 1), (0, -1)) if (x+i, y+j) in P]
+                        else:
+                          b = max(V4, key=lambda d: Q.get((x+d[0], y+d[1]), 0))
+                          n = (x+b[0], y+b[1])
+                          if Q.get(n, 0) > Q.get((x, y), 0): cand.append(n)
                     for n in cand:
                         if n != (x, y) and n in C and n not in occ and n != (px, py):
                             occ.discard((x, y)); occ.add(n); m[1], m[2] = n; break

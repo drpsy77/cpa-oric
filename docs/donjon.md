@@ -106,7 +106,7 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 
 ## 4. Partie : `PARTIE.DAT`
 
-`E(6,38)`, entiers. Un seul fichier pour la partie, les monstres et les objets : chaque fichier
+`E(6,47)`, entiers. Un seul fichier pour la partie, les monstres, les objets et les salles : chaque fichier
 écrit coûte plus d'une seconde.
 
 | Élément | Contenu |
@@ -123,9 +123,17 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 | `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
 | `E(17)` | monstre qui a tué le héros (ligne de `MONSTRES.TXT`) |
 | `E(18)`, `E(19)` | tours avant le prochain rôdeur, puis avant le suivant |
+| `E(20)` | 2 : version du fichier, avec les salles (sinon `DJEU` fait retirer l'étage, le héros est gardé) |
 | `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie (0 : mort) |
 | `E(4,6+i)` | 1 : le monstre i est réveillé ; 2 : c'est un rôdeur |
 | `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette ; 0 ramassé), colonne, ligne, valeur |
+| `E(0..3,38+a)` | salle de la case a (0 à 8) : colonnes de gauche et de droite, lignes du haut et du bas, murs compris ; 0 : pas de salle |
+| `E(4,38+a)` | 1 : salle découverte |
+
+La case d'une tuile est colonne/16 + 3 × (ligne/10) : `DJEU` lit la salle du héros dans la
+liste au lieu de la chercher dans la carte, qui peut donc avoir des piliers ou de l'eau.
+`DONJON`, `DMARCH`, `DFIN` et `DPLAN` ne lisent et n'écrivent que les 38 premières lignes : ils
+passent ensuite la main à un nouveau tirage.
 
 ## 5. Monstres : `MONSTRES.TXT`
 
@@ -149,7 +157,7 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   frappe. Un tour dure 70 ms sans monstre, 85 avec neuf endormis, 155 avec neuf réveillés
   (6502 simulé ; avant : 85, 147, 310).
 - Les monstres vivants sont toujours dans les premières lignes (6 à `MF`) : `RETIRE` met le
-  dernier à la place du mort. `P$(48,32)` dit quel monstre est sur chaque tuile ; `X$`, `Y$`
+  dernier à la place du mort. `P$(48,32)` dit quel monstre est sur chaque tuile (bits 0 à 4) ; `X$`, `Y$`
   doublent leur place en octets, plus vite lus que `E`.
   `INKEY` ne garde que la dernière touche : `TOUCHE` l'interroge pendant le pas, pour ne pas
   perdre une frappe rapide (sans cela, une touche refrappée pendant la découverte d'une salle
@@ -168,9 +176,10 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
 
 - **Vus** s'ils sont à côté du héros ou dans la même salle. Un monstre endormi qui est vu se
   réveille deux fois sur trois à chaque tour, ou quand il est frappé.
-- **Poursuite** : dans la même salle, tout droit ; ailleurs, il suit la trace du héros
-  (`Q(48,32)` : le tour où il est passé sur chaque tuile), donc aussi dans les couloirs. La
-  trace n'est pas enregistrée.
+- **Poursuite** : dans la même salle, tout droit ; ailleurs, il suit la trace du héros,
+  donc aussi dans les couloirs : les bits 5 à 7 de `P$` gardent par où il est sorti de chaque
+  tuile la dernière fois. Chaque pas mène à une tuile quittée plus tard : la trace ne tourne
+  pas en rond. Un monstre à côté de la trace y entre. Elle n'est pas enregistrée.
 - **Coup du héros** : f/2 + hasard de 0 à f, moins la défense du monstre, avec
   f = force + arme. **Coup d'un monstre** : hasard de 0 à attaque + 1, moins un hasard de 0 à
   l'armure.
@@ -185,8 +194,8 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   La trace n'étant pas enregistrée, ils arrivent, après une reprise, par la case de reprise.
 - **Équilibre** : `tools/donjon/equilibre.py` joue des parties entières (étages, règles et prix
   refaits en Python, à tenir à jour avec le jeu) avec deux joueurs automatiques. But choisi :
-  environ 5 victoires sur 10. Mesuré sur 200
-  parties chacun : 31 % pour le joueur qui fonce, 76 % pour le joueur prudent (avant le marchand,
+  environ 5 victoires sur 10. Mesuré sur 600
+  parties chacun : 30 % pour le joueur qui fonce, 79 % pour le joueur prudent (avant le marchand,
   les rôdeurs et la fin du repos : 77 % et 92 %, sur 40 parties).
 - Mort : `E(0)` = 3, enregistré tout de suite ; puis `DFIN`.
 
@@ -274,10 +283,15 @@ les appelle par leur **rang** : on peut les modifier et les renommer, pas les d�
 ## 8. Essai
 
     python3 tools/test_donjon.py [-n N] [-v] [DETAGE.COM]
+    python3 tools/test_djeu.py [-n N] [-t TOUCHES] [DOSSIER]
 
 Tire N étages de chaque profondeur dans le 6502 simulé et contrôle chacun : tout accessible à
 pied, nombre de salles, rien l'un sur l'autre, monstres de l'étage, escalier ou Amulette loin
-du héros. `-v` affiche les plans.
+du héros, liste des salles conforme à la carte. `-v` affiche les plans.
+
+Le second joue `DJEU` : N promenades au hasard, puis contrôle de la mémoire (monstres à leur
+place, trace qui mène au héros, salles découvertes), et un zombie qui doit rejoindre la trace
+par le côté (environ 1 min 30 pour 8 promenades).
 
 ## 9. Ce que le jeu a appris sur GRAPHER
 

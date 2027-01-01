@@ -1,10 +1,11 @@
 ; DETAGE.GRX : le donjon, tirage d'un etage
 ;   lit    PARTIE.DAT (absent : partie neuve), MONSTRES.TXT
 ;   ecrit  NIVEAU.DAT, PARTIE.DAT, puis passe la main
-; E : la partie (E(0) a E(35)), puis une ligne par monstre (6 a 21) et
-;     par objet (22 a 37) ; un seul fichier : chacun coute une seconde
+; E : la partie (E(0) a E(35)), puis une ligne par monstre (6 a 21), par
+;     objet (22 a 37) et par salle (38 a 46 : gauche, droite, haut, bas,
+;     murs compris) ; un seul fichier : chacun coute une seconde
 ; Donnees : docs/donjon.md
-DIM E(6,38) C$(48,32) T(7,10)
+DIM E(6,47) C$(48,32) T(7,10)
 DIM X(9) Y(9) W(9) H(9) G(9) D(9) R(9) B(9)
 BLOAD E PARTIE
 IF FOUND = 0 | E(0) = 0 | E(0)>2 ; pas de partie, ou finie
@@ -48,6 +49,7 @@ FOR A 0 8
 NEXT
 CALL PEUPLE
 E(0) = 2                       ; etage pret
+E(20) = 2                      ; version du fichier : avec les salles
 E(18) = 180                    ; tours avant le premier rodeur (DJEU)
 E(19) = 70                     ; puis avant le suivant, de moins en moins
 BSAVE C$ NIVEAU
@@ -130,6 +132,9 @@ SUB SALLES
     ENDIF
   NEXT
   FOR A 0 8
+    FOR I 0 5
+      E(I,38+A) = 0            ; pas de salle, pas vue
+    NEXT
     W(A) = 1
     H(A) = 1
     IF G(A)
@@ -143,6 +148,10 @@ SUB SALLES
       X2 = X(A)+W(A)
       Y1 = Y(A)-1
       Y2 = Y(A)+H(A)
+      E(0,38+A) = X1
+      E(1,38+A) = X2
+      E(2,38+A) = Y1
+      E(3,38+A) = Y2
       FOR I X1 X2              ; murs
         C$(I,Y1) = 163
         C$(I,Y2) = 163
