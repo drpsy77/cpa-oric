@@ -18,6 +18,17 @@ ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (tirage des
 Les dix sons du donjon (`EDSOUND DSONS`) sont à régler à l'oreille, sans que cela retienne le
 reste (`docs/essais-materiel.md`, « EDSOUND »).
 
+**Donjon, lot 2 (mémoire de `DJEU`)**, pistes retenues, à essayer :
+
+- **Trace du héros** : remplacer `Q(48,32)` (3 072 octets, numéro du tour) par 3 bits de
+  direction de sortie (haut, bas, gauche, droite, jamais passé), logés dans les bits libres de
+  `P$(48,32)` (numéro de monstre : 21 au plus, soit 5 bits). Gain : 3 072 octets, moins le code
+  ajouté. À mesurer : temps par monstre réveillé ; à vérifier : la poursuite quand le monstre
+  rejoint la piste par le côté. Les accès actuels à `P$` lisent et écrivent l'octet entier :
+  ils devront masquer les 3 bits et les garder.
+- **Carte de l'étage** (`C$`) : reste à un octet par case, décidé. `TMAP` la lit telle quelle,
+  et la déplier à chaque pas ralentirait le jeu.
+
 **Puis : spécifier le dessin assisté** (point 1 ci-dessous), l'outil de dessin
 graphique en HIRES, au clavier et à la souris du LOCI (`progs/mou_inc.s`, en points :
 `mo_unit` 0 ; EDSPRITE en est le premier usage, `docs/edsprite.md` § 3.1).

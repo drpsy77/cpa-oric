@@ -1,36 +1,37 @@
 # The dungeon: a roguelike in GRAPHER
 
-> English translation of `docs/donjon.md`. The game itself is in French only: its texts, file
-> names and sound names are quoted as they are on its disk, `cpa-donjon.dsk`.
+> English translation of `docs/donjon.md`. File names and keys are those of the English disk,
+> `cpa-donjon-en.dsk`; § 10 gives the names on the French one, `cpa-donjon.dsk`.
 
 The game that shows what CP/A and GRAPHER can do (`docs/suite.md`, in French). Sources and data:
 `files/donjon/`. Playable from start to finish: explore the floors, fight, pick up the loot,
-visit the merchant, climb, win or die, and the best scores are kept.
+visit the merchant, climb, win or die, and the best scores are kept. The game exists in English
+and in French (§ 10).
 
 ## Changing the game without recompiling
 
 The game reads its data again at every start: monsters, names, drawings and sounds can be
 changed on the Oric, with the tools on the game disk,
-[`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)
+[`cpa-donjon-en.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon-en.dsk)
 (work on a copy). On the title screen, `Q` gives the prompt back; for example:
 
-    EDIT MONSTRES.TXT      the monsters
-    EDSPRITE DTUILES       the scenery and the hero
-    EDSOUND DSONS          the sounds
+    EDIT MONSTERS.TXT      the monsters
+    EDSPRITE DTILES        the scenery and the hero
+    EDSOUND DSOUNDS        the sounds
     DONJON                 play again
 
 | To change | File | Tool |
 |---|---|---|
-| monsters: floors, life, attack, defence, experience, gait (§ 5) | `MONSTRES.TXT` | EDIT |
-| names of the monsters, 16 characters at most, including the French article (`le`, `la`, `l'`) | `MONNOMS.TXT` | EDIT |
-| names of the 7 weapons, then of the 7 armours, 12 characters at most | `OBJETS.TXT` | EDIT |
-| rock, wall, floor, corridor, door, stairs, hero facing right, facing left | `DTUILES.SPR` | EDSPRITE |
+| monsters: floors, life, attack, defence, experience, gait (§ 5) | `MONSTERS.TXT` | EDIT |
+| names of the monsters, 16 characters at most, including `the ` | `MONNAMES.TXT` | EDIT |
+| names of the 7 weapons, then of the 7 armours, 12 characters at most | `ITEMS.TXT` | EDIT |
+| rock, wall, floor, corridor, door, stairs, hero facing right, facing left | `DTILES.SPR` | EDSPRITE |
 | the ten monsters | `DMONST.SPR` | EDSPRITE |
-| gold, potion, weapon, armour, Amulet | `DOBJETS.SPR` | EDSPRITE |
-| tombstone and Amulet of the ending | `DFIN.SPR` | EDSPRITE |
-| letters, accents and symbols (§ 7) | `POLICE.SPR` | EDSPRITE |
-| sounds (§ 6) | `DSONS.SFX` | EDSOUND |
-| title picture, HIRES (lines 164 to 199: the menu) | `TITRE.HIR` | GRAPHER (`GSAVE`) |
+| gold, potion, weapon, armour, Amulet | `DITEMS.SPR` | EDSPRITE |
+| tombstone and Amulet of the ending | `DEND.SPR` | EDSPRITE |
+| letters, accents and symbols (§ 7) | `FONT.SPR` | EDSPRITE |
+| sounds (§ 6) | `DSOUNDS.SFX` | EDSOUND |
+| title picture, HIRES (lines 164 to 199: the menu) | `TITLE.HIR` | GRAPHER (`GSAVE`) |
 
 Rules to follow:
 
@@ -41,7 +42,7 @@ Rules to follow:
   the letters; elsewhere, the original size.
 - **Floors**: at least one possible monster on every floor, from 1 to 8.
 - **Sounds** 3 to 8 never loop (the game would wait for ever); 109 steps in all.
-- **Accents**: `{` gives é, `}` gives è, in the names too (`{p{e`); table in § 7.
+- **Accents**: `{` gives é, `}` gives è, in the names too; table in § 7.
 
 In a game already started, the monsters already placed keep their kind and their life; the rest
 changes at once.
@@ -59,11 +60,11 @@ merchant's prices, the texts, the colours and the keys.
 | `DJEU` | the game | `DMARCH` (stairs), `DETAGE` (no floor ready) or `DFIN` | done |
 | `DMARCH` | the merchant, between two floors | `DETAGE` | done |
 | `DFIN` | death or victory, best scores | `DONJON` | done (provisional drawings) |
-| `DTITRE` | tool: draws the title picture, `TITRE.HIR` | — | done |
+| `DTITLE` | tool: draws the title picture, `TITLE.HIR` | — | done |
 | `DPLAN` | tool: the whole map of a floor in HIRES | `DETAGE` | done |
 
-`tools/donjon.sh` translates the programs and makes `build/cpa-donjon.dsk`, kept in the
-repository: to be rebuilt and committed with the game (CP/A, `.COM`, `.GRX`, data); it only
+`tools/donjon.sh` translates the programs and makes `build/cpa-donjon.dsk` and
+`build/cpa-donjon-en.dsk`, kept in the repository: to be rebuilt and committed with the game (CP/A, `.COM`, `.GRX`, data); it only
 translates again what has changed (`build/donjon/`). `AUTO.BAT` starts the game at boot; after
 `Q`, `DONJON` starts it again. `DJEU` calls `DETAGE` if no floor is ready. `DPLAN` shows the map
 of the current floor (it reveals everything): hero as a filled disc, monsters as crosses, objects
@@ -85,7 +86,7 @@ minutes (less than 8 s translated, loading and writing included).
   linger.
 - Death is final: the saved game is for stopping and resuming.
 
-## 3. Floor: `NIVEAU.DAT`
+## 3. Floor: `FLOOR.DAT`
 
 `C$(48,32)`: one character per tile, plus 128 as long as the hero has not seen it. A byte
 missing from the `TILESET` list is shown as tile 0: what has not been seen stays black with
@@ -105,7 +106,7 @@ Random draw: nine cells of 16 × 10 tiles (3 × 3). A random walk links each new
 previous one, so everything can be reached; then each other link is added one time out of four.
 Three cells at most become plain crossings: 6 to 9 rooms, from 4 × 3 to 12 × 6 tiles.
 
-## 4. Game: `PARTIE.DAT`
+## 4. Game: `GAME.DAT`
 
 `E(6,38)`, integers. A single file for the game, the monsters and the objects: each file written
 costs more than a second.
@@ -122,17 +123,17 @@ costs more than a second.
 | `E(13)`, `E(14)` | number of monsters, of objects |
 | `E(15)` | turns played |
 | `E(16)` | 1: `DETAGE` goes back to `DPLAN` |
-| `E(17)` | monster that killed the hero (line of `MONSTRES.TXT`) |
+| `E(17)` | monster that killed the hero (line of `MONSTERS.TXT`) |
 | `E(18)`, `E(19)` | turns before the next prowler, then before the one after |
-| `E(0..3,6+i)` | monster i (16 at most): kind (line of `MONSTRES.TXT`, from 0), column, row, life (0: dead) |
+| `E(0..3,6+i)` | monster i (16 at most): kind (line of `MONSTERS.TXT`, from 0), column, row, life (0: dead) |
 | `E(4,6+i)` | 1: monster i is awake; 2: it is a prowler |
 | `E(0..3,22+i)` | object i (16 at most): kind (1 gold, 2 potion, 3 weapon, 4 armour, 5 Amulet; 0 picked up), column, row, value |
 
-## 5. Monsters: `MONSTRES.TXT`
+## 5. Monsters: `MONSTERS.TXT`
 
 One line per monster, editable in EDIT: first floor, last floor, life, attack, defence,
 experience, gait (0 normal, 1 flutters at random, 2 slow: every other turn, 3 fast: twice per
-turn). Names: `MONNOMS.TXT`, same order, 16 characters at most. In order: rat, bat, goblin,
+turn). Names: `MONNAMES.TXT`, same order, 16 characters at most. In order: rat, bat, goblin,
 skeleton, orc, zombie, wolf, ghost, troll, dragon (floor 9: never drawn, `DETAGE` places it near
 the Amulet). There must be at least one possible monster on every floor from 1 to 8. Starting
 values, to be tuned by playing.
@@ -142,7 +143,7 @@ values, to be tuned by playing.
 - Screen (LORES): line 0, floor, life, gold; lines 1 to 24, 19 × 12 tiles of 2 × 2 characters,
   the hero in the middle; line 25, what the hero does and what lies underfoot; line 26, the blows
   received; line 27, the potions, the weapon and the armour.
-- Keys: arrows; `SPACE` waits for a turn; `P` drinks a potion; `E` climbs, on the stairs; `S`
+- Keys: arrows; `SPACE` waits for a turn; `P` drinks a potion; `C` climbs, on the stairs; `S`
   saves and quits.
 - Discovery (`VOIR`): the eight tiles around the hero; the whole room, walls included, from its
   door. About 0.15 s for a room.
@@ -157,9 +158,9 @@ values, to be tuned by playing.
   lost (without this, a key pressed again while a room was being discovered was taken for a key
   held down).
 - Drawings, provisional, to be redone in EDSPRITE (type 1, 2 × 2 cells); their source as text is
-  in `tools/donjon/` (`tools/mkspr.py`). `DTUILES.SPR`: rock, wall, floor, corridor, door, stairs,
-  hero facing right, facing left; `DMONST.SPR`: the ten monsters, in the order of `MONSTRES.TXT`;
-  `DOBJETS.SPR`: gold, potion, weapon, armour, Amulet.
+  in `tools/donjon/` (`tools/mkspr.py`). `DTILES.SPR`: rock, wall, floor, corridor, door, stairs,
+  hero facing right, facing left; `DMONST.SPR`: the ten monsters, in the order of `MONSTERS.TXT`;
+  `DITEMS.SPR`: gold, potion, weapon, armour, Amulet.
 - Hero and monsters are **tiles**, put in the map for the time of the `TMAP`, not sprites:
   everything is drawn at once, without flicker (a sprite has to be removed before each `TMAP`).
   Codes of the alternate character set: 32-63 scenery and hero, 64-91 the monsters of the floor
@@ -179,7 +180,7 @@ values, to be tuned by playing.
   by itself; `SPACE` lets a turn go by.
 - **Number**: 5 + floor + random from 0 to 3, 15 at most (plus the dragon).
 - **Prowlers** (`RODEUR`): after 180 turns on a floor, an awake monster arrives from where
-  the hero came in (“Des pas derrière toi...”, footsteps behind you) and follows the trail; the
+  the hero came in (“Footsteps behind you...”) and follows the trail; the
   next one 70 turns later, then a quarter less each time, 30 at least. 16 living monsters at most.
   A prowler is of a kind already present (tiles loaded), never a dragon, and brings no experience.
   As the trail is not saved, after resuming a game they arrive from the tile where it resumed.
@@ -194,19 +195,19 @@ values, to be tuned by playing.
 - An object is in the map (`a` to `e`): it shows as soon as its tile has been seen, at no cost per
   turn. It is picked up by walking on it.
 - Weapon and armour: taken if better than the hero's, left otherwise. Their value (1 to 6) grows
-  with the floor. Names: `OBJETS.TXT`, 7 weapons then 7 armours, 12 characters at most; the first
-  ones (`poignard`, `tunique`) are those of the start.
+  with the floor. Names: `ITEMS.TXT`, 7 weapons then 7 armours, 12 characters at most; the first
+  ones (`dagger`, `tunic`) are those of the start.
 - Potion: 10 to 20 life points, up to the maximum; drinking it takes a turn; one per press, and
   none if life is at its maximum.
-- **Merchant** (`DMARCH`), at each staircase: `P` potion, 20 + 5 per finished floor; `A` weapon,
-  `R` armour, one notch above the hero's, 25 × their value; `SPACE` climbs. Gold spent no longer
-  counts in the score. `PARTIE.DAT` is only written if something was bought; if the machine is
+- **Merchant** (`DMARCH`), at each staircase: `P` potion, 20 + 5 per finished floor; `W` weapon,
+  `A` armour, one notch above the hero's, 25 × their value; `SPACE` climbs. Gold spent no longer
+  counts in the score. `GAME.DAT` is only written if something was bought; if the machine is
   switched off there, the game resumes on the next floor, without the merchant.
 - The Amulet: `E(0)` = 4, game won, at once (the monsters do not play any more).
 
-### Sounds: `DSONS.SFX`
+### Sounds: `DSOUNDS.SFX`
 
-Outside the program, like the monsters: `EDSOUND DSONS` changes them without recompiling
+Outside the program, like the monsters: `EDSOUND DSOUNDS` changes them without recompiling
 anything. The game calls them by their **rank**: they can be edited and renamed, not moved.
 
 | Rank | Name | When | Voice |
@@ -228,33 +229,33 @@ anything. The game calls them by their **rank**: they can be edited and renamed,
   note would be held during the disk access): a longer sound 7 or 8 delays what follows by as
   much, and **sounds 3 to 8 must not loop** (the game would wait for ever).
 - Array of 1,024 bytes: with nine sounds, 109 steps in all. A longer file would be cut.
-  Without `DSONS.SFX`, or with the remote console active, the game is silent. First version: the
+  Without `DSOUNDS.SFX`, or with the remote console active, the game is silent. First version: the
   copy of `DUN.SFX`, without the water drops: no background sound (voice 2 is free).
 
 ## 7. Title, ending, font
 
-- **`DONJON`**: picture `TITRE.HIR` (HIRES), greetings on pixel line 166, menu on 177 and 188.
+- **`DONJON`**: picture `TITLE.HIR` (HIRES), greetings on pixel line 166, menu on 177 and 188.
   `SPACE` starts or resumes the game, `N` starts another one (asks for confirmation: the current
   one is lost), `C` shows the commands and the rules (shown automatically at the very first start,
-  without `PARTIE.DAT`; to be kept in step with `DJEU`), `S` shows the scores, `Q` quits.
-- **`DTITRE`** draws the picture before your eyes and saves it (`GSAVE`); to be run again only when
+  without `GAME.DAT`; to be kept in step with `DJEU`), `S` shows the scores, `Q` quits.
+- **`DTITLE`** draws the picture before your eyes and saves it (`GSAVE`); to be run again only when
   the drawing changes (a key to finish). The letters are strokes of a broad pen, described in
-  `LETTRES.TXT`: one stroke per line, `letter x1 y1 x2 y2` (0 D, 1 O, 2 N, 3 J), in a cell of 37 by
+  `LETTERS.TXT`: one stroke per line, `letter x1 y1 x2 y2` (0 D, 1 O, 2 N, 3 J), in a cell of 37 by
   50 pixels. Lines 164 to 199 stay free for the menu. The grain of the stone and the glow are
   random each time.
 - **`DFIN`**: death, a tombstone where the typed name is written; victory, the Amulet. Name of 10
   characters at most (letters, digits, space, hyphen). Then the eight best scores, the new one in
-  yellow. Drawings: `DFIN.SPR` (skull, Amulet, corners of the tombstone, solid, grass), source
+  yellow. Drawings: `DEND.SPR` (skull, Amulet, corners of the tombstone, solid, grass), source
   `tools/donjon/dfin.txt`.
-- **New Year stars**, magenta, without text, on every screen except the title (“Bonne année 2027”,
-  Happy New Year, in a gradient, `DONJON` after `GLOAD`): always an odd number, spaced out, 7 at most
+- **New Year stars**, magenta, without text, on every screen except the title (“Happy New Year 2027”,
+  in a gradient, `DONJON` after `GLOAD`): always an odd number, spaced out, 7 at most
   per line. Seven in `DFIN` (`ETOILES`), seven then three in `DETAGE` (`*` of the system font), three
   in `DJEU` (`ETAT`, top right; the status line covers them if it is too long).
 - **Score**: gold + experience + 100 per floor climbed + 1,000 for the Amulet.
-- **`HEROS.DAT`**: `H$(16,9)`, one line per hero (the ninth is not used): name (0 to 10, ended by
+- **`HEROES.DAT`**: `H$(16,9)`, one line per hero (the ninth is not used): name (0 to 10, ended by
   0), score (11 high, 12 low), floor (13), monster that killed them (14; 10: Amulet). The file is
   written before `E(0)` = 0: a game is only counted once.
-- **Font** `POLICE.SPR`: characters 33 to 126, one per 1 × 1 tile, to be retouched in EDSPRITE;
+- **Font** `FONT.SPR`: characters 33 to 126, one per 1 × 1 tile, to be retouched in EDSPRITE;
   first version in `tools/donjon/police.txt` (`tools/mkspr.py`). Codes not used in the texts of the
   game carry the accents and some drawings:
 
@@ -267,7 +268,7 @@ anything. The game calls them by their **rank**: they can be edited and renamed,
 | <code>&#124;</code> | ù | `\` | ç | `#` | shield |
 | `_` | É | `=` | star | `<` | solid cell |
 
-  `OBJETS.TXT` and `MONNOMS.TXT` follow the same rule (`{p{e courte`).
+  `ITEMS.TXT` and `MONNAMES.TXT` follow the same rule (French disk: `{p{e courte`).
 
 ## 8. Testing
 
@@ -294,9 +295,42 @@ each difficulty).
 - `&` and `|` have the same rank, read from left to right: `A | B & C` means `(A | B) & C`. Use
   brackets whenever they are mixed.
 - Bug found and fixed in `GRX.INC`: a translated program that did a `GSAVE` of a HIRES screen
-  without any `GLOAD` wrote `TITRE.Err`, empty, instead of `TITRE.HIR`
+  without any `GLOAD` wrote `TITRE.Err`, empty, instead of `TITLE.HIR`
   (`tools/grapher_tests/gsave.grx`).
 - No constants and no long names: `E(8)`, `E(9)` are hard to read.
 - Bug found and fixed in GRXASM: beyond 100 labels, a zero could be missing from a number, hence a
   jump to the wrong place (`tools/grapher_tests/etiq.grx`).
 - Translating `DJEU` (12 KB) in the simulated 6502 takes about 5 minutes on the Pi.
+
+## 10. English version
+
+A single set of programs, in French: `files/donjon/*.grx`. The English is put in when the disk is
+built, not loaded by the game: no extra memory, no extra loading time.
+
+- `files/donjon/en/textes.txt` gives the English for each text, for the keys and for the file
+  names (format at the top of the file); `monnames.txt` and `items.txt`, the names.
+- `tools/donjon_en.py` writes the English programs. It stops if a text has no translation, if a
+  translation is no longer used, or if a line is wider than the screen: a text changed in a
+  program is therefore changed in `textes.txt` too.
+- Different keys: `C` climbs (`E` in French), `Y` confirms (`O`); at the merchant's, `W` weapon
+  (`A`), `A` armour (`R`).
+- The names of the monsters begin with `the `: `DFIN` removes these four characters.
+- The comments in the `.GRX` files remain in French. The programs keep their names,
+  except `DTITRE`; the data files change theirs:
+
+| French disk | English disk |
+|---|---|
+| `DTITRE.GRX`, `DTITRE.COM` | `DTITLE.GRX`, `DTITLE.COM` |
+| `MONSTRES.TXT` | `MONSTERS.TXT` |
+| `MONNOMS.TXT` | `MONNAMES.TXT` |
+| `OBJETS.TXT` | `ITEMS.TXT` |
+| `LETTRES.TXT` | `LETTERS.TXT` |
+| `DTUILES.SPR` | `DTILES.SPR` |
+| `DOBJETS.SPR` | `DITEMS.SPR` |
+| `DFIN.SPR` | `DEND.SPR` |
+| `POLICE.SPR` | `FONT.SPR` |
+| `DSONS.SFX` | `DSOUNDS.SFX` |
+| `TITRE.HIR` | `TITLE.HIR` |
+| `NIVEAU.DAT` | `FLOOR.DAT` |
+| `PARTIE.DAT` | `GAME.DAT` |
+| `HEROS.DAT` | `HEROES.DAT` |

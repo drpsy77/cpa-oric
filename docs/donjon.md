@@ -3,7 +3,7 @@
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. Jouable de bout en bout : on explore les étages, on combat, on ramasse le
 butin, on passe chez le marchand, on monte, on gagne ou on meurt, et les meilleurs scores sont
-gardés. Le jeu est en français.
+gardés. Le jeu existe en français et en anglais (§ 10).
 
 ## Modifier le jeu sans recompiler
 
@@ -60,8 +60,8 @@ Demandent de recompiler (`GRXASM DJEU /C` sur l'Oric, ou `tools/donjon.sh`) : le
 | `DTITRE` | outil : dessine l'image du titre, `TITRE.HIR` | — | fait |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
 
-`tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk`, versionnée : à
-refaire et à commiter avec le jeu (CP/A, `.COM`,
+`tools/donjon.sh` traduit les programmes et fabrique `build/cpa-donjon.dsk` et
+`build/cpa-donjon-en.dsk`, versionnées : à refaire et à commiter avec le jeu (CP/A, `.COM`,
 `.GRX`, données) ; il ne retraduit que ce qui a changé (`build/donjon/`). `AUTO.BAT`
 lance le jeu au démarrage ; après `Q`, `DONJON` le relance. `DJEU` appelle `DETAGE` s'il n'y a pas d'étage prêt. `DPLAN` affiche le plan de l'étage en cours (il dévoile tout) : héros en disque plein,
 monstres en croix, objets en petits carrés, escalier en triangle, Amulette en cercle ; ESPACE :
@@ -302,3 +302,36 @@ chaque gêne).
 - Défaut trouvé et corrigé dans GRXASM : au-delà de 100 étiquettes, un zéro pouvait manquer
   dans un numéro, d'où un saut au mauvais endroit (`tools/grapher_tests/etiq.grx`).
 - Traduire `DJEU` (12 Ko) dans le 6502 simulé prend environ 5 minutes sur le Pi.
+
+## 10. Version anglaise
+
+Un seul jeu de programmes, en français : `files/donjon/*.grx`. L'anglais est mis à la
+construction, pas chargé par le jeu : ni mémoire ni temps de chargement en plus.
+
+- `files/donjon/en/textes.txt` donne l'anglais de chaque texte, des touches et des noms de
+  fichiers (format en tête du fichier) ; `monnames.txt` et `items.txt`, les noms.
+- `tools/donjon_en.py` écrit les programmes anglais. Il s'arrête si un texte n'a pas de
+  traduction, si une traduction ne sert plus, ou si une ligne dépasse l'écran : un texte changé
+  dans un programme se change donc aussi dans `textes.txt`.
+- Touches différentes : `C` monte (`E`), `Y` confirme (`O`) ; chez le marchand, `W` arme (`A`),
+  `A` armure (`R`).
+- Les noms de monstres commencent par `the ` : `DFIN` retire ces quatre caractères.
+- Les commentaires des `.GRX` restent en français. Les programmes gardent leur nom,
+  sauf `DTITRE` ; les fichiers de données en changent :
+
+| Disquette française | Disquette anglaise |
+|---|---|
+| `DTITRE.GRX`, `DTITRE.COM` | `DTITLE.GRX`, `DTITLE.COM` |
+| `MONSTRES.TXT` | `MONSTERS.TXT` |
+| `MONNOMS.TXT` | `MONNAMES.TXT` |
+| `OBJETS.TXT` | `ITEMS.TXT` |
+| `LETTRES.TXT` | `LETTERS.TXT` |
+| `DTUILES.SPR` | `DTILES.SPR` |
+| `DOBJETS.SPR` | `DITEMS.SPR` |
+| `DFIN.SPR` | `DEND.SPR` |
+| `POLICE.SPR` | `FONT.SPR` |
+| `DSONS.SFX` | `DSOUNDS.SFX` |
+| `TITRE.HIR` | `TITLE.HIR` |
+| `NIVEAU.DAT` | `FLOOR.DAT` |
+| `PARTIE.DAT` | `GAME.DAT` |
+| `HEROS.DAT` | `HEROES.DAT` |

@@ -1,0 +1,14 @@
+dagger
+dirk
+short sword
+sword
+axe
+long sword
+greatsword
+tunic
+leather
+studded hide
+mail
+scale
+plate
+royal

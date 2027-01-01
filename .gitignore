@@ -2,8 +2,9 @@
 # d'exemple (les disquettes sont publiées par une version GitHub)
 build/*
 !build/disquettes.md5
-# le jeu : sa disquette se récupère par un simple pull
+# le jeu : ses disquettes se récupèrent par un simple pull
 !build/cpa-donjon.dsk
+!build/cpa-donjon-en.dsk
 !build/tap/
 progs/*.err
 tools/xa

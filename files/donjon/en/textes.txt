@@ -1,0 +1,149 @@
+# Version anglaise du donjon, lue par tools/donjon_en.py (docs/donjon.md, § 10).
+# Les programmes restent écrits en français ; à la construction :
+#   "français" > "anglais"           chaque texte du programme
+#   "français" > "anglais" @16       et la colonne du LOCATE qui le précède
+#   "français" @27 > "anglais"       seulement après un LOCATE de colonne 27
+#   ancien code > nouveau code       une ligne de code, commentaire non compris
+# Un texte avec des lettres sans traduction, une traduction inutile ou un texte
+# trop long pour l'écran arrêtent la construction.
+
+[fichiers]
+DTITRE.GRX > DTITLE.GRX
+MONSTRES.TXT > MONSTERS.TXT
+MONNOMS.TXT > MONNAMES.TXT
+OBJETS.TXT > ITEMS.TXT
+LETTRES.TXT > LETTERS.TXT
+DTUILES.SPR > DTILES.SPR
+DOBJETS.SPR > DITEMS.SPR
+DFIN.SPR > DEND.SPR
+POLICE.SPR > FONT.SPR
+DSONS.SFX > DSOUNDS.SFX
+TITRE.HIR > TITLE.HIR
+NIVEAU.DAT > FLOOR.DAT
+PARTIE.DAT > GAME.DAT
+HEROS.DAT > HEROES.DAT
+
+[detage]
+"ETAGE " > "FLOOR "
+"MONSTRES.TXT absent" > "MONSTERS.TXT missing"
+
+[dtitre]
+"LETTRES.TXT absent" > "LETTERS.TXT missing"
+
+[djeu]
+IF K = 69 | K = 101 > IF K = 67 | K = 99
+"E monter  S sauver  ESPACE attendre" > "C climb  S save  SPACE wait"
+"Partie sauv{e..." > "Game saved..."
+"Tu n'as pas de potion." > "You have no potion."
+"Tu n'es pas bless{." > "You are not hurt."
+"Tu bois une potion : +" > "You drink a potion: +"
+"Tu ramasses " > "You pick up "
+" pi}ces d'or." > " gold pieces."
+"Tu trouves une potion." > "You find a potion."
+"Tu prends : " > "You take: "
+"Tu as mieux : " > "You have better: "
+"Tu rates " > "You miss "
+"Tu frappes " > "You hit "
+" : " > ": "
+"Tu tues " > "You kill "
+" !" > "!"
+" Niveau " > " Level "
+"Tu pares " > "You parry "
+" coups : -" > " blows: -"
+"Aie, " > "Ouch, "
+" : -" > ": -"
+"Des pas derri}re toi..." > "Footsteps behind you..."
+"_tage " > "Floor "
+"  Niveau " > "  Level "
+"P %" > "P %"
+"Tu es mort, tu{ par " > "You died, killed by "
+"L'Amulette est @ toi !" > "The Amulet is yours!"
+"RETURN" > "RETURN"
+"Une porte." > "A door."
+"Un escalier : E pour monter." > "Stairs: C to climb."
+
+[dmarch]
+IF K = 65 > IF K = 87
+IF K = 82 > IF K = 65
+"Le marchand" > "The merchant"
+"Il attend dans l'escalier..." > "He waits on the stairs..." @7
+"ESPACE monter @ l'{tage " > "SPACE climb to floor "
+"Je n'ai pas mieux que la tienne." > "I have nothing better than yours."
+"Il te manque " > "You are "
+" pi}ces." > " coins short."
+"March{ conclu !" > "It's a deal!"
+" pi}ces   *" > " coins   *"
+"P" > "P"
+"% Potion" > "% Potion"
+"A" > "W"
+"R" > "A"
+"Tu as la meilleure" > "You have the best"
+
+[donjon]
+WHILE K<>79 & K<>111 & K<>78 & K<>110 > WHILE K<>89 & K<>121 & K<>78 & K<>110
+IF K = 79 | K = 111 > IF K = 89 | K = 121
+"Abandonner la partie en cours ?" > "Abandon the current game?"
+"O oui    N non" > "Y yes    N no"
+"=  =  Bonne ann{e 2027  =  =" > "=  =  Happy New Year 2027  =  ="
+"Commandes" > "Controls" @16
+"R}gles" > "Rules"
+"Fl}ches" > "Arrows"
+"avancer, ou attaquer le" > "move, or attack the"
+"monstre qui est devant" > "monster in front of you"
+"ESPACE" @2 > "SPACE"
+"attendre un tour, m^me en" > "wait for a turn, even in"
+"combat" > "combat"
+"P" > "P"
+"% boire une potion (un tour)" > "% drink a potion (one turn)"
+"* +10 @ 20 points de vie" > "* +10 to 20 life points"
+"E" > "C"
+"monter, sur l'escalier" > "climb, on the stairs"
+"S" > "S"
+"sauver la partie et quitter" > "save the game and quit"
+"But" > "Goal"
+"prendre l'Amulette, gard{e" > "take the Amulet, guarded"
+"par le dragon @ l'{tage 8" > "by the dragon on floor 8"
+"Objets" > "Items"
+"marche dessus pour prendre" > "walk on them to take them"
+"Arme" > "Weapon"
+"& tu frappes plus fort" > "& you strike harder"
+"Armure" > "Armour"
+"# tu pares mieux" > "# you parry better"
+"la meilleure est gard{e" > "the best one is kept"
+"Niveau" > "Level"
+"tuer donne de l'exp{rience" > "killing gives experience"
+"un niveau : * +6, force +1" > "a level: * +6, strength +1"
+"Vie" > "Life"
+"* potions et niveaux seuls" > "* potions and levels only"
+"Or" > "Gold"
+"$ marchand (@ l'escalier)" > "$ merchant (on the stairs)"
+"R]deurs" > "Prowlers"
+"ils viennent si tu tra~nes" > "they come if you linger"
+"ESPACE" @17 > "SPACE"
+"ESPACE reprendre  C commandes et r}gles" > "SPACE resume   C controls and rules"
+"ESPACE jouer   C commandes et r}gles" > "SPACE play   C controls and rules"
+"N nouvelle partie  S scores  Q fin" > "N new game   S scores   Q quit"
+"S meilleurs scores    Q quitter" > "S best scores    Q quit"
+
+[dfin]
+# les noms commencent par « the » (4 lettres), jamais par l'
+J = 3-(N$(1,M) = 39) > J = 4
+"Ci-g~t" > "Here lies" @16
+"tu{ par" > "killed by" @16
+"{tage " > "floor "
+"tour " > "turn "
+"Victoire !" @15 > "Victory!" @16
+"Victoire !" @27 > "Victory!"
+"a rapport{ l'Amulette du" > "brought back the Amulet"
+"donjon en " > "of the donjon in "
+" tours." > " turns."
+"   exp{rience " > "   experience "
+"   score " > "   score "
+"Ton nom, puis RETURN" > "Your name, then RETURN" @9
+"Un instant...         " > "One moment...         "
+"Inconnu" > "Unknown"
+"Meilleurs scores" > "Best scores" @14
+"H{ros      score {tage tu{ par" > "Hero       score floor killed by"
+" : " > ": "
+", pas dans la liste." > ", not in the list."
+"ESPACE : titre" > "SPACE: title" @14

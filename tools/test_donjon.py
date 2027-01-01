@@ -6,6 +6,7 @@ monstres et objets sur des cases de sol différentes, monstres de l'étage,
 Amulette et dragon au dernier.
   test_donjon.py [-n N] [-v] [DETAGE.COM]
 N étages de chaque profondeur (défaut 6) ; -v : affiche les plans.
+DETAGE.COM : la version française ou l'anglaise (build/donjon/en/).
 Sans DETAGE.COM, le programme est d'abord traduit (~5 min sur le Pi)."""
 import os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -42,19 +43,22 @@ def essai(T, com, et, g, table):
     os.mkdir(d)
     shutil.copy(com, os.path.join(d, 'DETAGE.COM'))
     s = open(os.path.join(SRC, 'monstres.txt')).read()
-    open(os.path.join(d, 'MONSTRES.TXT'), 'w', newline='').write(s.replace('\n', '\r\n'))
+    en = b'MONSTERS' in open(com, 'rb').read()         # version anglaise : autres noms
+    monstres, partie, niveau = (('MONSTERS.TXT', 'GAME.DAT', 'FLOOR.DAT') if en else
+                                ('MONSTRES.TXT', 'PARTIE.DAT', 'NIVEAU.DAT'))
+    open(os.path.join(d, monstres), 'w', newline='').write(s.replace('\n', '\r\n'))
     e = [0] * 228
     e[0] = 1
     e[1:5] = et, 20, 20, 3
-    open(os.path.join(d, 'PARTIE.DAT'), 'wb').write(struct.pack('<228h', *e))
+    open(os.path.join(d, partie), 'wb').write(struct.pack('<228h', *e))
     env = dict(os.environ, TICKS=str((et * 7919 + g * 104729 + 77) & 65535))
     o = subprocess.run([sys.executable, RUN, d, 'DETAGE.COM'], capture_output=True, text=True, env=env).stdout
     err = []
     if 'CHAIN' not in o:
         return et, g, ['pas de RUN : ' + o[-200:]], [], 0
     n = int(re.search(r'(\d+) instructions', o).group(1))
-    c = open(os.path.join(d, 'NIVEAU.DAT'), 'rb').read()[:LC * LL]
-    e = mots(os.path.join(d, 'PARTIE.DAT'))
+    c = open(os.path.join(d, niveau), 'rb').read()[:LC * LL]
+    e = mots(os.path.join(d, partie))
     ch = [[chr(c[y * LC + x] & 127) for x in range(LC)] for y in range(LL)]
     if any(b < 128 for b in c):
         err.append('case déjà vue')

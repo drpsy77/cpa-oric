@@ -30,8 +30,8 @@ The FUNCT key opens the menus everywhere. Then [`cpa-anim-en.dsk`](https://githu
 `DEMO` (pictures and animations); [`cpa-logo-en.dsk`](https://github.com/drpsy77/cpa-oric/releases/latest/download/cpa-logo-en.dsk): `LOGO DEMO`, then
 `DEMO` (the turtle draws a tree).
 
-**Play DONJON**, a roguelike written in GRAPHER (in French): [`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)
-starts on the game. Monsters, drawings and sounds can be changed on the Oric itself, without
+**Play DONJON**, a roguelike written in GRAPHER: [`cpa-donjon-en.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon-en.dsk)
+starts on the game (in French: [`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)). Monsters, drawings and sounds can be changed on the Oric itself, without
 recompiling: see [`docs/en/donjon.md`](docs/en/donjon.md).
 
 **See it run**: GRAPHER and the scrolling road of `ROAD.GRX` (video, French version of the disk).
