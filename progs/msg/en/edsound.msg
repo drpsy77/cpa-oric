@@ -104,7 +104,7 @@ K_YES   = "Y"           ; touche Oui
 K_DEC   = "."           ; point des durées
 
 m_bad     .asc "Not a .SFX file",13,10,"$"
-m_head    .asc "St. Note Nse Vol Len Sl-p Sl-v"
+m_head    .asc "Note Nse Vol Len Sl-p Sl-v Sl-n"
 ; noms des douze notes (sans EDSOUND.CFG), 4 caractères chacun
 n_def     .asc "C   C#  D   D#  E   F   F#  G   G#  A   A#  B   "
 m_bad2    .asc "Not a .SFX file: new one",0
@@ -147,8 +147,9 @@ d_vol     .asc "Volume 0-15, 16 envelope",0
 d_dur     .asc "Length 1-254 (1/50 s)",0
 d_glh     .asc "Pitch: + each 1/50 s",0
 d_glv     .asc "Volume: 1/16 per 1/50 s",0
+d_glb     .asc "Noise: 1/16 per 1/50 s",0
 h_note    .asc "SPC:play RET:from Z-M:notes ^I:list",0
 h_val     .asc "SPC:play RET:from 0-9 + - ^I:list",0
 h_lst     .asc "SPC:play  RETURN:steps  ^X ^C ^V:sound",0
 hints     .word h_note, h_val, h_lst
-cdesc     .word d_note, d_brt, d_vol, d_dur, d_glh, d_glv
+cdesc     .word d_note, d_brt, d_vol, d_dur, d_glh, d_glv, d_glb

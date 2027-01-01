@@ -132,7 +132,8 @@ def son_au_hasard(rnd):
         vol = rnd.choice([0, 15, 16, rnd.randint(0, 15)])
         glh = rnd.choice([0, 0, rnd.randint(-128, 127)])
         glv = rnd.choice([0, 0, rnd.randint(-128, 127)])
-        pas.append((rnd.randint(1, 30), note, bruit, vol, glh, glv))
+        glb = rnd.choice([0, 0, rnd.randint(-128, 127), rnd.randint(-16, 16)])
+        pas.append((rnd.randint(1, 30), note, bruit, vol, glh, glv, glb))
     return pas, rnd.random() < 0.3
 
 
@@ -155,7 +156,7 @@ def main():
     m.appel("sx_on")
     verif(m.octet("sx_old", 1) | m.octet("sx_old", 2) << 8 == SYSIRQ,
           "sx_on deux fois : ancien vecteur perdu")
-    ton = mksfx.octets_pas([(3, 100, None, 10, 0, 0)], False)
+    ton = mksfx.octets_pas([(3, 100, None, 10, 0, 0, 0)], False)
     m.mem[DONNEES:DONNEES + len(ton)] = list(ton)
     m.appel("sx_play", 1, DONNEES & 255, DONNEES >> 8)
     m.ifr = 0x40
@@ -239,7 +240,7 @@ def main():
         sons.append(([], True))                         # boucle vide
         pire = max(pire, campagne("hasard %d" % n, sons, 1500, rnd, True))
 
-    taille = sym["sx_gv"] + 3 - sym["sx_on"]
+    taille = sym["sx_nf"] + 3 - sym["sx_on"]
     print("snd_inc.s : %d octets, trame la plus longue : %d instructions"
           % (taille, pire))
     for f in fautes[:20]:

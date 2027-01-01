@@ -18,7 +18,9 @@
 ;        (signé ; un résultat hors de 0-4095 est refusé, la hauteur reste)
 ;     6  glissement du volume : ajouté à chaque trame, en seizièmes de
 ;        cran (signé ; -16 = un cran de moins par trame ; arrêt à 0 et 15)
-;     7  réservé (0)
+;     7  glissement du bruit : ajouté à chaque trame, en seizièmes de cran
+;        (signé ; positif : plus grave ; arrêt à 0 et 31 ; sans effet
+;        dans un pas sans bruit)
 ;  Le pas dure « durée » trames : celle où il est pris, puis durée - 1
 ;  trames où les glissements s'appliquent. Le générateur de bruit et
 ;  l'enveloppe sont communs aux trois voix.
@@ -298,6 +300,11 @@ v1      sta sx_vol,x
         iny
         jsr sx_rd
         sta sx_gv,x
+        iny
+        jsr sx_rd
+        sta sx_gb,x
+        lda #0
+        sta sx_nf,x
         clc
         lda sx_plo,x
         adc #SX_STEP
@@ -350,7 +357,46 @@ p       clc
         lda sx_t2
         sta sx_lo,x
         jsr sx_wper
-v       lda sx_vol,x
+v       lda sx_gb,x             ; bruit, en seizièmes : sx_nz et sx_nf
+        beq vo                  ;   (seizièmes dans le quartet haut)
+        ldy sx_nz,x
+        bmi vo                  ; pas de bruit
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc sx_nf,x
+        sta sx_nf,x
+        php
+        lda sx_gb,x             ; / 16, signe étendu
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp #8
+        bcc np
+        ora #$F0
+np      plp
+        adc sx_nz,x
+        bmi lo
+        cmp #31
+        bcc nw
+        lda #31                 ; arrêt à 31
+        bne cl
+lo      lda #0                  ; arrêt à 0
+cl      pha
+        lda #0
+        sta sx_nf,x
+        pla
+nw      cmp sx_nz,x
+        beq vo
+        sta sx_nz,x
+        stx sx_v
+        ldx #6
+        jsr sx_ay
+        ldx sx_v
+vo      lda sx_vol,x
         cmp #$F1
         bcs e                   ; enveloppe
         lda sx_gv,x
@@ -455,3 +501,5 @@ sx_nz   .dsb 3,0                ; bruit (bit 7 : aucun)
 sx_vol  .dsb 3,0                ; volume en seizièmes ($FF : enveloppe)
 sx_gh   .dsb 3,0
 sx_gv   .dsb 3,0
+sx_gb   .dsb 3,0
+sx_nf   .dsb 3,0                ; fraction du bruit

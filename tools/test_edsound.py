@@ -225,7 +225,7 @@ class Modele:
             v = -self.num if self.neg else self.num
             if self.px == 3 and v == 0:
                 v = 1
-            self.ecrire((1, 3, 4, 0, 5, 6)[self.px], bytes([v & 255]))
+            self.ecrire((1, 3, 4, 0, 5, 6, 7)[self.px], bytes([v & 255]))
 
     def chiffre(self, d):
         if self.zone:
@@ -243,7 +243,7 @@ class Modele:
             self.neg, self.mns, self.num = self.mns, 0, 0
             self.sauve = sauve
         t = self.num * 10 + d
-        if t > (4095, 31, 16, 254, 127, 127)[self.px] + self.neg:
+        if t > (4095, 31, 16, 254, 127, 127, 127)[self.px] + self.neg:
             return
         self.num = t
         self.nd += 1
@@ -280,15 +280,19 @@ class Modele:
                 if 0 <= v <= 4095:
                     self.ecrire(1, bytes([v & 255, v >> 8]))
             return
-        off = (0, 3, 4, 0, 5, 6)[x]
+        off = (0, 3, 4, 0, 5, 6, 7)[x]
         v = p[off]
         if x == 1 and v >= 0x80:
+            if s < 0:
+                return
             v = 0
+        elif x == 1 and v == 0 and s < 0:
+            v = 0x80                            # - sur 0 : pas de bruit
         else:
             if x >= 4 and v > 127:
                 v -= 256
             v += s
-            if not (0, 0, 0, 1, -128, -128)[x] <= v <= (0, 31, 16, 254, 127, 127)[x]:
+            if not (0, 0, 0, 1, -128, -128, -128)[x] <= v <= (0, 31, 16, 254, 127, 127, 127)[x]:
                 return
         self.ecrire(off, bytes([v & 255]))
 
@@ -368,7 +372,7 @@ class Modele:
         elif k == GA:
             self.px = max(0, self.px - (not self.zone))
         elif k == DR:
-            self.px = min(5, self.px + (not self.zone))
+            self.px = min(6, self.px + (not self.zone))
         elif k in (HA, 0xF4):
             if self.zone or k == 0xF4:
                 if self.cur:
@@ -387,7 +391,7 @@ class Modele:
             self.aller(0)
         elif k in (0xF0, 0xF1):
             if not self.zone:
-                self.px = 5 * (k & 1)
+                self.px = 6 * (k & 1)
         elif k in (0xF2, 0xF3):
             s = 1 if k == 0xF2 else -1
             if self.zone:
@@ -428,7 +432,7 @@ class Modele:
                 self.py = 0
             elif self.py < n:
                 self.garde()
-                pas[self.py] = pas[self.py][:1] + VIDE[1:7] + pas[self.py][7:]
+                pas[self.py] = pas[self.py][:1] + VIDE[1:]
         elif k == 0x8C:
             c = self.copie()
             if b"0" <= c[0][3:] < b"9":
@@ -517,7 +521,7 @@ def verifie(prog):
     # relu, réécrit à l'identique ; nom ajouté ; rien ne reste
     o = Oric(prog, plein, "DONJON")
     ok("chargement", o.fichier() == sfx)
-    ok("écran", o.ligne(2).startswith("  1   --  20   6   1    0    0 >PAS"))
+    ok("écran", o.ligne(2).startswith("  --  20   6   1    0    0    0>PAS"))
     o.touches([CTRL["S"]])
     ok("réécriture", o.f == {"DONJON  SFX": sfx + bytes(-len(sfx) % 128)})
     ok("message", "Enregistre" in o.ligne(27))
@@ -593,7 +597,7 @@ def verifie(prog):
     o.touches([0x93])
     ok("255 pas", "255 pas au plus" in o.ligne(27) and o.fichier() == long_)
     o.touches([HA, 0xF2] + [0xF2] * 11)
-    ok("dernière page", o.ligne(25).startswith("256 fin"))
+    ok("dernière page", o.ligne(25).startswith("fin"))
     o.touches([0x8C, ZONE] + [CTRL["C"]] + [CTRL["V"]] * 20)
     ok("mémoire pleine", "Memoire pleine" in o.ligne(27)
        and len(o.fichier()) == 8 + o.fichier()[4] * 2056)

@@ -5,8 +5,8 @@
 > French.
 
 Full-screen editor for `.SFX` files: the sound effects and short sequences of a game, played
-by `progs/snd_inc.s` (format and player: `docs/son.md` § 1, in French). One `.COM` (8,396
-bytes; 8,510 in French), nothing resident. The editor plays the sounds with the same library
+by `progs/snd_inc.s` (format and player: `docs/son.md` § 1, in French). One `.COM` (8,533
+bytes; 8,648 in French), nothing resident. The editor plays the sounds with the same library
 as the programs. On `cpa-en.dsk`, `cpa-examples-en.dsk`, `cpa-anim-en.dsk` and their French
 twins; `DUN.SFX` (`cpa-en.dsk`) holds ten example sounds.
 
@@ -22,12 +22,12 @@ in SPLIT mode, EDSOUND switches to text and goes back to it on leaving, the pict
 ## 2. Screen
 
      0|  File Edit Sound Step View           A
-     1|  St. Note Nse Vol Len Sl-p Sl-v DUN
-     2|    1 C  5  --  12   2    0    0  PAS
-     3|    2 E  5  --  12   2    0    0  EPEE
-     4|    3 G  5  --  12   2    0    0  TOUC
-     5|    4 C  6  --  12   9    0  -24  BLES
-     6|    5 end                        >OR
+     1|  Note Nse Vol Len Sl-p Sl-v Sl-n  DUN
+     2|  C  5  --  12   2    0    0    0  PAS
+     3|  E  5  --  12   2    0    0    0  EPEE
+     4|  G  5  --  12   2    0    0    0  TOUC
+     5|  C  6  --  12   9    0  -24    0  BLES
+     6|  end                             >OR
     20|                                 5/10
     21|                                 4 st.
     22|                                 0.30 s
@@ -37,7 +37,7 @@ in SPLIT mode, EDSOUND switches to text and goes back to it on leaving, the pict
     27|  step 2 Note  octave 5                *
 
 - **Grid** (24 steps visible, it scrolls): one line per step, then `end` or `loop`. The
-  cursor's cell is in inverse video.
+  cursor's cell is in inverse video; the step number is on the status line.
 
   | Column | Contents |
   |---|---|
@@ -47,8 +47,9 @@ in SPLIT mode, EDSOUND switches to text and goes back to it on leaving, the pict
   | Len | duration, 1 to 254 fiftieths of a second |
   | Sl-p | pitch slide: added to the period every fiftieth (-128 to 127; positive: downwards) |
   | Sl-v | volume slide, in sixteenths of a level per fiftieth (-16: one level less each time) |
+  | Sl-n | noise slide, in sixteenths of a level per fiftieth (positive: downwards; stops at 0 and 31); no effect if Nse is `--` |
 
-- **List** of the sounds (17 visible); `>`: the current sound. Above it, the file name (7
+- **List** of the sounds (17 visible); `>`: the current sound. Above it, the file name (6
   characters; in full on the status line when in the list).
 - **Below**: rank and number of sounds, number of steps, total duration, test voice,
   background sound.
@@ -83,7 +84,7 @@ Two areas: the grid and the list; `^I` goes from one to the other.
 
 **Other columns**: type the number (a digit that would exceed the maximum is ignored; DEL
 removes the last digit), `+` and `-` adjust it. For a negative slide, `-` then the number.
-DEL: no noise, or 0 (length: 1).
+DEL: no noise, or 0 (length: 1). Noise: `-` on 0 gives `--` (no noise), `+` on `--` gives 0.
 
 **End line**: a piano note, or a number, adds a step (a copy of the last one). After a note
 the cursor stays on the end: notes can be typed one after another. `+` or `-`: `end` becomes

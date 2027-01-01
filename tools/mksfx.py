@@ -11,7 +11,7 @@ Format de la source :
 
   ; commentaire (ligne ignorée, comme les lignes vides)
   SON NOM            un son : nom de 4 caractères au plus ; suivent ses pas
-  note bruit volume durée gl-h gl-v
+  note bruit volume durée gl-h gl-v gl-b
      note    DO4, FA#5, C4, A#3 (octaves 1 à 8, DO4 = do central),
              ou la période de l'AY (0 à 4095 : fréquence = 62 500 / période),
              ou - : pas de note
@@ -22,6 +22,8 @@ Format de la source :
              (-128 à 127 ; facultatif, 0)
      gl-v    glissement du volume, en seizièmes de cran par trame
              (-128 à 127 ; facultatif, 0)
+     gl-b    glissement du bruit, en seizièmes de cran par trame
+             (-128 à 127 ; positif : plus grave ; facultatif, 0)
   FIN                fin du son, ou BOUCLE : reprise au premier pas
 
 Fichier .SFX : en-tête de 8 octets (SFX, version 1, nombre de sons, trois
@@ -61,7 +63,7 @@ def periode(mot):
 
 
 def lire(chemin):
-    """Liste de (nom, pas, boucle) ; pas : (durée, note, bruit, vol, glh, glv)."""
+    """Liste de (nom, pas, boucle) ; pas : (durée, note, bruit, vol, glh, glv, glb)."""
     sons, cour, clos = [], None, True
     for n, l in enumerate(open(chemin, encoding="utf-8"), 1):
         l = l.split(";")[0].strip()
@@ -88,21 +90,23 @@ def lire(chemin):
             cour[2] = t[0].upper() == "BOUCLE"
             clos = True
             continue
-        if not 4 <= len(t) <= 6:
-            faute("« note bruit volume durée [gl-h [gl-v]] » attendu")
+        if not 4 <= len(t) <= 7:
+            faute("« note bruit volume durée [gl-h [gl-v [gl-b]]] » attendu")
         try:
             note = periode(t[0])
             bruit = None if t[1] == "-" else int(t[1])
             vol, dur = int(t[2]), int(t[3])
             glh = int(t[4]) if len(t) > 4 else 0
             glv = int(t[5]) if len(t) > 5 else 0
+            glb = int(t[6]) if len(t) > 6 else 0
         except ValueError as e:
             faute(str(e))
         if (bruit is not None and not 0 <= bruit <= 31) or not 0 <= vol <= 16 \
                 or not 1 <= dur <= 254 or not -128 <= glh <= 127 \
-                or not -128 <= glv <= 127:
+                or not -128 <= glv <= 127 \
+                or not -128 <= glb <= 127:
             faute("valeur hors limites")
-        cour[1].append((dur, note, bruit, vol, glh, glv))
+        cour[1].append((dur, note, bruit, vol, glh, glv, glb))
     if not sons or len(sons) > 255 or not clos:
         sys.exit(f"{chemin} : 1 à 255 sons, chacun fini par FIN ou BOUCLE")
     for nom, pas, _ in sons:
@@ -114,10 +118,10 @@ def lire(chemin):
 def octets_pas(pas, boucle):
     """Les pas d'un son et son pas de fin, comme les lit snd_inc.s."""
     b = bytearray()
-    for dur, note, bruit, vol, glh, glv in pas:
+    for dur, note, bruit, vol, glh, glv, glb in pas:
         p = 0x8000 if note is None else note
-        b += struct.pack("<BHBBbbB", dur, p, 0x80 if bruit is None else bruit,
-                         vol, glh, glv, 0)
+        b += struct.pack("<BHBBbbb", dur, p, 0x80 if bruit is None else bruit,
+                         vol, glh, glv, glb)
     return bytes(b + bytes([255 if boucle else 0]) + bytes(7))
 
 
@@ -181,8 +185,8 @@ class Joueur:
                 self.stop(k)
                 return
             break
-        _, v.lo, v.hi, v.nz, vol, v.gh, v.gv, _ = v.d[v.pos:v.pos + 8]
-        v.cnt = dur
+        _, v.lo, v.hi, v.nz, vol, v.gh, v.gv, v.gb = v.d[v.pos:v.pos + 8]
+        v.cnt, v.nf = dur, 0
         v.vol = 0xFF if vol >= 16 else vol << 4
         v.pos += 8
         m = self.mix | (1 << k) | (8 << k)
@@ -203,6 +207,11 @@ class Joueur:
             if 0 <= p <= 4095:
                 v.lo, v.hi = p & 255, p >> 8
                 self._wper(k)
+        if v.gb and v.nz < 0x80:                # bruit : v.nf, seizièmes
+            s = v.nz * 16 + v.nf + (v.gb - 256 if v.gb > 127 else v.gb)
+            n, v.nf = divmod(max(0, min(31 * 16, s)), 16)
+            if n != v.nz:
+                v.nz = self.reg[6] = n
         if v.vol < 0xF1 and v.gv:
             s = v.vol + (v.gv - 256 if v.gv > 127 else v.gv)
             v.vol = max(0, min(0xF0, s))

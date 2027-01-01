@@ -1,8 +1,8 @@
 # EDSOUND — référence
 
 Éditeur plein écran des fichiers `.SFX` : les bruitages et courtes séquences d'un jeu, joués
-par `progs/snd_inc.s` (format et joueur : `docs/son.md` § 1). Un `.COM` (8 510 octets ;
-8 396 en anglais), rien de résident. L'éditeur joue les sons avec la même bibliothèque que
+par `progs/snd_inc.s` (format et joueur : `docs/son.md` § 1). Un `.COM` (8 648 octets ;
+8 533 en anglais), rien de résident. L'éditeur joue les sons avec la même bibliothèque que
 les programmes. Sur `cpa.dsk`, `cpa-exemples.dsk`, `cpa-anim.dsk` et leurs jumelles
 anglaises ; `DUN.SFX` (`cpa.dsk`) contient dix sons d'exemple.
 
@@ -18,12 +18,12 @@ Lancé en mode SPLIT, EDSOUND passe en texte et y revient en sortant, l'image in
 ## 2. Écran
 
      0|  Fichier Edit Son Pas Vue            A
-     1|  Pas Note Brt Vol Dur Gl-h Gl-v DUN
-     2|    1 DO 5  --  12   2    0    0  PAS
-     3|    2 MI 5  --  12   2    0    0  EPEE
-     4|    3 SOL5  --  12   2    0    0  TOUC
-     5|    4 DO 6  --  12   9    0  -24  BLES
-     6|    5 fin                        >OR
+     1|  Note Brt Vol Dur Gl-h Gl-v Gl-b  DUN
+     2|  DO 5  --  12   2    0    0    0  PAS
+     3|  MI 5  --  12   2    0    0    0  EPEE
+     4|  SOL5  --  12   2    0    0    0  TOUC
+     5|  DO 6  --  12   9    0  -24    0  BLES
+     6|  fin                             >OR
     20|                                 5/10
     21|                                 4 pas
     22|                                 0,30 s
@@ -33,7 +33,7 @@ Lancé en mode SPLIT, EDSOUND passe en texte et y revient en sortant, l'image in
     27|  pas 2 Note  octave 5                 *
 
 - **Grille** (24 pas visibles, elle défile) : une ligne par pas, puis `fin` ou `boucle`. La
-  case du curseur est en vidéo inverse.
+  case du curseur est en vidéo inverse ; le numéro du pas est dans la ligne d'état.
 
   | Colonne | Contenu |
   |---|---|
@@ -43,8 +43,9 @@ Lancé en mode SPLIT, EDSOUND passe en texte et y revient en sortant, l'image in
   | Dur | durée, 1 à 254 cinquantièmes de seconde |
   | Gl-h | glissement de la hauteur : ajouté à la période à chaque cinquantième (-128 à 127 ; positif : vers le grave) |
   | Gl-v | glissement du volume, en seizièmes de cran par cinquantième (-16 : un cran de moins à chaque fois) |
+  | Gl-b | glissement du bruit, en seizièmes de cran par cinquantième (positif : vers le grave ; arrêt à 0 et 31) ; sans effet si Brt est `--` |
 
-- **Liste** des sons (17 visibles) ; `>` : le son courant. Au-dessus, le nom du fichier (7
+- **Liste** des sons (17 visibles) ; `>` : le son courant. Au-dessus, le nom du fichier (6
   caractères ; en entier sur la ligne d'état quand on est dans la liste).
 - **En dessous** : rang et nombre de sons, nombre de pas, durée totale, voix d'essai, son de
   fond.
@@ -79,7 +80,8 @@ Deux zones : la grille et la liste ; `^I` passe de l'une à l'autre.
 
 **Autres colonnes** : le nombre se tape (un chiffre qui dépasserait le maximum est ignoré ;
 DEL retire le dernier chiffre), `+` et `-` l'ajustent. Pour un glissement négatif, `-` puis le
-nombre. DEL : pas de bruit, ou 0 (durée : 1).
+nombre. DEL : pas de bruit, ou 0 (durée : 1). Bruit : `-` sur 0 donne
+`--` (pas de bruit), `+` sur `--` donne 0.
 
 **Ligne de fin** : une note du piano, ou un nombre, ajoute un pas (copie du dernier). Après
 une note, le curseur reste sur la fin : les notes se tapent à la suite. `+` ou `-` : `fin`

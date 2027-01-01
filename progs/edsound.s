@@ -31,7 +31,7 @@ GROW    = 2             ; première ligne de la grille et de la liste
 GROWS   = 24            ; pas affichés
 LROWS   = 17            ; sons affichés (lignes 2-18)
 PCOL    = 33            ; panneau de droite
-LBW     = 30            ; largeur d'une ligne de la grille
+LBW     = 31            ; largeur d'une ligne de la grille
 MAXSND  = 2056          ; un son de 255 pas : 8 + 256 x 8
 NOFOND  = $FF
 TNUM    = 75            ; colonne Note : un nombre se ferme après 1,5 s
@@ -55,7 +55,8 @@ rp      = $2C           ; pas lu (draw_row, transposition, durée)
 cur     = $2E           ; numéro du son courant
 nst     = $2F           ; son nombre de pas
 px      = $30           ; colonne : 0 note, 1 bruit, 2 volume, 3 durée,
-                        ;   4 glissement de hauteur, 5 de volume
+                        ;   4 glissement de hauteur, 5 de volume,
+                        ;   6 du bruit
 py      = $31           ; pas du curseur (nst : la ligne de fin)
 gtop    = $32           ; premier pas affiché
 zone    = $33           ; 0 grille, 1 liste
@@ -498,7 +499,7 @@ k_right
         lda zone
         bne r
         lda px
-        cmp #5
+        cmp #6
         bcs r
         inc px
 r       jmp light
@@ -556,7 +557,7 @@ k_home  lda zone
 khr     jmp light
 k_end   lda zone
         bne khr
-        lda #5
+        lda #6
         sta px
         jmp light
 k_pgup
@@ -1119,10 +1120,20 @@ s       lda #1
         lda (pasp),y
         cpx #1
         bne ad
-        cmp #$80                ; pas de bruit : 0
-        bcc ad
+        cmp #$80
+        bcc nz
+        lda dig                 ; pas de bruit : + donne 0, - ne fait rien
+        bmi r
         lda #0
         beq w
+nz      tay                     ; - sur 0 : pas de bruit
+        bne ad
+        ldy dig
+        bpl ad
+        lda #$80
+        ldy #3
+        sta (pasp),y
+        rts
 ad      clc
         adc dig
         cpx #4                  ; glissements : -128 à 127
@@ -1921,7 +1932,7 @@ k_erase
         cmp nst
         beq r
         jsr sv
-        ldy #6
+        ldy #7
 l       lda st_new,y
         sta (pasp),y
         dey
@@ -2101,15 +2112,6 @@ in      cmp py
 h0      lda kk
         jsr step_adr
         lda kk
-        clc
-        adc #1
-        sta t0
-        lda #0
-        adc #0
-        sta t0+1
-        ldx #2
-        jsr num_r
-        lda kk
         cmp nst
         bne pas
         ldy #0                  ; ligne de fin : « fin » ou « boucle »
@@ -2125,10 +2127,10 @@ f1      sta src
         ldy #0
 f2      lda (src),y
         beq f3
-        sta lb+4,y
+        sta lb,y
         iny
         bne f2
-f3      ldy #4                  ; vidéo inverse sur les 6 colonnes
+f3      ldy #0                  ; vidéo inverse sur les 6 colonnes
         ldx #6
         jmp inv
 pas     jsr put_nm
@@ -2136,26 +2138,30 @@ pas     jsr put_nm
         lda (rp),y
         bpl b1
         lda #"-"
-        sta lb+10
-        sta lb+11
+        sta lb+6
+        sta lb+7
         bne b2
-b1      ldx #11
+b1      ldx #7
         jsr num_8
 b2      ldy #4
         lda (rp),y
-        ldx #15
+        ldx #11
         jsr num_8
         ldy #0
         lda (rp),y
-        ldx #19
+        ldx #15
         jsr num_8
         ldy #5
         lda (rp),y
-        ldx #24
+        ldx #20
         jsr num_s
         ldy #6
         lda (rp),y
-        ldx #29
+        ldx #25
+        jsr num_s
+        ldy #7
+        lda (rp),y
+        ldx #30
         jsr num_s
         ldx px
         ldy fcol,x
@@ -2180,7 +2186,7 @@ c1      lda lb,x
         rts
 .)
 
-; put_nm : la note du pas rp en lb+4 : son nom et son octave, sa période
+; put_nm : la note du pas rp en lb : son nom et son octave, sa période
 ;   si ce n'est pas exactement celle d'une note, ou --
 put_nm
 .(
@@ -2192,12 +2198,12 @@ put_nm
         sta t0+1
         bpl n
         lda #"-"
-        sta lb+6
-        sta lb+7
+        sta lb+2
+        sta lb+3
         rts
 n       jsr note_find
         bcc y
-        ldx #7
+        ldx #3
         jmp num_r
 y       ldx #"0"
 s       inx                     ; octave
@@ -2210,16 +2216,16 @@ o       stx tmpb
         asl
         tay
         lda names,y             ; trois caractères au moins
-        sta lb+4
+        sta lb
         lda names+1,y
-        sta lb+5
+        sta lb+1
         lda names+2,y
-        sta lb+6
-        ldx #7
+        sta lb+2
+        ldx #3
         lda names+3,y
         cmp #" "
         beq e
-        sta lb+7
+        sta lb+3
         inx
 e       lda tmpb
         sta lb,x
@@ -2280,7 +2286,7 @@ l       iny
 ; pclear : ligne X du panneau de droite effacée ; Y = sa colonne
 pclear
         jsr row_ptr
-        ldy #PCOL-1
+        ldy #PCOL
         lda #" "
 pc1     sta (scr),y
         iny
@@ -2327,20 +2333,21 @@ l       inx
         rts
 .)
 
-; draw_list : nom du fichier (7 caractères), sons
+; draw_list : nom du fichier (6 caractères), sons
 draw_list
 .(
         ldx #1
         jsr pclear
         lda hasname
         beq lst
+        iny
         ldx #1
 n       lda fcb_main,x
         and #$7F
         sta (scr),y
         iny
         inx
-        cpx #8
+        cpx #7
         bne n
 lst     lda ltop
         jsr snd_ptr
@@ -3625,12 +3632,12 @@ gq_split .byt G_MODE,2,0,0,0,0
 ; Tables
 ; ---------------------------------------------------------------------
 ; colonnes de la grille : octet du pas, minimum, maximum, place dans lb
-fld     .byt 1,3,4,0,5,6
-mnlo    .byt 0,0,0,1,0,0
-mxlo    .byt <4095,31,16,254,127,127
-mxhi    .byt >4095,0,0,0,0,0
-fcol    .byt 4,9,13,17,21,26
-fwid    .byt 5,3,3,3,4,4
+fld     .byt 1,3,4,0,5,6,7
+mnlo    .byt 0,0,0,1,0,0,0
+mxlo    .byt <4095,31,16,254,127,127,127
+mxhi    .byt >4095,0,0,0,0,0,0
+fcol    .byt 0,5,9,13,17,22,27
+fwid    .byt 5,3,3,3,4,4,4
 ; périodes de l'octave 1 (do à si)
 per1l   .byt <1911,<1804,<1703,<1607,<1517,<1432
         .byt <1351,<1276,<1204,<1136,<1073,<1012

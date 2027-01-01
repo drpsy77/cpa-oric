@@ -105,7 +105,7 @@ K_YES   = "O"           ; touche Oui
 K_DEC   = ","           ; virgule des durées
 
 m_bad     .asc "Pas un fichier .SFX",13,10,"$"
-m_head    .asc "Pas Note Brt Vol Dur Gl-h Gl-v"
+m_head    .asc "Note Brt Vol Dur Gl-h Gl-v Gl-b"
 ; noms des douze notes (sans EDSOUND.CFG), 4 caractères chacun
 n_def     .asc "DO  DO# RE  RE# MI  FA  FA# SOL SOL#LA  LA# SI  "
 m_bad2    .asc "Pas un fichier .SFX : nouveau",0
@@ -148,8 +148,9 @@ d_vol     .asc "Volume 0 a 15, 16 envel.",0
 d_dur     .asc "Duree 1 a 254 (1/50 s)",0
 d_glh     .asc "Hauteur : + par 1/50 s",0
 d_glv     .asc "Volume : 1/16 par 1/50 s",0
+d_glb     .asc "Bruit : 1/16 par 1/50 s",0
 h_note    .asc "ESP:jouer RET:d'ici Z-M:notes ^I:liste",0
 h_val     .asc "ESP:jouer RET:d'ici 0-9 + - ^I:liste",0
 h_lst     .asc "ESP:jouer  RETURN:pas  ^X ^C ^V:son",0
 hints     .word h_note, h_val, h_lst
-cdesc     .word d_note, d_brt, d_vol, d_dur, d_glh, d_glv
+cdesc     .word d_note, d_brt, d_vol, d_dur, d_glh, d_glv, d_glb
