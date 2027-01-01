@@ -12,7 +12,7 @@ import sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = ["manuel.md", "logo.md", "grapher.md", "cmder.md", "edsprite.md", "edsound.md",
         "architecture.md", "vision.md", "usb.md", "console-distance.md",
-        "loci-modem-wifi.md"]
+        "loci-modem-wifi.md", "donjon.md"]
 
 
 def forme(p):

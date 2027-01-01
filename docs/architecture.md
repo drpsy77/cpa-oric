@@ -325,7 +325,8 @@ décidé), sans récit, sans dates de discussion, sans « Pierre a dit ». L'his
   `docs/points-de-fonction.md` (§ 2.4) sont mis à jour ; rien n'est raconté.
 - `README.md` (anglais) et `README.fr.md` (français) vont ensemble : un changement de l'un
   est reporté dans l'autre. De même pour les documents traduits dans `docs/en/` : ceux
-  d'utilisation (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`) et cinq
+  d'utilisation (`manuel.md`, `logo.md`, `grapher.md`, `cmder.md`, `edsprite.md`, `edsound.md`,
+  `donjon.md`) et cinq
   documents internes (`architecture.md`, `vision.md`, `usb.md`, `console-distance.md`,
   `loci-modem-wifi.md`) ; les autres sont en français seulement. `python3 tools/check_en.py`
   signale une traduction en retard (titres, tableaux, exemples).

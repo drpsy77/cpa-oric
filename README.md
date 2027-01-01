@@ -30,13 +30,17 @@ The FUNCT key opens the menus everywhere. Then [`cpa-anim-en.dsk`](https://githu
 `DEMO` (pictures and animations); [`cpa-logo-en.dsk`](https://github.com/drpsy77/cpa-oric/releases/latest/download/cpa-logo-en.dsk): `LOGO DEMO`, then
 `DEMO` (the turtle draws a tree).
 
+**Play DONJON**, a roguelike written in GRAPHER (in French): [`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)
+starts on the game. Monsters, drawings and sounds can be changed on the Oric itself, without
+recompiling: see [`docs/en/donjon.md`](docs/en/donjon.md).
+
 **See it run**: GRAPHER and the scrolling road of `ROAD.GRX` (video, French version of the disk).
 
 [![CP/A: GRAPHER demo with ROAD](https://img.youtube.com/vi/ax6hLICHst0/hqdefault.jpg)](https://www.youtube.com/watch?v=ax6hLICHst0)
 
 A small "CP/M-like" system for the Oric Atmos, written in 6502 assembly. Version 0.9.
 
-The disks are not in the repository: download them from the
+The disks (except the game's) are not in the repository: download them from the
 [Releases](https://github.com/drpsy77/cpa-oric/releases/latest) page (one by one, or all of
 them in an archive), or build them with `./build.sh`.
 
@@ -107,7 +111,7 @@ is the first thing you notice. It comes from the design:
 
 ## Documentation
 
-The user documents, the vision, the architecture, the USB stick, the WiFi modem and the remote console are in English in `docs/en/`; the others are in French.
+The user documents, the dungeon game, the vision, the architecture, the USB stick, the WiFi modem and the remote console are in English in `docs/en/`; the others are in French.
 
 | Document | Contents |
 |---|---|
@@ -118,7 +122,7 @@ The user documents, the vision, the architecture, the USB stick, the WiFi modem 
 | [`docs/en/edsprite.md`](docs/en/edsprite.md) | EDSPRITE, the sprite and character editor |
 | [`docs/en/edsound.md`](docs/en/edsound.md) | EDSOUND, the sound editor |
 | `docs/son.md` | sound: sequence player, `.SFX` files, EDSOUND and GRAPHER commands (working specification, in French) |
-| `docs/donjon.md` | the dungeon game written in GRAPHER: rules, files, progress (in French) |
+| [`docs/en/donjon.md`](docs/en/donjon.md) | DONJON, the dungeon game written in GRAPHER: changing it without recompiling, rules, files |
 | [`docs/en/console-distance.md`](docs/en/console-distance.md) | remote console: the Mac types and reads in place of the Oric's keyboard and screen (REMOTE, `tools/remote.py`, protocol, showcase, read-only publishing; animated diagram: `docs/en/console-distance.html`) |
 | [`docs/en/vision.md`](docs/en/vision.md) | what CP/A is for, who it is for, principles, what it is not, version 1.0 |
 | [`docs/en/architecture.md`](docs/en/architecture.md) | layers, interface contract (BIOS, BDOS, page 2), memory map, conventions |

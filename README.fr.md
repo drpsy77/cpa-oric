@@ -31,13 +31,17 @@ La touche FUNCT ouvre les menus partout. Ensuite, [`cpa-anim.dsk`](https://githu
 `DEMO` (images et animations) ; [`cpa-logo.dsk`](https://github.com/drpsy77/cpa-oric/releases/latest/download/cpa-logo.dsk) : `LOGO DEMO`, puis
 `DEMO` (la tortue dessine un arbre).
 
+**Jouez à DONJON**, un rogue-like écrit en GRAPHER : [`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)
+démarre sur le jeu. Monstres, dessins et sons se changent sur l'Oric même, sans recompiler :
+voir [`docs/donjon.md`](docs/donjon.md).
+
 **En vidéo** : GRAPHER et la route qui défile de `DEFILE.GRX`.
 
 [![CP/A : démonstration de GRAPHER avec DEFILE](https://img.youtube.com/vi/ax6hLICHst0/hqdefault.jpg)](https://www.youtube.com/watch?v=ax6hLICHst0)
 
 Mini système « à la CP/M » pour Oric Atmos, écrit en assembleur 6502. Version 0.9.
 
-Les disquettes ne sont pas dans le dépôt : elles se téléchargent sur la page
+Les disquettes (sauf celle du jeu) ne sont pas dans le dépôt : elles se téléchargent sur la page
 [Releases](https://github.com/drpsy77/cpa-oric/releases/latest) (une par une, ou toutes dans
 une archive), ou se construisent par `./build.sh`.
 
@@ -117,7 +121,8 @@ rituel familier, c'est la première chose qu'on remarque. Cela tient à la conce
 | `docs/edsprite.md` | EDSPRITE, l'éditeur de sprites et de caractères |
 | `docs/edsound.md` | EDSOUND, l'éditeur de sons |
 | `docs/son.md` | son : joueur de séquences, fichiers `.SFX`, EDSOUND et commandes de GRAPHER (spécification de travail) |
-| `docs/en/` | les cinq documents ci-dessus en anglais, ainsi que la vision, l'architecture, la clé USB, le modem WiFi et la console à distance |
+| `docs/donjon.md` | DONJON, le jeu de donjon écrit en GRAPHER : le modifier sans recompiler, règles, fichiers |
+| `docs/en/` | les documents d'utilisation ci-dessus et le donjon en anglais, ainsi que la vision, l'architecture, la clé USB, le modem WiFi et la console à distance |
 | `docs/vision.md` | but de CP/A, public, principes, ce qu'il n'est pas, la 1.0 |
 | `docs/architecture.md` | couches, contrat d'interface (BIOS, BDOS, page 2), carte mémoire, conventions |
 | `docs/systeme.md` | fonctionnement interne du système |

@@ -1,9 +1,52 @@
 # Le donjon : rogue-like en GRAPHER
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
-`files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore, on combat, on ramasse le butin, on passe chez le marchand, on monte, on
-gagne ou on meurt, et les meilleurs scores sont gardés, avec les sons.
+`files/donjon/`. Jouable de bout en bout : on explore les étages, on combat, on ramasse le
+butin, on passe chez le marchand, on monte, on gagne ou on meurt, et les meilleurs scores sont
+gardés. Le jeu est en français.
+
+## Modifier le jeu sans recompiler
+
+Le jeu relit ses données à chaque lancement : monstres, noms, dessins et sons se changent sur
+l'Oric, avec les outils de la disquette du jeu,
+[`cpa-donjon.dsk`](https://github.com/drpsy77/cpa-oric/raw/main/build/cpa-donjon.dsk)
+(travailler sur une copie). À l'écran titre, `Q` rend le prompt ; par exemple :
+
+    EDIT MONSTRES.TXT      les monstres
+    EDSPRITE DTUILES       le décor et le héros
+    EDSOUND DSONS          les sons
+    DONJON                 rejouer
+
+| À changer | Fichier | Outil |
+|---|---|---|
+| monstres : étages, vie, attaque, défense, expérience, allure (§ 5) | `MONSTRES.TXT` | EDIT |
+| noms des monstres, 16 caractères au plus, article compris (`le`, `la`, `l'`) | `MONNOMS.TXT` | EDIT |
+| noms des 7 armes, puis des 7 armures, 12 caractères au plus | `OBJETS.TXT` | EDIT |
+| roche, mur, sol, couloir, porte, escalier, héros à droite, à gauche | `DTUILES.SPR` | EDSPRITE |
+| les dix monstres | `DMONST.SPR` | EDSPRITE |
+| or, potion, arme, armure, Amulette | `DOBJETS.SPR` | EDSPRITE |
+| stèle et Amulette de la fin | `DFIN.SPR` | EDSPRITE |
+| lettres, accents et symboles (§ 7) | `POLICE.SPR` | EDSPRITE |
+| sons (§ 6) | `DSONS.SFX` | EDSOUND |
+| image du titre, HIRES (lignes 164 à 199 : le menu) | `TITRE.HIR` | GRAPHER (`GSAVE`) |
+
+À respecter :
+
+- **L'ordre et le nombre** : le jeu trouve tout par son rang. Le rat peut devenir une araignée
+  (sa ligne, son nom, son dessin), mais pas de onzième monstre, ni de ligne déplacée. Le
+  dragon reste le dernier.
+- **La taille des dessins** : 2 × 2 cases pour le décor, les monstres et les objets, 1 × 1 pour
+  les lettres ; ailleurs, celle d'origine.
+- **Les étages** : au moins un monstre possible à chaque étage, de 1 à 8.
+- **Les sons** 3 à 8 jamais en boucle (le jeu attendrait sans fin) ; 109 pas en tout.
+- **Les accents** : `{` donne é, `}` donne è, dans les noms aussi (`{p{e`) ; table au § 7.
+
+Dans une partie en cours, les monstres déjà placés gardent leur genre et leur vie ; le reste
+change tout de suite.
+
+Demandent de recompiler (`GRXASM DJEU /C` sur l'Oric, ou `tools/donjon.sh`) : les règles
+(combat, nombre de monstres, rôdeurs), la valeur des armes et des armures (leur rang, +1 à
++6), les prix du marchand, les textes, les couleurs et les touches.
 
 ## 1. Programmes
 
