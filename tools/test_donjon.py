@@ -6,7 +6,8 @@ monstres et objets sur des cases de sol différentes, monstres de l'étage,
 Amulette et dragon au dernier.
   test_donjon.py [-n N] [-v] [DETAGE.COM]
 N étages de chaque profondeur (défaut 6) ; -v : affiche les plans.
-DETAGE.COM : la version française ou l'anglaise (build/donjon/en/).
+DETAGE.COM : la version française, l'anglaise (build/donjon/en/) ou la suite
+(build/donjon2/ : docs/donjon2.md, avec eau, piliers et coins coupés).
 Sans DETAGE.COM, le programme est d'abord traduit (~5 min sur le Pi)."""
 import os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -62,7 +63,7 @@ def essai(T, com, et, g, table):
     ch = [[chr(c[y * LC + x] & 127) for x in range(LC)] for y in range(LL)]
     if any(b < 128 for b in c):
         err.append('case déjà vue')
-    if set(''.join(map(''.join, ch))) - set(' #.:+>abcde'):
+    if set(''.join(map(''.join, ch))) - set(' #.:+>!$abcde'):
         err.append('case inconnue')
     if e[0] != 2 or e[1] != et:
         err.append('partie : %s' % (e[:3],))
@@ -147,6 +148,7 @@ def essai(T, com, et, g, table):
         err.append('objet')
     if (sum(q[0] == 9 for q in mm) == 1) != (et == 8):
         err.append('dragon')
+    ch = [[{'!': 'I', '$': '~'}.get(c, c) for c in l] for l in ch]     # plan : pilier I, eau ~
     for i, q in enumerate(oo):
         ch[q[2]][q[1]] = '$!/['[q[0] - 1] if q[0] < 5 else '&'
     for q in mm:

@@ -7,12 +7,12 @@
 ; Donnees : docs/donjon.md
 DIM E(6,38) O$(12,14) P$(1512) Z$(1024)
 BLOAD E PARTIE
-LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
+LOAD O$ OBJETS ; 7 armes, puis 7 armures
 BLOAD P$ POLICE.SPR
-BLOAD Z$ DSONS.SFX              ; absent : muet
+BLOAD Z$ DSONS.SFX ; absent : muet
 LORES
 TFONT P$ 33
-CHAR 1 0 5                     ; etoiles magenta : 5
+CHAR 1 0 5 ; etoiles magenta : 5
 LOCATE 7 0
 PRINT "=     =     =     =     ="
 CHAR 1 3 3
@@ -22,7 +22,7 @@ CHAR 1 5 6
 LOCATE 6 5
 PRINT "Il attend dans l'escalier..."
 FOR L 11 15 2
-  CHAR 1 L 6                   ; la touche, cyan ; le texte, blanc ; le prix, jaune
+  CHAR 1 L 6 ; la touche, cyan ; le texte, blanc ; le prix, jaune
   CHAR 4 L 7
   CHAR 31 L 3
 NEXT
@@ -31,13 +31,13 @@ CHAR 1 19 1
 CHAR 1 25 2
 LOCATE 10 25
 PRINT "ESPACE monter @ l'{tage " E(1)
-CH = 0                         ; 1 : quelque chose est achete
+CH = 0 ; 1 : quelque chose est achete
 CALL ETAL
 K = 0
 WHILE K<>32
   GET K
   IF K>96 & K<123
-    K = K-32                   ; minuscule
+    K = K-32 ; minuscule
   ENDIF
   A = 0-1
   IF K = 80
@@ -53,7 +53,7 @@ WHILE K<>32
     CALL ACHAT
   ENDIF
 NEXT
-WHILE PLAYING(1)               ; silence avant le disque
+WHILE PLAYING(1) ; silence avant le disque
 NEXT
 QUIET
 IF CH
@@ -65,7 +65,7 @@ RUN DETAGE
 SUB PRIX
   V = 25*(E(A)+1)
   IF A = 10
-    V = 15+5*E(1)               ; 20+5*(E(1)-1)
+    V = 15+5*E(1) ; 20+5*(E(1)-1)
   ENDIF
 ENDSUB
 

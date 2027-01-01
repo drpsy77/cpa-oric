@@ -9,20 +9,20 @@ HIRES
 FOR J 0 31
   Y = J*6
   FOR I 0 47
-    C = C$(I,J)|128            ; vue ou non
+    C = C$(I,J)|128 ; vue ou non
     IF C<>160
       X = I*5
-      IF C = 163               ; mur
+      IF C = 163 ; mur
         FBOX X Y X+4 Y+5
       ENDIF
-      IF C = 186               ; couloir
+      IF C = 186 ; couloir
         PLOT X+1 Y+2
         PLOT X+3 Y+4
       ENDIF
-      IF C = 171               ; porte
+      IF C = 171 ; porte
         BOX X+1 Y+1 X+3 Y+4
       ENDIF
-      IF C = 190               ; escalier
+      IF C = 190 ; escalier
         LINE X Y+5 X+4 Y+5
         LINE X Y+5 X+2 Y
         LINE X+4 Y+5 X+2 Y
@@ -57,7 +57,7 @@ GTEXT 22 192 ESPACE HAUT BAS Q
 WHILE 1
   GET K
   IF K = 81 | K = 113
-    E(16) = 0                  ; DETAGE : de nouveau le jeu
+    E(16) = 0 ; DETAGE : de nouveau le jeu
     BSAVE E PARTIE
     TEXT
     END
@@ -72,7 +72,7 @@ WHILE 1
   ENDIF
   IF K = 32
     E(0) = 1
-    E(16) = 1                  ; DETAGE : revenir ici
+    E(16) = 1 ; DETAGE : revenir ici
     BSAVE E PARTIE
     RUN DETAGE
   ENDIF

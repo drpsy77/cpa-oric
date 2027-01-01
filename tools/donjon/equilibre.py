@@ -8,7 +8,8 @@ Réglages (défaut : ceux du jeu) : nb0, nbr (monstres : nb0 + étage + hasard d
 rodm (premier rôdeur, intervalle suivant, intervalle minimal ; rod=0 : aucun),
 march (0 : pas de marchand), pp0, ppe (potion : pp0 + ppe x étage), pa (arme ou
 armure : pa x valeur), piste (1 : les monstres suivent la dernière sortie du héros
-de chaque case ; 0 : la case voisine la plus fraîche, avant le 01/01/2027).
+de chaque case ; 0 : la case voisine la plus fraîche, avant le 01/01/2027), formes (1 : DONJON 2, docs/donjon2.md :
+coins coupés, piliers, eau).
 Deux joueurs : « fonceur » explore tout et se bat où il se trouve ; « prudent »
 attend les monstres dans une porte ou un couloir et descend dès qu'il va mal."""
 import os, random, sys
@@ -17,8 +18,31 @@ from concurrent.futures import ProcessPoolExecutor
 R = random.randrange
 ICI = os.path.dirname(os.path.abspath(__file__))
 T = [list(map(int, l.split())) for l in open(os.path.join(ICI, '../../files/donjon/monstres.txt'))]
-JEU = dict(nb0=5, nbr=4, regen=0, rod=180, rodi=70, rodm=30, march=1, pp0=20, ppe=5, pa=25, piste=1)
+JEU = dict(nb0=5, nbr=4, regen=0, rod=180, rodi=70, rodm=30, march=1, pp0=20, ppe=5, pa=25, piste=1, formes=0)
 V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def forme(C, eau, x, y, w, h):
+    """salle en L, piliers ou eau (FORMES de DETAGE) : cases retirées de C"""
+    if w < 5: return
+    k = R(6)
+    if k < 2 and h > 3:
+        u, v = 1+R((w-2)//2), 1+R((h-1)//2)
+        for q in range(4):
+            if R(3):
+                X, s = (x+w, -1) if q % 2 else (x-1, 1); Y, z = (y+h, -1) if q > 1 else (y-1, 1)
+                if not any((X+i*s, Y) in C for i in range(u+1)) and not any((X, Y+j*z) in C for j in range(v+1)):
+                    for i in range(u+1):
+                        for j in range(v+1): C.pop((X+i*s, Y+j*z), None)
+    if k == 2:
+        s = 3 if w % 3 == 0 else 2 if w % 2 else w-3
+        for i in range(x+1, x+w-1, s):
+            for j in range(y+1, y+h-1, 3 if h == 6 else 2): del C[i, j]
+    if k == 3:
+        u, v = 2+R(w-3), 1+R(h-2); X, Y = x+1+R(w-1-u), y+1+R(h-1-v)
+        for i in range(u):
+            for j in range(v):
+                if i not in (0, u-1) or j not in (0, v-1) or u < 3 or v < 2 or R(2): del C[X+i, Y+j]; eau.add((X+i, Y+j))
 
 
 def etage(et, o):
@@ -55,11 +79,13 @@ def etage(et, o):
             if G[p]: C[x1, y1] = '+'
             if G[q]: C[x2, y2] = '+'
         salles = [a for a in range(9) if G[a]]
+        eau = set()
+        for a in salles if o['formes'] else []: forme(C, eau, *S[a])
         pris = set()
         def case(a):
             for _ in range(1000):
                 x, y, w, h = S[a]; c = (x+R(w), y+R(h))
-                if c not in pris and C[c] == '.': pris.add(c); return c
+                if c not in pris and C.get(c) == '.': pris.add(c); return c
                 if not R(40): a = random.choice(salles)
         rh = random.choice(salles); he = case(rh)
         loin = [a for a in salles if abs(a % 3-rh % 3)+abs(a//3-rh//3) > 1]
@@ -77,13 +103,13 @@ def etage(et, o):
         piece = {}
         for a in salles:
             x, y, w, h = S[a]; piece[a] = (x-1, x+w, y-1, y+h)
-        return C, he, esc, ms, ob, piece
+        return C, he, esc, ms, ob, piece, eau
 
 
 def partie(o, prudent):
     vie = vmax = 20; force = 3; niv = 1; xp = pot = arme = arm = gold = 0; tours = 0; st = []
     for et in range(1, 9):
-        C, (px, py), esc, ms, ob, piece = etage(et, o)
+        C, (px, py), esc, ms, ob, piece, eau = etage(et, o)
         entree = (px, py); vu = set(); Q = {(px, py): 0}; P = {}; t = 0; salle = None; ks = sorted({m[0] for m in ms} - {9})
         rod = o['rod']; ri = o['rodi']; fait = set(); nrod = 0; fui = 0
         def voir():
@@ -178,6 +204,7 @@ def partie(o, prudent):
                         if v:
                             sx = (x+(dx > 0)-(dx < 0), y); sy = (x, y+(dy > 0)-(dy < 0))
                             cand = [sx, sy] if abs(dx) > abs(dy) else [sy, sx]
+                            if o['formes']: cand.append((x, y+R(2)*2-1) if abs(dx) > abs(dy) else (x+R(2)*2-1, y))
                         if o['piste']:
                             s = P.get((x, y))
                             cand += [s] if s else [(x+i, y+j) for i, j in ((-1, 0), (1, 0), (0, 1), (0, -1)) if (x+i, y+j) in P]
@@ -186,7 +213,7 @@ def partie(o, prudent):
                           n = (x+b[0], y+b[1])
                           if Q.get(n, 0) > Q.get((x, y), 0): cand.append(n)
                     for n in cand:
-                        if n != (x, y) and n in C and n not in occ and n != (px, py):
+                        if n != (x, y) and (n in C or n in eau and m[0] in (1, 7)) and n not in occ and n != (px, py):
                             occ.discard((x, y)); occ.add(n); m[1], m[2] = n; break
             if o['rod']:
                 rod -= 1

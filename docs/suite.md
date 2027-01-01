@@ -18,12 +18,12 @@ ci-dessous). Règles, fichiers et avancement : `docs/donjon.md` (tirage des
 Les dix sons du donjon (`EDSOUND DSONS`) sont à régler à l'oreille, sans que cela retienne le
 reste (`docs/essais-materiel.md`, « EDSOUND »).
 
-**Donjon, lots à venir** (le lot 2, mémoire de `DJEU` et liste des salles, est fait) :
+**Donjon, lots à venir**, dans DONJON 2 (`docs/donjon2.md`) : le premier DONJON reste simple, décidé.
+Faits : lot 2, mémoire de `DJEU` et liste des salles (les deux jeux) ; lot 3, eau, piliers, salles en
+L, en T ou en croix (DONJON 2).
 
-- 3, décors : eau, piliers, salles en L ou en croix. Les 80 caractères de tuiles du jeu
-  secondaire sont tous pris : 11 à récupérer (la roche sur un seul, l'Amulette à la place de
-  l'escalier, six genres de monstres par étage au lieu de sept).
 - 4, surprises : coffres, pièges, passages secrets (jamais sur le seul chemin de l'escalier).
+  Il reste 8 caractères de tuiles. `DJEU.GRX` approche la limite de GRXASM (~16,3 Ko).
 - 5, épisodes (murs, sol, monstres et pages de récit propres) et 6, progression au choix : Pierre
   y réfléchit, attendre son avis.
 - **Carte de l'étage** (`C$`) : reste à un octet par case, décidé. `TMAP` la lit telle quelle,

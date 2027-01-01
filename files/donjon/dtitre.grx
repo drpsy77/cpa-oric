@@ -11,7 +11,7 @@ IF FOUND = 0
   END
 ENDIF
 HIRES
-M(0) = 0                       ; D O N J O N
+M(0) = 0 ; D O N J O N
 M(1) = 1
 M(2) = 2
 M(3) = 3
@@ -29,7 +29,7 @@ CX = 208
 CALL TORCHE
 CALL COULEURS
 GSAVE TITRE
-WAIT                           ; une touche : fin
+WAIT ; une touche : fin
 TEXT
 END
 
@@ -60,13 +60,13 @@ ENDSUB
 SUB PORTE
   CIRCLE 122 112 54
   CIRCLE 122 112 38
-  PEN 0                        ; moitie du bas des cercles
+  PEN 0 ; moitie du bas des cercles
   FBOX 66 113 178 170
   PEN 1
   FBOX 68 112 84 163
   FBOX 160 112 176 163
   PAINT 122 66
-  PEN 0                        ; joints : 20, 40, 60 et 80 degres
+  PEN 0 ; joints : 20, 40, 60 et 80 degres
   FOR S -1 1 2
     LINE 122+36*S 99 122+52*S 93
     LINE 122+36*S 98 122+52*S 92
@@ -80,7 +80,7 @@ SUB PORTE
   FOR Y 112 151 13
     FBOX 68 Y 176 Y+1
   NEXT
-  REPEAT 260                   ; grain de la pierre
+  REPEAT 260 ; grain de la pierre
     PLOT 68+RND(109) 58+RND(106)
   NEXT
   PEN 1
@@ -124,7 +124,7 @@ ENDSUB
 
 ; TORCHE : en CX
 SUB TORCHE
-  LINE CX 78 CX+4 87           ; flamme
+  LINE CX 78 CX+4 87 ; flamme
   LINE CX+4 87 CX+8 95
   LINE CX+8 95 CX+7 102
   LINE CX+7 102 CX+3 106
@@ -134,7 +134,7 @@ SUB TORCHE
   LINE CX-7 96 CX-3 91
   LINE CX-3 91 CX 78
   PAINT CX 92
-  PEN 0                        ; son coeur sombre
+  PEN 0 ; son coeur sombre
   FOR J 0 11
     D = J/2
     IF J>7
@@ -143,13 +143,13 @@ SUB TORCHE
     LINE CX-D 93+J CX+D 93+J
   NEXT
   PEN 1
-  FBOX CX-7 108 CX+7 111       ; le manche
+  FBOX CX-7 108 CX+7 111 ; le manche
   FOR J 0 25
     D = 5-3*J/25
     LINE CX-D 113+J CX+D 113+J
   NEXT
-  REPEAT 170                   ; lueur : un anneau de points
-    X = RND(39)-19             ; hors de la zone blanche de la porte
+  REPEAT 170 ; lueur : un anneau de points
+    X = RND(39)-19 ; hors de la zone blanche de la porte
     Y = RND(57)-28
     D = X*X+Y*Y
     IF D>200 & D<700 & RND(700)>D-200
@@ -162,16 +162,16 @@ ENDSUB
 SUB COULEURS
   ATTR 0 0 25 3
   ATTR 0 26 87 1
-  FOR Y 27 33 2                ; du jaune au rouge
+  FOR Y 27 33 2 ; du jaune au rouge
     ATTR 0 Y Y 3
   NEXT
   ATTR 0 88 106 3
   ATTR 0 107 163 6
   ATTR 0 164 199 7
-  ATTR 9 56 163 7              ; la porte, blanche
-  ATTR 31 56 87 1              ; la torche de droite
+  ATTR 9 56 163 7 ; la porte, blanche
+  ATTR 31 56 87 1 ; la torche de droite
   ATTR 31 88 106 3
   ATTR 31 107 163 6
-  ATTR 15 108 121 1            ; les yeux
+  ATTR 15 108 121 1 ; les yeux
   ATTR 25 108 121 7
 ENDSUB

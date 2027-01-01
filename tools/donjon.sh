@@ -7,13 +7,18 @@
 # quatre à la fois ; seuls les programmes changés sont retraduits (les autres :
 # build/donjon/ et build/donjon/en/, avec la somme de la source et du traducteur).
 #   tools/donjon.sh [fr|en]      (sans rien : les deux)
+#   tools/donjon.sh 2            la suite (docs/donjon2.md), en français :
+#                                build/cpa-donjon2.dsk, cache build/donjon2/ ;
+#                                files/donjon/, recouvert par files/donjon2/
 set -e
 cd "$(dirname "$0")/.."
 R=$(pwd)
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
+JEU=donjon
+if [ "$1" = 2 ]; then JEU=donjon2; set -- fr; fi
 LANGUES=${1:-fr en}
-case "$LANGUES" in fr|en|"fr en") ;; *) echo "donjon.sh [fr|en]"; exit 1;; esac
+case "$LANGUES" in fr|en|"fr en") ;; *) echo "donjon.sh [fr|en|2]"; exit 1;; esac
 O=$(cat build/src/*.INC build/progs/GRXASM.COM tools/xa | md5sum | cut -c1-32)
 
 # traduit SOURCE.GRX CACHE : le .COM à côté de la source
@@ -38,8 +43,8 @@ for l in $LANGUES; do
   mkdir "$T/$l"
   if [ $l = en ]; then mkdir -p build/donjon/en; python3 tools/donjon_en.py "$T/en"
   else
-    mkdir -p build/donjon
-    for f in files/donjon/*.*; do
+    mkdir -p build/$JEU
+    for f in files/donjon/*.* $([ $JEU = donjon ] || ls files/$JEU/*.*); do
       case "$f" in
         *.spr|*.hir|*.sfx) cp "$f" "$T/fr/$(basename "$f" | tr a-z A-Z)";;
         *) sed 's/$/\r/' "$f" > "$T/fr/$(basename "$f" | tr a-z A-Z)";;
@@ -48,7 +53,7 @@ for l in $LANGUES; do
   fi
 done
 for l in $LANGUES; do
-  C=$R/build/donjon; [ $l = fr ] || C=$C/en
+  C=$R/build/$JEU; [ $l = fr ] || C=$C/en
   for f in "$T/$l"/*.GRX; do echo "$f $C"; done
 done | xargs -P 4 -L 1 sh "$T/traduit"
 
@@ -57,6 +62,6 @@ for l in $LANGUES; do
   cp build/cpa$S.dsk "$T/$l.dsk"
   for f in "$T/$l"/*.*; do python3 tools/mkdisk.py put "$T/$l.dsk" "$f" > /dev/null; done
   python3 tools/mkdisk.py check "$T/$l.dsk" > /dev/null
-  cp "$T/$l.dsk" build/cpa-donjon$S.dsk
-  echo "build/cpa-donjon$S.dsk : $(python3 tools/mkdisk.py ls build/cpa-donjon$S.dsk | tail -1)"
+  cp "$T/$l.dsk" build/cpa-$JEU$S.dsk
+  echo "build/cpa-$JEU$S.dsk : $(python3 tools/mkdisk.py ls build/cpa-$JEU$S.dsk | tail -1)"
 done

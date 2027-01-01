@@ -9,7 +9,7 @@
 ;   Voix : 0 pas et coups, 1 le reste, 2 fond. Silence avant chaque ecriture
 ; Donnees : docs/donjon.md
 DIM E(6,47) C$(48,32) T(7,10) N$(16,10) S(22)
-DIM X$(38) Y$(38) P$(48,32)    ; monstres : colonne, ligne
+DIM X$(38) Y$(38) P$(48,32) ; monstres : colonne, ligne
 ; P$ : bits 0 a 4, le monstre qui est sur la tuile (ligne de E, 0 : aucun) ;
 ;   bits 5 a 7, par ou le heros en est sorti la derniere fois (0 : jamais
 ;   passe, 32 gauche, 64 droite, 96 bas, 128 haut) : la trace a suivre
@@ -19,18 +19,18 @@ IF FOUND = 0 | E(0)<>2 | E(20)<>2 ; pas d'etage pret, ou sans ses salles
   RUN DETAGE
 ENDIF
 LORES
-BLOAD C$ POLICE.SPR           ; C$ sert de tampon, avant la carte
+BLOAD C$ POLICE.SPR ; C$ sert de tampon, avant la carte
 TFONT C$ 33
 LOAD T MONSTRES
 LOAD N$ MONNOMS
-LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
-BLOAD Z$ DSONS.SFX              ; absent : jeu muet
-MF = 5+E(13)                   ; dernier monstre (lignes 6 a MF de E)
-MO = 21+E(14)                  ; dernier objet (lignes 22 a MO)
+LOAD O$ OBJETS ; 7 armes, puis 7 armures
+BLOAD Z$ DSONS.SFX ; absent : jeu muet
+MF = 5+E(13) ; dernier monstre (lignes 6 a MF de E)
+MO = 21+E(14) ; dernier objet (lignes 22 a MO)
 CALL TUILES
 BLOAD C$ NIVEAU
 FILL P$ 0
-FOR I2 MF 6 -1                 ; les vivants d'abord, de 6 a MF
+FOR I2 MF 6 -1 ; les vivants d'abord, de 6 a MF
   A = I2
   X$(A) = E(1,A)
   Y$(A) = E(2,A)
@@ -41,7 +41,7 @@ FOR I2 MF 6 -1                 ; les vivants d'abord, de 6 a MF
   ENDIF
 NEXT
 FOR L 1 24
-  CHAR 0 L 9                   ; jeu secondaire : les tuiles
+  CHAR 0 L 9 ; jeu secondaire : les tuiles
   CHAR 1 L 7
 NEXT
 CHAR 1 0 3
@@ -54,7 +54,7 @@ ECHO "E monter  S sauver  ESPACE attendre"
 T6 = 1
 PX = E(11)
 PY = E(12)
-XE = PX                        ; par ou arrivent les rodeurs
+XE = PX ; par ou arrivent les rodeurs
 YE = PY
 HE = 64
 CALL VOIR
@@ -62,7 +62,7 @@ CALL DESSIN
 CALL ETAT
 CALL LIEU
 WHILE 1
-  K = AP                       ; touche frappee pendant le tour
+  K = AP ; touche frappee pendant le tour
   IF K = 0
     K = INKEY
   ENDIF
@@ -72,19 +72,19 @@ WHILE 1
     RE = 0
   ENDIF
   IF K = 112
-    K = 80                     ; p : P
+    K = 80 ; p : P
   ENDIF
-  IF K = 80 & RE               ; une potion par appui
+  IF K = 80 & RE ; une potion par appui
     K = 0
   ENDIF
   IF K>7 & K<12 | K = 32 | K = 80
     TU = TIMER
     CALL TOUR
-    DU = 7                     ; tenue : un pas tous les 7/50 s ; apres
-    IF RE = 0                  ; le premier, le temps de la lacher
+    DU = 7 ; tenue : un pas tous les 7/50 s ; apres
+    IF RE = 0 ; le premier, le temps de la lacher
       DU = 10
     ENDIF
-    IF NV>OV | DG>0            ; un monstre parait, un coup : on souffle
+    IF NV>OV | DG>0 ; un monstre parait, un coup : on souffle
       DU = 20
     ENDIF
     WHILE LA = 0 & AP = 0 & TIMER-TU<DU
@@ -92,17 +92,17 @@ WHILE 1
     NEXT
     RE = LA = 0 & (AP = 0 | (AP>7 & AP<12)) ; 1 : tenue, ou autre fleche sans lacher
   ENDIF
-  IF K = 69 | K = 101          ; E
+  IF K = 69 | K = 101 ; E
     IF C$(PX,PY) = 62
       E(1) = E(1)+1
       E(0) = 1
       SFX 1 Z$ 7
       CALL SILENCE
       BSAVE E PARTIE
-      RUN DMARCH               ; le marchand, puis DETAGE
+      RUN DMARCH ; le marchand, puis DETAGE
     ENDIF
   ENDIF
-  IF K = 83 | K = 115          ; S
+  IF K = 83 | K = 115 ; S
     L = 25
     CALL LIGNE
     ECHO "Partie sauv{e..."
@@ -121,7 +121,7 @@ NEXT
 SUB TOUCHE
   KT = INKEY
   IF KT = 112
-    KT = 80                    ; p : P, comme K
+    KT = 80 ; p : P, comme K
   ENDIF
   IF KT = 0
     LA = 1
@@ -143,7 +143,7 @@ SUB TUILES
     NEXT
   NEXT
   BLOAD C$ DMONST.SPR
-  FOR I 0 7                    ; B$ : un .SPR d'une seule tuile
+  FOR I 0 7 ; B$ : un .SPR d'une seule tuile
     B$(I) = C$(I,0)
   NEXT
   B$(4) = 1
@@ -175,7 +175,7 @@ ENDSUB
 
 ; TOUR : le heros (touche K), puis les monstres, puis l'ecran
 SUB TOUR
-  IF T5                        ; messages du tour precedent
+  IF T5 ; messages du tour precedent
     L = 25
     CALL LIGNE
     T5 = 0
@@ -189,7 +189,7 @@ SUB TOUR
   NY = PY
   IF K = 8
     NX = PX-1
-    DS = 32                    ; sens, pour la trace
+    DS = 32 ; sens, pour la trace
     HE = 38
   ENDIF
   IF K = 9
@@ -218,7 +218,7 @@ SUB TOUR
     T5 = 1
     C = 35
   ENDIF
-  IF C = 32 | C = 35           ; roche, mur : le tour ne compte pas
+  IF C = 32 | C = 35 ; roche, mur : le tour ne compte pas
     DG = 0
     OV = NV
     RETURN
@@ -234,13 +234,13 @@ SUB TOUR
     ENDIF
   ENDIF
   IF A = 0
-    IF K<>32                   ; sa trace, que les monstres suivent
-      P$(PX,PY) = DS          ; (pas de monstre sur sa case)
+    IF K<>32 ; sa trace, que les monstres suivent
+      P$(PX,PY) = DS ; (pas de monstre sur sa case)
     ENDIF
     PX = NX
     PY = NY
     IF K<>32
-      IF C = 43                ; (pas les deux : un seul bruit dans l'AY)
+      IF C = 43 ; (pas les deux : un seul bruit dans l'AY)
         SFX 1 Z$ 6
       ELSE
         SFX 0 Z$ 0
@@ -253,7 +253,7 @@ SUB TOUR
     ENDIF
   ENDIF
   DG = 0
-  IF E(0) = 2                  ; (4 : l'Amulette est prise)
+  IF E(0) = 2 ; (4 : l'Amulette est prise)
     CALL MONSTRES
   ENDIF
   CALL TOUCHE
@@ -294,7 +294,7 @@ SUB RAMASSE
     IF E(0,I)>0 & E(1,I) = PX & E(2,I) = PY
       G = E(0,I)
       W = E(3,I)
-      F = 1                    ; pris
+      F = 1 ; pris
       LOCATE 2 25
       IF G = 1
         E(5) = E(5)+W
@@ -304,7 +304,7 @@ SUB RAMASSE
         E(10) = E(10)+1
         PRINT "Tu trouves une potion."
       ENDIF
-      IF G = 3 | G = 4         ; arme E(8), armure E(9) : la meilleure
+      IF G = 3 | G = 4 ; arme E(8), armure E(9) : la meilleure
         IF W>E(5+G)
           E(5+G) = W
           PRINT "Tu prends : " O$(W+7*(G = 4)) " (+" W ")"
@@ -352,10 +352,10 @@ ENDSUB
 SUB FRAPPE
   T5 = 1
   M = E(0,A)
-  F = E(4)+E(8)                ; force et arme
+  F = E(4)+E(8) ; force et arme
   F = F/2+RND(F+1)-T(4,M)
   IF E(4,A) = 0
-    E(4,A) = 1                 ; reveille
+    E(4,A) = 1 ; reveille
   ENDIF
   LOCATE 2 25
   IF F<1
@@ -369,12 +369,12 @@ SUB FRAPPE
     PRINT "Tu frappes " N$(M) " : " F
     RETURN
   ENDIF
-  IF E(4,A)<2                  ; un rodeur ne rapporte rien
+  IF E(4,A)<2 ; un rodeur ne rapporte rien
     E(6) = E(6)+T(5,M)
   ENDIF
   CALL RETIRE
   PRINT "Tu tues " N$(M) " !"
-  IF E(6)>=6*E(7)*E(7)         ; niveau suivant
+  IF E(6)>=6*E(7)*E(7) ; niveau suivant
     E(7) = E(7)+1
     E(3) = E(3)+6
     E(2) = E(2)+6
@@ -392,16 +392,16 @@ SUB MONSTRES
     CALL VISIBLE
     IF E(4,I)
       M = E(0,I)
-      TA = T(6,M)              ; son allure
-      IF TA<>2 | E(15)%2       ; lent : un tour sur deux
+      TA = T(6,M) ; son allure
+      IF TA<>2 | E(15)%2 ; lent : un tour sur deux
         CALL AGIT
       ENDIF
-      IF TA = 3                ; rapide : deux fois
+      IF TA = 3 ; rapide : deux fois
         CALL AGIT
       ENDIF
     ELSE
       IF VI
-        E(4,I) = RND(3)>0      ; il remarque le heros
+        E(4,I) = RND(3)>0 ; il remarque le heros
       ENDIF
     ENDIF
   NEXT
@@ -429,7 +429,7 @@ SUB RODEUR
   IF MF>20 | (P$(XE,YE)&31) | (PX = XE & PY = YE)
     RETURN
   ENDIF
-  M = RND(9)                   ; un genre dont les tuiles sont chargees
+  M = RND(9) ; un genre dont les tuiles sont chargees
   REPEAT 40
     IF D$(0,8+M) = 0
       M = RND(9)
@@ -468,7 +468,7 @@ SUB VISIBLE
   MX = X$(I)
   MY = Y$(I)
   VI = 0
-  IF RS                        ; un test par ligne : on sort au premier faux
+  IF RS ; un test par ligne : on sort au premier faux
     IF MX>=RA
       IF MX<=RB
         IF MY>=RC
@@ -491,7 +491,7 @@ SUB AGIT
   DX = PX-MX
   DY = PY-MY
   IF ABS(DX)+ABS(DY) = 1
-    IF TA<>1 | RND(3)          ; frappe ; armure : E(9)
+    IF TA<>1 | RND(3) ; frappe ; armure : E(9)
       F = RND(T(3,M)+2)-RND(E(9)+1)
       IF F>0
         DG = DG+F
@@ -501,7 +501,7 @@ SUB AGIT
       RETURN
     ENDIF
   ENDIF
-  IF TA = 1 & RND(2)           ; volette au hasard
+  IF TA = 1 & RND(2) ; volette au hasard
     NX = MX+RND(3)-1
     NY = MY
     IF NX = MX
@@ -511,7 +511,7 @@ SUB AGIT
     RETURN
   ENDIF
   FA = 0
-  IF VI                        ; tout droit : le plus grand ecart d'abord
+  IF VI ; tout droit : le plus grand ecart d'abord
     SX = (DX>0)-(DX<0)
     SY = (DY>0)-(DY<0)
     IF ABS(DX)>ABS(DY)
@@ -536,8 +536,8 @@ SUB AGIT
   IF FA
     RETURN
   ENDIF
-  B = P$(MX,MY)                ; sinon, sur la trace : la suivre (derniere
-  IF B>31                      ; sortie du heros : elle ne tourne pas en rond)
+  B = P$(MX,MY) ; sinon, sur la trace : la suivre (derniere
+  IF B>31 ; sortie du heros : elle ne tourne pas en rond)
     NX = MX
     NY = MY
     IF B>95
@@ -554,7 +554,7 @@ SUB AGIT
     CALL AVANCE
     RETURN
   ENDIF
-  NY = MY                      ; a cote de la trace : y entrer
+  NY = MY ; a cote de la trace : y entrer
   NX = MX+1
   IF P$(NX,NY)>31
     CALL AVANCE
@@ -639,7 +639,7 @@ SUB ETAT
   Z2 = E(2)
   Z3 = E(3)
   Z5 = E(5)
-  CHAR 34 0 5                  ; trois etoiles magenta, que la ligne peut recouvrir
+  CHAR 34 0 5 ; trois etoiles magenta, que la ligne peut recouvrir
   LOCATE 35 0
   PRINT "= = ="
   LOCATE 2 0
@@ -663,7 +663,7 @@ ENDSUB
 SUB MORT
   E(0) = 3
   E(2) = 0
-  E(17) = MA                   ; qui l'a tue
+  E(17) = MA ; qui l'a tue
   QUIET
   SFX 1 Z$ 8
   CALL ETAT
@@ -695,7 +695,7 @@ SUB FIN
   L = 27
   CALL LIGNE
   CALL SILENCE
-  BSAVE E PARTIE               ; tout de suite : la mort est definitive
+  BSAVE E PARTIE ; tout de suite : la mort est definitive
   LOCATE 2 27
   PRINT "RETURN"
   WHILE K<>13
@@ -722,7 +722,7 @@ ENDSUB
 ; salle entiere des sa porte ; RS = 1 : il est dans la salle RA RB RC RD
 SUB VOIR
   C = C$(PX,PY)&127
-  IF C = 58                    ; couloir
+  IF C = 58 ; couloir
     RS = 0
   ELSE
     IF RS = 0 | PX<RA | PX>RB | PY<RC | PY>RD

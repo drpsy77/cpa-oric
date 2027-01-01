@@ -1,0 +1,451 @@
+; DETAGE.GRX : le donjon, tirage d'un etage
+;   DONJON 2 : avec eau, piliers et salles en L, en T, en croix
+;   lit    PARTIE.DAT (absent : partie neuve), MONSTRES.TXT
+;   ecrit  NIVEAU.DAT, PARTIE.DAT, puis passe la main
+; E : la partie (E(0) a E(35)), puis une ligne par monstre (6 a 21), par
+;     objet (22 a 37) et par salle (38 a 46 : gauche, droite, haut, bas,
+;     murs compris) ; un seul fichier : chacun coute une seconde
+; Donnees : docs/donjon2.md
+DIM E(6,47) C$(48,32) T(7,10)
+DIM X(9) Y(9) W(9) H(9) G(9) D(9) R(9) B(9)
+BLOAD E PARTIE
+IF FOUND = 0 | E(0) = 0 | E(0)>2 ; pas de partie, ou finie
+  FILL E 0
+  E(1) = 1 ; etage
+  E(2) = 20 ; vie
+  E(3) = 20 ; vie au plus
+  E(4) = 3 ; force
+  E(7) = 1 ; niveau du heros
+ENDIF
+ET = E(1)
+LORES
+LOCATE 15 12
+PRINT "ETAGE " ET
+CHAR 1 9 5 ; etoiles magenta : 7, puis 3
+LOCATE 6 9
+PRINT "*   *   *   *   *   *   *"
+CHAR 1 15 5
+LOCATE 14 15
+PRINT "*   *   *"
+LOAD T MONSTRES
+IF FOUND = 0
+  TEXT
+  PRINT "MONSTRES.TXT absent"
+  END
+ENDIF
+FILL C$ 160 ; roche (+128 : pas encore vue)
+CALL LIENS
+CALL SALLES
+FOR A 0 8
+  IF R(A)
+    P = A
+    Q = A+1
+    CALL COULH
+  ENDIF
+  IF B(A)
+    P = A
+    Q = A+3
+    CALL COULV
+  ENDIF
+NEXT
+CALL FORMES
+CALL PEUPLE
+E(0) = 2 ; etage pret
+E(20) = 2 ; version du fichier : avec les salles
+E(18) = 180 ; tours avant le premier rodeur (DJEU)
+E(19) = 70 ; puis avant le suivant, de moins en moins
+BSAVE C$ NIVEAU
+BSAVE E PARTIE
+IF E(16) ; venu de DPLAN
+  RUN DPLAN
+ENDIF
+RUN DJEU
+
+; LIENS : promenade au hasard sur les 9 cases ; chaque case neuve est
+; reliee a la precedente (tout se rejoint), puis quelques boucles
+; R(c) : lien vers la droite, B(c) : vers le bas, D(c) : nombre de liens
+SUB LIENS
+  A = RND(9)
+  G(A) = 1
+  N = 1
+  WHILE N<9
+    Q = A
+    K = RND(4)
+    IF K = 0 & A%3<2
+      Q = A+1
+    ENDIF
+    IF K = 1 & A%3>0
+      Q = A-1
+    ENDIF
+    IF K = 2 & A<6
+      Q = A+3
+    ENDIF
+    IF K = 3 & A>2
+      Q = A-3
+    ENDIF
+    IF G(Q) = 0
+      G(Q) = 1
+      N = N+1
+      CALL LIER
+    ENDIF
+    A = Q
+  NEXT
+  FOR A 0 8
+    IF A%3<2 & RND(4) = 0
+      Q = A+1
+      CALL LIER
+    ENDIF
+    IF A<6 & RND(4) = 0
+      Q = A+3
+      CALL LIER
+    ENDIF
+  NEXT
+ENDSUB
+
+; LIER : relie les cases voisines A et Q
+SUB LIER
+  P = A
+  Z = Q
+  IF Q<A
+    P = Q
+    Z = A
+  ENDIF
+  IF Z = P+1
+    IF R(P)
+      RETURN
+    ENDIF
+    R(P) = 1
+  ELSE
+    IF B(P)
+      RETURN
+    ENDIF
+    B(P) = 1
+  ENDIF
+  D(P) = D(P)+1
+  D(Z) = D(Z)+1
+ENDSUB
+
+; SALLES : une par case ; 3 cases au plus ne sont qu'un croisement (G = 0)
+SUB SALLES
+  REPEAT 3
+    A = RND(9)
+    IF D(A)>1
+      G(A) = 0
+    ENDIF
+  NEXT
+  FOR A 0 8
+    FOR I 0 5
+      E(I,38+A) = 0 ; pas de salle, pas vue
+    NEXT
+    W(A) = 1
+    H(A) = 1
+    IF G(A)
+      W(A) = 4+RND(9)
+      H(A) = 3+RND(4)
+    ENDIF
+    X(A) = A%3*16+2+RND(13-W(A))
+    Y(A) = A/3*10+3+RND(7-H(A))
+    IF G(A)
+      X1 = X(A)-1
+      X2 = X(A)+W(A)
+      Y1 = Y(A)-1
+      Y2 = Y(A)+H(A)
+      E(0,38+A) = X1
+      E(1,38+A) = X2
+      E(2,38+A) = Y1
+      E(3,38+A) = Y2
+      FOR I X1 X2 ; murs
+        C$(I,Y1) = 163
+        C$(I,Y2) = 163
+      NEXT
+      FOR J Y1+1 Y2-1
+        C$(X1,J) = 163
+        C$(X2,J) = 163
+        FOR I X1+1 X2-1
+          C$(I,J) = 174 ; sol
+        NEXT
+      NEXT
+    ELSE
+      C$(X(A),Y(A)) = 186 ; couloir
+    ENDIF
+  NEXT
+ENDSUB
+
+; COULH : couloir de la case P a sa voisine de droite Q
+SUB COULH
+  X1 = X(P)+W(P)
+  Y1 = Y(P)+RND(H(P))
+  X2 = X(Q)-1
+  Y2 = Y(Q)+RND(H(Q))
+  XM = X1+1+RND(X2-X1-1)
+  FOR I X1 XM
+    C$(I,Y1) = 186
+  NEXT
+  S = 1
+  IF Y2<Y1
+    S = 0-1
+  ENDIF
+  FOR J Y1 Y2 S
+    C$(XM,J) = 186
+  NEXT
+  FOR I XM X2
+    C$(I,Y2) = 186
+  NEXT
+  CALL PORTES
+ENDSUB
+
+; COULV : couloir de la case P a sa voisine du dessous Q
+SUB COULV
+  X1 = X(P)+RND(W(P))
+  Y1 = Y(P)+H(P)
+  X2 = X(Q)+RND(W(Q))
+  Y2 = Y(Q)-1
+  YM = Y1+1+RND(Y2-Y1-1)
+  FOR J Y1 YM
+    C$(X1,J) = 186
+  NEXT
+  S = 1
+  IF X2<X1
+    S = 0-1
+  ENDIF
+  FOR I X1 X2 S
+    C$(I,YM) = 186
+  NEXT
+  FOR J YM Y2
+    C$(X2,J) = 186
+  NEXT
+  CALL PORTES
+ENDSUB
+
+SUB PORTES
+  IF G(P)
+    C$(X1,Y1) = 171
+  ENDIF
+  IF G(Q)
+    C$(X2,Y2) = 171
+  ENDIF
+ENDSUB
+
+; FORMES : coins coupes (salle en L, en T, en croix), piliers ou eau dans
+; certaines salles ; on fait toujours le tour de l'eau et des piliers,
+; et un coin qui touche une porte reste
+SUB FORMES
+  FOR A 0 8
+    IF G(A) & W(A)>4
+      K = RND(6)
+      IF K<2 & H(A)>3
+        CALL COINS
+      ENDIF
+      IF K = 2
+        CALL PILIERS
+      ENDIF
+      IF K = 3
+        CALL EAU
+      ENDIF
+    ENDIF
+  NEXT
+ENDSUB
+
+SUB COINS
+  U = 1+RND((W(A)-2)/2) ; taille des coins
+  V = 1+RND((H(A)-1)/2)
+  FOR Q 0 3
+    IF RND(3)
+      X1 = X(A)-1 ; le coin, et le sens vers l'interieur
+      S = 1
+      IF Q%2
+        X1 = X(A)+W(A)
+        S = 0-1
+      ENDIF
+      Y1 = Y(A)-1
+      Z = 1
+      IF Q>1
+        Y1 = Y(A)+H(A)
+        Z = 0-1
+      ENDIF
+      F = 1 ; pas de porte sur ces murs
+      FOR I 0 U
+        IF C$(X1+I*S,Y1)<>163
+          F = 0
+        ENDIF
+      NEXT
+      FOR J 0 V
+        IF C$(X1,Y1+J*Z)<>163
+          F = 0
+        ENDIF
+      NEXT
+      IF F
+        FOR J 0 V
+          FOR I 0 U
+            K = 160 ; roche, puis le nouveau mur
+            IF I = U | J = V
+              K = 163
+            ENDIF
+            C$(X1+I*S,Y1+J*Z) = K
+          NEXT
+        NEXT
+      ENDIF
+    ENDIF
+  NEXT
+ENDSUB
+
+; PILIERS : jamais contre un mur, ni deux cote a cote
+SUB PILIERS
+  S = W(A)-3
+  IF W(A)%2
+    S = 2
+  ENDIF
+  IF W(A)%3 = 0
+    S = 3
+  ENDIF
+  Z = 2
+  IF H(A) = 6
+    Z = 3
+  ENDIF
+  FOR J Y(A)+1 Y(A)+H(A)-2 Z
+    FOR I X(A)+1 X(A)+W(A)-2 S
+      C$(I,J) = 161
+    NEXT
+  NEXT
+ENDSUB
+
+; EAU : un bassin, coins arrondis au hasard, le tour reste libre
+SUB EAU
+  U = 2+RND(W(A)-3)
+  V = 1+RND(H(A)-2)
+  X1 = X(A)+1+RND(W(A)-1-U)
+  Y1 = Y(A)+1+RND(H(A)-1-V)
+  FOR J 0 V-1
+    FOR I 0 U-1
+      F = (I = 0 | I = U-1) & (J = 0 | J = V-1)
+      IF F = 0 | U<3 | V<2 | RND(2)
+        C$(X1+I,Y1+J) = 164
+      ENDIF
+    NEXT
+  NEXT
+ENDSUB
+
+; PEUPLE : heros, escalier (ou Amulette), monstres, objets.
+; Une case prise porte 161 le temps du tirage, puis redevient du sol
+SUB PEUPLE
+  CALL SALLE
+  RH = RS
+  CALL CASE
+  E(11) = XX
+  E(12) = YY
+  LO = 0 ; escalier a deux cases de la, au moins
+  WHILE LO<2
+    CALL SALLE
+    LO = ABS(RS%3-RH%3)+ABS(RS/3-RH/3)
+  NEXT
+  CALL CASE
+  NM = 6
+  NO = 22
+  IF ET<8
+    SX = XX
+    SY = YY
+  ELSE
+    SX = 0-1
+    K = 5 ; l'Amulette, et le dragon a cote
+    VA = 1
+    CALL OBJET
+    CALL CASE
+    K = 9
+    CALL MONSTRE
+  ENDIF
+  NB = 5+ET+RND(4)
+  IF NB>15 ; 16 lignes, dragon compris
+    NB = 15
+  ENDIF
+  REPEAT NB
+    RS = RH
+    WHILE RS = RH ; pas dans la salle du heros
+      CALL SALLE
+    NEXT
+    K = RND(9)
+    REPEAT 30 ; un monstre de cet etage
+      IF ET<T(0,K) | ET>T(1,K)
+        K = RND(9)
+      ENDIF
+    NEXT
+    CALL CASE
+    CALL MONSTRE
+  NEXT
+  REPEAT 3+RND(3) ; or
+    K = 1
+    VA = 5+RND(10*ET)
+    CALL POSE
+  NEXT
+  REPEAT 1+RND(2) ; potions
+    K = 2
+    VA = 1
+    CALL POSE
+  NEXT
+  FOR A 3 4 ; arme, armure : une fois sur deux
+    IF RND(2)
+      K = A
+      VA = 1+ET/2+RND(2)
+      CALL POSE
+    ENDIF
+  NEXT
+  C$(E(11),E(12)) = 174
+  FOR I 6 NM-1
+    C$(E(1,I),E(2,I)) = 174
+  NEXT
+  FOR I 22 NO-1 ; objets : a a e dans la carte
+    C$(E(1,I),E(2,I)) = 224+E(0,I)
+  NEXT
+  IF SX>0
+    C$(SX,SY) = 190
+  ENDIF
+  E(13) = NM-6
+  E(14) = NO-22
+ENDSUB
+
+; SALLE : RS, une vraie salle au hasard
+SUB SALLE
+  RS = RND(9)
+  WHILE G(RS) = 0
+    RS = RND(9)
+  NEXT
+ENDSUB
+
+; CASE : XX YY, une case libre de la salle RS, prise ; salle pleine
+; (40 essais) : une autre salle
+SUB CASE
+  N = 0
+  XX = X(RS)+RND(W(RS))
+  YY = Y(RS)+RND(H(RS))
+  WHILE C$(XX,YY)<>174
+    N = N+1
+    IF N>40
+      CALL SALLE
+      N = 0
+    ENDIF
+    XX = X(RS)+RND(W(RS))
+    YY = Y(RS)+RND(H(RS))
+  NEXT
+  C$(XX,YY) = 161
+ENDSUB
+
+SUB POSE
+  CALL SALLE
+  CALL CASE
+  CALL OBJET
+ENDSUB
+
+SUB OBJET
+  E(0,NO) = K
+  E(1,NO) = XX
+  E(2,NO) = YY
+  E(3,NO) = VA
+  NO = NO+1
+ENDSUB
+
+SUB MONSTRE
+  E(0,NM) = K
+  E(1,NM) = XX
+  E(2,NM) = YY
+  E(3,NM) = T(2,K) ; vie
+  NM = NM+1
+ENDSUB

@@ -123,6 +123,7 @@ The user documents, the dungeon game, the vision, the architecture, the USB stic
 | [`docs/en/edsound.md`](docs/en/edsound.md) | EDSOUND, the sound editor |
 | `docs/son.md` | sound: sequence player, `.SFX` files, EDSOUND and GRAPHER commands (working specification, in French) |
 | [`docs/en/donjon.md`](docs/en/donjon.md) | DONJON, the dungeon game written in GRAPHER: changing it without recompiling, rules, files |
+| `docs/donjon2.md` | DONJON 2, base of the next episodes: water, pillars, L-shaped rooms (in French) |
 | [`docs/en/console-distance.md`](docs/en/console-distance.md) | remote console: the Mac types and reads in place of the Oric's keyboard and screen (REMOTE, `tools/remote.py`, protocol, showcase, read-only publishing; animated diagram: `docs/en/console-distance.html`) |
 | [`docs/en/vision.md`](docs/en/vision.md) | what CP/A is for, who it is for, principles, what it is not, version 1.0 |
 | [`docs/en/architecture.md`](docs/en/architecture.md) | layers, interface contract (BIOS, BDOS, page 2), memory map, conventions |

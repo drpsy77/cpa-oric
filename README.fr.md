@@ -122,6 +122,7 @@ rituel familier, c'est la première chose qu'on remarque. Cela tient à la conce
 | `docs/edsound.md` | EDSOUND, l'éditeur de sons |
 | `docs/son.md` | son : joueur de séquences, fichiers `.SFX`, EDSOUND et commandes de GRAPHER (spécification de travail) |
 | `docs/donjon.md` | DONJON, le jeu de donjon écrit en GRAPHER : le modifier sans recompiler, règles, fichiers |
+| `docs/donjon2.md` | DONJON 2, base des épisodes suivants : eau, piliers, salles en L, en T ou en croix |
 | `docs/en/` | les documents d'utilisation ci-dessus et le donjon en anglais, ainsi que la vision, l'architecture, la clé USB, le modem WiFi et la console à distance |
 | `docs/vision.md` | but de CP/A, public, principes, ce qu'il n'est pas, la 1.0 |
 | `docs/architecture.md` | couches, contrat d'interface (BIOS, BDOS, page 2), carte mémoire, conventions |

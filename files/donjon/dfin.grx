@@ -19,7 +19,7 @@ LORES
 TFONT P$ 33
 TFONT F$ 32 ALT
 CALL ETOILES
-R = 0-1                        ; rang du nouveau heros
+R = 0-1 ; rang du nouveau heros
 IF E(0) = 3 | E(0) = 4
   S = E(5)+E(6)+100*(E(1)-1)+1000*(E(0) = 4)
   IF E(0) = 3
@@ -48,7 +48,7 @@ SUB TOMBE
   Y = 1
   N = 32
   CALL IMAGE
-  FOR L 6 7                    ; haut arrondi
+  FOR L 6 7 ; haut arrondi
     CHAR 0 L 9
     CHAR 1 L 7
     LOCATE 7 L
@@ -59,7 +59,7 @@ SUB TOMBE
     NEXT
   NEXT
   FOR L 8 18
-    CHAR 7 L 23                ; papier blanc, encre noire
+    CHAR 7 L 23 ; papier blanc, encre noire
     CHAR 8 L 0
     LOCATE 9 L
     SPC 24
@@ -214,7 +214,7 @@ SUB TABLEAU
         LOCATE 27 Y
         PRINT "Victoire !"
       ELSE
-        J = 3-(N$(1,M) = 39)   ; sans l'article : 13 caracteres au plus
+        J = 3-(N$(1,M) = 39) ; sans l'article : 13 caracteres au plus
         FOR I J 15
           IF N$(I,M)>32
             CHAR 27+I-J Y N$(I,M)

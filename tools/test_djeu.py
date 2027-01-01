@@ -5,7 +5,7 @@ chaque monstre vivant est à sa place dans P$ et sur une case permise, toute
 trace suivie case par case mène au héros (un zombie la rejoint par le côté), les salles vues sont découvertes.
   test_djeu.py [-n N] [-t TOUCHES] [DOSSIER]
 N promenades (défaut 8) de TOUCHES frappes (défaut 2500) ; DOSSIER : celui de
-DJEU.COM et DETAGE.COM (défaut build/donjon, à refaire par tools/donjon.sh)."""
+DJEU.COM et DETAGE.COM (défaut build/donjon ; build/donjon2 : la suite ; à refaire par tools/donjon.sh)."""
 import os, random, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -16,10 +16,16 @@ LC, LL = 48, 32
 PAS = {1: (-1, 0), 2: (1, 0), 3: (0, 1), 4: (0, -1)}
 
 
-def adresses():
+def source(com, f):
+    """fichier du jeu : files/donjon2/ d'abord si COM est build/donjon2"""
+    p = os.path.join(R, 'files', os.path.basename(os.path.normpath(com)), f)
+    return p if os.path.exists(p) else os.path.join(SRC, f)
+
+
+def adresses(com):
     """tableaux de DJEU : réservés sous $9D60 dans l'ordre des DIM (docs/grapher.md § 12)"""
     a, t = {}, 0x9D60
-    for l in open(os.path.join(SRC, 'djeu.grx')):
+    for l in open(source(com, 'djeu.grx')):
         if l.startswith('DIM'):
             for n, d in re.findall(r'(\w\$?)\(([\d,]+)\)', l.split(';')[0]):
                 k = 1 if '$' in n else 2
@@ -46,7 +52,7 @@ def essai(T, com, g, nt, adr):
             s = open(os.path.join(SRC, f)).read()
             open(os.path.join(d, f.upper()), 'w', newline='').write(s.replace('\n', '\r\n'))
         elif f.endswith('.spr'):
-            shutil.copy(os.path.join(SRC, f), os.path.join(d, f.upper()))
+            shutil.copy(source(com, f), os.path.join(d, f.upper()))
     e = [0] * 282
     e[:5] = 1, 1 + g % 7, 30000, 30000, 3
     e[7] = 1
@@ -95,14 +101,14 @@ def essai(T, com, g, nt, adr):
     qui = {(k % LC, k // LC): b & 31 for k, b in enumerate(q) if b & 31}
     if qui != {p: i for i, p in viv.items()}:
         err.append('P$ %s, monstres %s' % (qui, viv))
-    if any(chr(c[y * LC + x] & 127) in ' #' for x, y in viv.values()):
-        err.append('monstre dans un mur')
+    if any(chr(c[y * LC + x] & 127) in (' #!' if e[6 * i] in (1, 7) else ' #!$') for i, (x, y) in viv.items()):
+        err.append('monstre dans un mur, un pilier ou l\'eau')
     tr = {(k % LC, k // LC): b >> 5 for k, b in enumerate(q) if b > 31}
     heros = (e[11], e[12])
     for p0 in tr:
         p, n = p0, 0
         while p != heros and n <= len(tr):
-            if tr.get(p) not in PAS or chr(c[p[1] * LC + p[0]] & 127) in ' #':
+            if tr.get(p) not in PAS or chr(c[p[1] * LC + p[0]] & 127) in ' #!$':
                 err.append('la trace de %s se perd en %s' % (p0, p))
                 break
             p, n = (p[0] + PAS[tr[p]][0], p[1] + PAS[tr[p]][1]), n + 1
@@ -132,7 +138,7 @@ def main():
     ko = 0
     try:
         with ThreadPoolExecutor(4) as ex:
-            for g, err, n, t, s, v2 in ex.map(lambda g: essai(T, com, g, v['-t'], adresses()), range(v['-n'])):
+            for g, err, n, t, s, v2 in ex.map(lambda g: essai(T, com, g, v['-t'], adresses(com)), range(v['-n'])):
                 print('promenade %d : %s (%d tours, %d cases de trace, %d salles vues, %d points de vie perdus)'
                       % (g, ', '.join(err[:3]) or 'bon', t, n, s, v2))
                 ko += bool(err)

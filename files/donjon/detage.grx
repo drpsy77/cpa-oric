@@ -10,17 +10,17 @@ DIM X(9) Y(9) W(9) H(9) G(9) D(9) R(9) B(9)
 BLOAD E PARTIE
 IF FOUND = 0 | E(0) = 0 | E(0)>2 ; pas de partie, ou finie
   FILL E 0
-  E(1) = 1                     ; etage
-  E(2) = 20                    ; vie
-  E(3) = 20                    ; vie au plus
-  E(4) = 3                     ; force
-  E(7) = 1                     ; niveau du heros
+  E(1) = 1 ; etage
+  E(2) = 20 ; vie
+  E(3) = 20 ; vie au plus
+  E(4) = 3 ; force
+  E(7) = 1 ; niveau du heros
 ENDIF
 ET = E(1)
 LORES
 LOCATE 15 12
 PRINT "ETAGE " ET
-CHAR 1 9 5                     ; etoiles magenta : 7, puis 3
+CHAR 1 9 5 ; etoiles magenta : 7, puis 3
 LOCATE 6 9
 PRINT "*   *   *   *   *   *   *"
 CHAR 1 15 5
@@ -32,7 +32,7 @@ IF FOUND = 0
   PRINT "MONSTRES.TXT absent"
   END
 ENDIF
-FILL C$ 160                    ; roche (+128 : pas encore vue)
+FILL C$ 160 ; roche (+128 : pas encore vue)
 CALL LIENS
 CALL SALLES
 FOR A 0 8
@@ -48,13 +48,13 @@ FOR A 0 8
   ENDIF
 NEXT
 CALL PEUPLE
-E(0) = 2                       ; etage pret
-E(20) = 2                      ; version du fichier : avec les salles
-E(18) = 180                    ; tours avant le premier rodeur (DJEU)
-E(19) = 70                     ; puis avant le suivant, de moins en moins
+E(0) = 2 ; etage pret
+E(20) = 2 ; version du fichier : avec les salles
+E(18) = 180 ; tours avant le premier rodeur (DJEU)
+E(19) = 70 ; puis avant le suivant, de moins en moins
 BSAVE C$ NIVEAU
 BSAVE E PARTIE
-IF E(16)                       ; venu de DPLAN
+IF E(16) ; venu de DPLAN
   RUN DPLAN
 ENDIF
 RUN DJEU
@@ -133,7 +133,7 @@ SUB SALLES
   NEXT
   FOR A 0 8
     FOR I 0 5
-      E(I,38+A) = 0            ; pas de salle, pas vue
+      E(I,38+A) = 0 ; pas de salle, pas vue
     NEXT
     W(A) = 1
     H(A) = 1
@@ -152,7 +152,7 @@ SUB SALLES
       E(1,38+A) = X2
       E(2,38+A) = Y1
       E(3,38+A) = Y2
-      FOR I X1 X2              ; murs
+      FOR I X1 X2 ; murs
         C$(I,Y1) = 163
         C$(I,Y2) = 163
       NEXT
@@ -160,11 +160,11 @@ SUB SALLES
         C$(X1,J) = 163
         C$(X2,J) = 163
         FOR I X1+1 X2-1
-          C$(I,J) = 174        ; sol
+          C$(I,J) = 174 ; sol
         NEXT
       NEXT
     ELSE
-      C$(X(A),Y(A)) = 186      ; couloir
+      C$(X(A),Y(A)) = 186 ; couloir
     ENDIF
   NEXT
 ENDSUB
@@ -232,7 +232,7 @@ SUB PEUPLE
   CALL CASE
   E(11) = XX
   E(12) = YY
-  LO = 0                       ; escalier a deux cases de la, au moins
+  LO = 0 ; escalier a deux cases de la, au moins
   WHILE LO<2
     CALL SALLE
     LO = ABS(RS%3-RH%3)+ABS(RS/3-RH/3)
@@ -245,7 +245,7 @@ SUB PEUPLE
     SY = YY
   ELSE
     SX = 0-1
-    K = 5                      ; l'Amulette, et le dragon a cote
+    K = 5 ; l'Amulette, et le dragon a cote
     VA = 1
     CALL OBJET
     CALL CASE
@@ -253,16 +253,16 @@ SUB PEUPLE
     CALL MONSTRE
   ENDIF
   NB = 5+ET+RND(4)
-  IF NB>15                     ; 16 lignes, dragon compris
+  IF NB>15 ; 16 lignes, dragon compris
     NB = 15
   ENDIF
   REPEAT NB
     RS = RH
-    WHILE RS = RH              ; pas dans la salle du heros
+    WHILE RS = RH ; pas dans la salle du heros
       CALL SALLE
     NEXT
     K = RND(9)
-    REPEAT 30                  ; un monstre de cet etage
+    REPEAT 30 ; un monstre de cet etage
       IF ET<T(0,K) | ET>T(1,K)
         K = RND(9)
       ENDIF
@@ -270,17 +270,17 @@ SUB PEUPLE
     CALL CASE
     CALL MONSTRE
   NEXT
-  REPEAT 3+RND(3)              ; or
+  REPEAT 3+RND(3) ; or
     K = 1
     VA = 5+RND(10*ET)
     CALL POSE
   NEXT
-  REPEAT 1+RND(2)              ; potions
+  REPEAT 1+RND(2) ; potions
     K = 2
     VA = 1
     CALL POSE
   NEXT
-  FOR A 3 4                    ; arme, armure : une fois sur deux
+  FOR A 3 4 ; arme, armure : une fois sur deux
     IF RND(2)
       K = A
       VA = 1+ET/2+RND(2)
@@ -291,7 +291,7 @@ SUB PEUPLE
   FOR I 6 NM-1
     C$(E(1,I),E(2,I)) = 174
   NEXT
-  FOR I 22 NO-1                ; objets : a a e dans la carte
+  FOR I 22 NO-1 ; objets : a a e dans la carte
     C$(E(1,I),E(2,I)) = 224+E(0,I)
   NEXT
   IF SX>0
@@ -345,6 +345,6 @@ SUB MONSTRE
   E(0,NM) = K
   E(1,NM) = XX
   E(2,NM) = YY
-  E(3,NM) = T(2,K)             ; vie
+  E(3,NM) = T(2,K) ; vie
   NM = NM+1
 ENDSUB
