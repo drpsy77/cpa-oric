@@ -1,0 +1,141 @@
+; DMARCH.GRX : le donjon, le marchand, dans l'escalier entre deux etages
+;   lit    PARTIE.DAT (E(1) : l'etage ou l'on descend), OBJETS.TXT, POLICE.SPR,
+;          DSONS.SFX (son 4 : achat)
+;   ecrit  PARTIE.DAT (si quelque chose est achete), puis RUN DETAGE
+;   P : potion ; A : arme ; R : armure ; ESPACE : descendre
+; Prix : potion, 20 + 5 par etage fini ; arme, armure : 25 x leur valeur
+; Donnees : docs/donjon.md
+DIM E(6,38) O$(12,14) P$(1512) Z$(1024)
+BLOAD E PARTIE
+LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
+BLOAD P$ POLICE.SPR
+BLOAD Z$ DSONS.SFX              ; absent : muet
+LORES
+TFONT P$ 33
+CHAR 1 0 5                     ; etoiles magenta : 5
+LOCATE 7 0
+PRINT "=     =     =     =     ="
+CHAR 1 3 3
+LOCATE 14 3
+PRINT "Le marchand"
+CHAR 1 5 6
+LOCATE 6 5
+PRINT "Il attend dans l'escalier..."
+FOR L 11 15 2
+  CHAR 1 L 6                   ; la touche, cyan ; le texte, blanc ; le prix, jaune
+  CHAR 4 L 7
+  CHAR 31 L 3
+NEXT
+CHAR 1 8 3
+CHAR 1 19 1
+CHAR 1 25 2
+LOCATE 9 25
+PRINT "ESPACE descendre @ l'{tage " E(1)
+CH = 0                         ; 1 : quelque chose est achete
+CALL ETAL
+K = 0
+WHILE K<>32
+  GET K
+  IF K>96 & K<123
+    K = K-32                   ; minuscule
+  ENDIF
+  A = 0-1
+  IF K = 80
+    A = 10
+  ENDIF
+  IF K = 65
+    A = 8
+  ENDIF
+  IF K = 82
+    A = 9
+  ENDIF
+  IF A>0
+    CALL ACHAT
+  ENDIF
+NEXT
+WHILE PLAYING(1)               ; silence avant le disque
+NEXT
+QUIET
+IF CH
+  BSAVE E PARTIE
+ENDIF
+RUN DETAGE
+
+; PRIX : V, prix de l'article A (8 arme, 9 armure, 10 potion)
+SUB PRIX
+  V = 25*(E(A)+1)
+  IF A = 10
+    V = 15+5*E(1)               ; 20+5*(E(1)-1)
+  ENDIF
+ENDSUB
+
+SUB ACHAT
+  L = 19
+  CALL LIGNE
+  LOCATE 2 19
+  IF A<10
+    IF E(A)>5
+      PRINT "Je n'ai pas mieux que la tienne."
+      RETURN
+    ENDIF
+  ENDIF
+  CALL PRIX
+  IF E(5)<V
+    PRINT "Il te manque " V-E(5) " pi}ces."
+    RETURN
+  ENDIF
+  E(5) = E(5)-V
+  E(A) = E(A)+1
+  CH = 1
+  SFX 1 Z$ 4
+  PRINT "March{ conclu !"
+  CALL ETAL
+ENDSUB
+
+; ETAL : l'or, la vie, et les trois articles
+SUB ETAL
+  L = 8
+  CALL LIGNE
+  LOCATE 2 8
+  PRINT "$" E(5) " pi}ces   *" E(2) "/" E(3) "   %" E(10)
+  LOCATE 2 11
+  PRINT "P"
+  LOCATE 5 11
+  PRINT "% Potion"
+  A = 10
+  CALL PRIX
+  LOCATE 32 11
+  PRINT "$" V "  "
+  L = 13
+  FOR A 8 9
+    LOCATE 5 L
+    SPC 26
+    LOCATE 32 L
+    SPC 8
+    LOCATE 2 L
+    IF A = 8
+      PRINT "A"
+      LOCATE 5 L
+      PRINT "&"
+    ELSE
+      PRINT "R"
+      LOCATE 5 L
+      PRINT "#"
+    ENDIF
+    LOCATE 7 L
+    IF E(A)>5
+      PRINT "Tu as la meilleure"
+    ELSE
+      PRINT O$(E(A)+1+7*(A = 9)) " (+" E(A)+1 ")"
+      CALL PRIX
+      LOCATE 32 L
+      PRINT "$" V
+    ENDIF
+    L = L+2
+  NEXT
+ENDSUB
+
+SUB LIGNE
+  LOCATE 2 L
+  SPC 38
+ENDSUB

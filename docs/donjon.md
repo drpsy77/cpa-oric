@@ -2,8 +2,8 @@
 
 Le jeu qui montre ce que CP/A et GRAPHER savent faire (`docs/suite.md`). Sources et données :
 `files/donjon/`. En cours d'écriture : on tire les étages, on
-les explore, on combat, on ramasse le butin, on descend, on
-gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
+les explore, on combat, on ramasse le butin, on passe chez le marchand, on descend, on
+gagne ou on meurt, et les meilleurs scores sont gardés, avec les sons.
 
 ## 1. Programmes
 
@@ -11,7 +11,8 @@ gagne ou on meurt, et les meilleurs scores sont gardés ; restent les sons.
 |---|---|---|---|
 | `DONJON` | écran titre, nouvelle partie ou reprise | `DETAGE`, `DJEU` ou `DFIN` (scores) | fait |
 | `DETAGE` | tire un étage, le peuple, l'enregistre | `DJEU` (`DPLAN` si `E(16)` = 1) | fait |
-| `DJEU` | le jeu | `DETAGE` (escalier) ou `DFIN` | fait (sans les sons) |
+| `DJEU` | le jeu | `DMARCH` (escalier), `DETAGE` (pas d'étage prêt) ou `DFIN` | fait |
+| `DMARCH` | le marchand, entre deux étages | `DETAGE` | fait |
 | `DFIN` | mort ou victoire, meilleurs scores | `DONJON` | fait (dessins provisoires) |
 | `DTITRE` | outil : dessine l'image du titre, `TITRE.HIR` | — | fait |
 | `DPLAN` | outil : le plan entier d'un étage en HIRES | `DETAGE` | fait |
@@ -35,6 +36,8 @@ minutes (moins de 8 s traduit, chargement et écritures compris).
 - On ne voit que ce qu'on a exploré.
 - Une arme et une armure (la meilleure est gardée), des potions, de l'or ; l'expérience
   augmente la vie et la force.
+- Pas de repos : la vie ne revient que par les potions et les niveaux ; qui traîne voit
+  arriver des rôdeurs.
 - Mort définitive : la sauvegarde sert à s'arrêter et à reprendre.
 
 ## 3. Étage : `NIVEAU.DAT`
@@ -76,8 +79,9 @@ quatre. Trois cases au plus deviennent de simples croisements : 6 à 9 salles, d
 | `E(15)` | tours joués |
 | `E(16)` | 1 : `DETAGE` revient à `DPLAN` |
 | `E(17)` | monstre qui a tué le héros (ligne de `MONSTRES.TXT`) |
+| `E(18)`, `E(19)` | tours avant le prochain rôdeur, puis avant le suivant |
 | `E(0..3,6+i)` | monstre i (16 au plus) : genre (ligne de `MONSTRES.TXT`, à partir de 0), colonne, ligne, vie (0 : mort) |
-| `E(4,6+i)` | 1 : le monstre i est réveillé |
+| `E(4,6+i)` | 1 : le monstre i est réveillé ; 2 : c'est un rôdeur |
 | `E(0..3,22+i)` | objet i (16 au plus) : genre (1 or, 2 potion, 3 arme, 4 armure, 5 Amulette ; 0 ramassé), colonne, ligne, valeur |
 
 ## 5. Monstres : `MONSTRES.TXT`
@@ -128,11 +132,19 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   f = force + arme. **Coup d'un monstre** : hasard de 0 à attaque + 1, moins un hasard de 0 à
   l'armure.
   Zéro ou moins : raté ou paré.
-- **Niveau suivant** à 6 × niveau² points d'expérience : vie + 6, force + 1. Un point de vie
-  revient tous les 12 tours ; `ESPACE` laisse passer un tour.
-- Équilibre estimé par un modèle simple (`tools/donjon/equilibre.py`) : sans objets, mort vers
-  l'étage 3 ; avec, environ deux parties gagnées sur trois pour un joueur qui ne fait aucune
-  faute. À régler en jouant.
+- **Niveau suivant** à 6 × niveau² points d'expérience : vie + 6, force + 1. La vie ne
+  revient pas toute seule ; `ESPACE` laisse passer un tour.
+- **Nombre** : 5 + étage + hasard de 0 à 3, 15 au plus (et le dragon).
+- **Rôdeurs** (`RODEUR`) : au bout de 180 tours sur un étage, un monstre réveillé arrive par où
+  le héros est entré (« Des pas derrière toi... ») et suit sa trace ; le suivant 70 tours après, puis un
+  quart de moins à chaque fois, 30 au moins. 16 monstres vivants au plus. Un rôdeur est d'un
+  genre déjà présent (tuiles chargées), jamais un dragon, et ne rapporte pas d'expérience.
+  La trace n'étant pas enregistrée, ils arrivent, après une reprise, par la case de reprise.
+- **Équilibre** : `tools/donjon/equilibre.py` joue des parties entières (étages, règles et prix
+  refaits en Python, à tenir à jour avec le jeu) avec deux joueurs automatiques. But choisi :
+  environ 5 victoires sur 10. Mesuré sur 200
+  parties chacun : 31 % pour le joueur qui fonce, 76 % pour le joueur prudent (avant le marchand,
+  les rôdeurs et la fin du repos : 77 % et 92 %, sur 40 parties).
 - Mort : `E(0)` = 3, enregistré tout de suite ; puis `DFIN`.
 
 ### Objets
@@ -144,8 +156,39 @@ moins un monstre possible à chaque étage de 1 à 8. Valeurs de départ, à ré
   au plus ; les premières (`poignard`, `tunique`) sont celles du départ.
 - Potion : 10 à 20 points de vie, sans dépasser le maximum ; la boire prend un tour ;
   une par appui, et aucune si la vie est au maximum.
-- L'or ne sert qu'au score.
+- **Marchand** (`DMARCH`), à chaque escalier : `P` potion, 20 + 5 par étage fini ; `A` arme,
+  `R` armure, un cran au-dessus de celle du héros, 25 × leur valeur ; `ESPACE` descend. L'or dépensé
+  ne compte plus dans le score. `PARTIE.DAT` n'est écrit que s'il y a eu un achat ; machine
+  éteinte chez lui : la partie reprend à l'étage suivant, sans marchand.
 - L'Amulette : `E(0)` = 4, partie gagnée, tout de suite (les monstres ne jouent plus).
+
+### Sons : `DSONS.SFX`
+
+Hors du programme, comme les monstres : `EDSOUND DSONS` les change sans rien recompiler. Le jeu
+les appelle par leur **rang** : on peut les modifier et les renommer, pas les déplacer.
+
+| Rang | Nom | Moment | Voix |
+|---|---|---|---|
+| 0 | `PAS` | un pas | 0 |
+| 1 | `EPEE` | coup manqué | 0 |
+| 2 | `TOUC` | monstre touché ou tué | 0 |
+| 3 | `BLES` | héros blessé (rien s'il pare) | 1 |
+| 4 | `OR` | objet pris (or, potion, arme, armure, Amulette) ; achat chez le marchand | 1 |
+| 5 | `POTI` | potion bue | 1 |
+| 6 | `PORT` | passage d'une porte (à la place du pas) | 1 |
+| 7 | `ESCA` | descente | 1 |
+| 8 | `MORT` | mort | 1 |
+| 9 | `GOUT` | fond, en boucle, dans `DJEU` | 2 |
+
+- Deux voix pour le héros : le coup donné et le coup reçu s'entendent ensemble, et un pas ne
+  coupe pas un son plus long. L'AY n'a qu'un bruit pour les trois voix : pas et porte ne se
+  jouent pas ensemble.
+- Avant chaque écriture, `SILENCE` attend la fin du son de la voix 1, puis coupe tout (une note
+  serait tenue pendant l'accès au disque) : un son 7 ou 8 plus long retarde d'autant la suite,
+  et **les sons 3 à 8 ne doivent pas être en boucle** (le jeu attendrait sans fin).
+- Tableau de 1 024 octets : avec dix sons, 107 pas en tout. Un fichier plus long serait coupé.
+  Sans `DSONS.SFX`, ou console à distance active, le jeu est muet. Première version : la copie de
+  `DUN.SFX`.
 
 ## 7. Titre, fin, police
 

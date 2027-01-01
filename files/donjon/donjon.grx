@@ -87,7 +87,7 @@ SUB AIDE
   CHAR 1 0 5
   LOCATE 5 0
   PRINT "=    =    =    =    =    =    ="
-  FOR L 4 24
+  FOR L 4 25
     CHAR 1 L 6                 ; la touche ou le mot, cyan ; le texte, blanc
     CHAR 11 L 7
   NEXT
@@ -153,11 +153,15 @@ SUB AIDE
   LOCATE 2 23
   PRINT "Vie"
   LOCATE 12 23
-  PRINT "* +1 tous les 12 tours"
+  PRINT "* potions et niveaux seuls"
   LOCATE 2 24
   PRINT "Or"
   LOCATE 12 24
-  PRINT "$ compte dans le score"
+  PRINT "$ marchand (@ l'escalier)"
+  LOCATE 2 25
+  PRINT "R]deurs"
+  LOCATE 12 25
+  PRINT "ils viennent si tu tra~nes"
   CHAR 1 26 2
   LOCATE 17 26
   PRINT "ESPACE"

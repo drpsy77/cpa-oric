@@ -57,7 +57,7 @@ Détail du fonctionnement interne : `docs/systeme.md`. Mode d'emploi : `docs/man
 
 | Programme | Octets | Rôle | Documentation |
 |---|---:|---|---|
-| HELP | 19 101 | aide par mot (18 864 en anglais) : `HELP COPY`, `HELP DIS` montrent la page du groupe de la commande ; `HELP GRAPHER PLOT`, `HELP LOGO REPETE` celle d'un mot du vocabulaire de GRAPHER ou de LOGO ; 30 pages de deux écrans au plus (trois pour CMDER), compressées ; toute commande y a son mot (contrôlé par `build.sh`) | `manuel.md` |
+| HELP | 19 413 | aide par mot (18 939 en anglais) : `HELP COPY`, `HELP DIS` montrent la page du groupe de la commande ; `HELP GRAPHER PLOT`, `HELP LOGO REPETE` celle d'un mot du vocabulaire de GRAPHER ou de LOGO ; 30 pages de deux écrans au plus (trois pour CMDER), compressées ; toute commande y a son mot (contrôlé par `build.sh`) | `manuel.md` |
 | TYPE, ERA, REN, SET, STAT, COPY | 177 à 1 033 | fichiers | `manuel.md` |
 | FORMAT, DISKCOPY | 1 828, 1 694 | disquettes, avec un seul lecteur | `manuel.md` |
 | CMDER | 18 689 | gestionnaire de fichiers plein écran, deux colonnes, clé USB (supports, répertoires seuls, renommer, effacer, dupliquer, monter ; nom des disquettes dans les en-têtes) ; fixe le répertoire courant de la clé | `cmder.md` |
@@ -74,7 +74,7 @@ Détail du fonctionnement interne : `docs/systeme.md`. Mode d'emploi : `docs/man
 | EDIT | 8 704 | éditeur de texte (coupure aux mots, à 38 caractères, ou ligne entière qui défile en largeur ; 8 192 octets de code, le reste du dernier bloc est libre) | `manuel.md` |
 | HEX | 3 840 | éditeur hexadécimal | `manuel.md` |
 | EDSPRITE | 10 460 | éditeur plein écran des sprites et caractères `.SPR` de GRAPHER (grille à trois états, liste, aperçu réel, codes hexa, transformations, animation) ; souris USB du LOCI facultative (tracé, gomme, masque, liste ; vitesse gardée dans `0:CPA.MOU`) | `edsprite.md` |
-| EDSOUND | 8 510 | éditeur plein écran des sons `.SFX` (grille des pas : note au piano, bruit, volume, durée, glissements ; liste ; écoute avec un son de fond, transposition ; noms des notes par `EDSOUND.CFG`) ; joueur `snd_inc.s`, celui des jeux | `edsound.md` |
+| EDSOUND | 8 648 | éditeur plein écran des sons `.SFX` (grille des pas : note au piano, bruit, volume, durée, glissements ; liste ; écoute avec un son de fond, transposition ; noms des notes par `EDSOUND.CFG`) ; joueur `snd_inc.s`, celui des jeux | `edsound.md` |
 | ASM | 7 322 | assembleur 6502 (identique à xa sur nos sources) ; `/S` : symboles, `/E` : source effacée, `/T` : fichier écrit nommé `NOM.TAP` ; `#include` cherchés sur A: à D: ; `#lib` : routines de `GRX.LIB` reliées | `manuel.md` |
 | DEBUG | 6 490 | moniteur, désassembleur, pas à pas | `manuel.md` |
 | MEM, POKE, GO | 674, 254, 221 | mémoire | `manuel.md` |
@@ -117,7 +117,7 @@ D'après `docs/vision.md`. Ce qui n'est pas dans cette liste attend (`docs/suite
 | Atelier créatif : dessin assisté | à spécifier |
 | GRAPHER plateforme : phases d'un jeu (`RUN`) | fait (`docs/grapher.md` § 8.2) |
 | GRAPHER plateforme : son | fait (EDSOUND, commandes de GRAPHER : `docs/grapher.md` § 8.1) |
-| GRAPHER plateforme : un jeu complet fait sur l'Oric (le rogue-like) | commencé (`docs/donjon.md`) : étages, exploration, combats, butin, titre, fin et scores faits ; restent les sons |
+| GRAPHER plateforme : un jeu complet fait sur l'Oric (le rogue-like) | jouable de bout en bout (`docs/donjon.md`) : étages, exploration, combats, butin, marchand, titre, fin, scores et sons faits ; sons et dessins à régler |
 | Pont vers l'Oric de base : `.TAP` autonome | fait (`MKTAP`, `GRXASM /O`) |
 | Pont vers l'Oric de base : lire les `.TAP` (UNTAP, DIS) | fait (`docs/oric-basic.md` § 5) |
 | Extérieur : terminal et transfert par le modem du LOCI | fait (TERM, XFER) |

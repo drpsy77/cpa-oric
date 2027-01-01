@@ -14,7 +14,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir "$T/f"
 for f in files/donjon/*; do
   case "$f" in
-    *.spr|*.hir) cp "$f" "$T/f/$(basename "$f" | tr a-z A-Z)";;
+    *.spr|*.hir|*.sfx) cp "$f" "$T/f/$(basename "$f" | tr a-z A-Z)";;
     *) sed 's/$/\r/' "$f" > "$T/f/$(basename "$f" | tr a-z A-Z)";;
   esac
 done

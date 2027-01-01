@@ -1,13 +1,16 @@
 ; DJEU.GRX : le donjon, un etage : exploration, combats, butin
 ;   lit    PARTIE.DAT, NIVEAU.DAT (DETAGE), MONSTRES.TXT, MONNOMS.TXT,
-;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR, POLICE.SPR
+;          OBJETS.TXT, DTUILES.SPR, DMONST.SPR, DOBJETS.SPR, POLICE.SPR, DSONS.SFX
 ;   fleches ; ESPACE : attendre ; P : potion ; E : descendre ; S : sauver et quitter
 ; Textes : { } @ ^ sont e aigu, e grave, a grave, e circonflexe ; _ E aigu ;
 ;   * $ % & # = : coeur, piece, potion, epee, bouclier, etoile (POLICE.SPR)
+;   sons (rang dans DSONS.SFX) : 0 pas, 1 coup manque, 2 monstre touche,
+;   3 blesse, 4 objet pris, 5 potion bue, 6 porte, 7 escalier, 8 mort, 9 fond.
+;   Voix : 0 pas et coups, 1 le reste, 2 fond. Silence avant chaque ecriture
 ; Donnees : docs/donjon.md
 DIM E(6,38) C$(48,32) T(7,10) N$(16,10) Q(48,32) S(22)
 DIM X$(38) Y$(38) P$(48,32)    ; monstres : colonne, ligne ; P$, qui est sur la tuile
-DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14)
+DIM D$(4,23) U$(328) M$(408) B$(48) G$(208) O$(12,14) Z$(1024)
 BLOAD E PARTIE
 IF FOUND = 0 | E(0)<>2         ; pas d'etage pret : le tirer
   RUN DETAGE
@@ -22,6 +25,7 @@ LOAD O$ OBJETS                 ; 7 armes, puis 7 armures
 BLOAD U$ DTUILES.SPR
 BLOAD M$ DMONST.SPR
 BLOAD G$ DOBJETS.SPR
+BLOAD Z$ DSONS.SFX              ; absent : jeu muet
 MF = 5+E(13)                   ; dernier monstre (lignes 6 a MF de E)
 MO = 21+E(14)                  ; dernier objet (lignes 22 a MO)
 CALL TUILES
@@ -50,11 +54,15 @@ ECHO "E descendre  S sauver  ESPACE attendre"
 T6 = 1
 PX = E(11)
 PY = E(12)
+XE = PX                        ; par ou arrivent les rodeurs
+YE = PY
+Q(PX,PY) = E(15)               ; le debut de la trace
 HE = 64
 CALL VOIR
 CALL DESSIN
 CALL ETAT
 CALL LIEU
+SFX 2 Z$ 9                     ; le fond, en boucle
 WHILE 1
   K = AP                       ; touche frappee pendant le tour
   IF K = 0
@@ -90,8 +98,10 @@ WHILE 1
     IF C$(PX,PY) = 62
       E(1) = E(1)+1
       E(0) = 1
+      SFX 1 Z$ 7
+      CALL SILENCE
       BSAVE E PARTIE
-      RUN DETAGE
+      RUN DMARCH               ; le marchand, puis DETAGE
     ENDIF
   ENDIF
   IF K = 83 | K = 115          ; S
@@ -100,6 +110,7 @@ WHILE 1
     ECHO "Partie sauv{e..."
     E(11) = PX
     E(12) = PY
+    CALL SILENCE
     BSAVE C$ NIVEAU
     BSAVE E PARTIE
     TEXT
@@ -219,6 +230,13 @@ SUB TOUR
   IF A = 0
     PX = NX
     PY = NY
+    IF K<>32
+      IF C = 43                ; (pas les deux : un seul bruit dans l'AY)
+        SFX 1 Z$ 6
+      ELSE
+        SFX 0 Z$ 0
+      ENDIF
+    ENDIF
     Q(PX,PY) = E(15)           ; sa trace, que les monstres suivent
     CALL VOIR
     CALL LIEU
@@ -231,8 +249,9 @@ SUB TOUR
     CALL MONSTRES
   ENDIF
   CALL TOUCHE
-  IF E(15)%12 = 0 & E(2)<E(3)  ; il se remet peu a peu
-    E(2) = E(2)+1
+  E(18) = E(18)-1
+  IF E(18)<1
+    CALL RODEUR
   ENDIF
   CALL DESSIN
   CALL TOUCHE
@@ -254,6 +273,7 @@ SUB BOIRE
   ENDIF
   E(2) = E(2)+F
   E(10) = E(10)-1
+  SFX 1 Z$ 5
   CALL SAC
   LOCATE 2 25
   PRINT "Tu bois une potion : +" F
@@ -289,6 +309,7 @@ SUB RAMASSE
         E(0) = 4
       ENDIF
       IF F
+        SFX 1 Z$ 4
         E(0,I) = 0
         C$(PX,PY) = 46
         IF G>1
@@ -325,20 +346,26 @@ SUB FRAPPE
   M = E(0,A)
   F = E(4)+E(8)                ; force et arme
   F = F/2+RND(F+1)-T(4,M)
-  E(4,A) = 1                   ; reveille
+  IF E(4,A) = 0
+    E(4,A) = 1                 ; reveille
+  ENDIF
   LOCATE 2 25
   IF F<1
+    SFX 0 Z$ 1
     PRINT "Tu rates " N$(M)
     RETURN
   ENDIF
+  SFX 0 Z$ 2
   E(3,A) = E(3,A)-F
   IF E(3,A)>0
     PRINT "Tu frappes " N$(M) " : " F
     RETURN
   ENDIF
+  IF E(4,A)<2                  ; un rodeur ne rapporte rien
+    E(6) = E(6)+T(5,M)
+  ENDIF
   CALL RETIRE
   PRINT "Tu tues " N$(M) " !"
-  E(6) = E(6)+T(5,M)
   IF E(6)>=6*E(7)*E(7)         ; niveau suivant
     E(7) = E(7)+1
     E(3) = E(3)+6
@@ -376,6 +403,7 @@ SUB MONSTRES
     IF DG = 0
       PRINT "Tu pares " N$(MA)
     ELSE
+      SFX 1 Z$ 3
       IF NC>1
         PRINT NC " coups : -" DG
       ELSE
@@ -383,6 +411,46 @@ SUB MONSTRES
       ENDIF
     ENDIF
     E(2) = E(2)-DG
+  ENDIF
+ENDSUB
+
+; RODEUR : le heros traine ; un monstre reveille (E(4) = 2) arrive par ou
+; il est entre et suit sa trace. E(18), tours avant le prochain, repris de
+; E(19), qui baisse d'un quart a chaque fois. Pas de place : au tour suivant
+SUB RODEUR
+  IF MF>20 | P$(XE,YE) | (PX = XE & PY = YE)
+    RETURN
+  ENDIF
+  M = RND(9)                   ; un genre dont les tuiles sont chargees
+  REPEAT 40
+    IF D$(0,8+M) = 0
+      M = RND(9)
+    ENDIF
+  NEXT
+  IF D$(0,8+M) = 0
+    RETURN
+  ENDIF
+  MF = MF+1
+  IF MF>5+E(13)
+    E(13) = MF-5
+  ENDIF
+  E(0,MF) = M
+  E(1,MF) = XE
+  E(2,MF) = YE
+  E(3,MF) = T(2,M)
+  E(4,MF) = 2
+  X$(MF) = XE
+  Y$(MF) = YE
+  P$(XE,YE) = MF
+  E(18) = E(19)
+  E(19) = E(19)*3/4
+  IF E(19)<30
+    E(19) = 30
+  ENDIF
+  IF NC = 0
+    T6 = 1
+    LOCATE 2 26
+    PRINT "Des pas derri}re toi..."
   ENDIF
 ENDSUB
 
@@ -572,6 +640,8 @@ SUB MORT
   E(0) = 3
   E(2) = 0
   E(17) = MA                   ; qui l'a tue
+  QUIET
+  SFX 1 Z$ 8
   CALL ETAT
   L = 25
   CALL LIGNE
@@ -590,9 +660,17 @@ SUB GAGNE
   CALL FIN
 ENDSUB
 
+; SILENCE : la fin du son de la voix 1, puis plus rien (avant le disque)
+SUB SILENCE
+  WHILE PLAYING(1)
+  NEXT
+  QUIET
+ENDSUB
+
 SUB FIN
   L = 27
   CALL LIGNE
+  CALL SILENCE
   BSAVE E PARTIE               ; tout de suite : la mort est definitive
   LOCATE 2 27
   PRINT "RETURN"

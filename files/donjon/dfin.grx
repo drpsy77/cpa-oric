@@ -191,8 +191,8 @@ SUB TABLEAU
   LOCATE 12 2
   PRINT "Meilleurs scores"
   CHAR 1 5 6
-  LOCATE 5 5
-  PRINT "H{ros     score _"
+  LOCATE 4 5
+  PRINT "H{ros      score {tage tu{ par"
   FOR L 0 7
     Y = 7+2*L
     CHAR 1 Y 7
@@ -202,16 +202,24 @@ SUB TABLEAU
     LOCATE 2 Y
     PRINT L+1
     IF H$(0,L)
-      LOCATE 5 Y
+      LOCATE 4 Y
       PRINT H$(L)
       V = H$(11,L)*256+H$(12,L)
       LOCATE 15+(V<10)+(V<100)+(V<1000)+(V<10000) Y
-      PRINT V " " H$(13,L)
+      PRINT V
       LOCATE 23 Y
-      IF H$(14,L) = 10
-        PRINT "l'Amulette !"
+      PRINT H$(13,L)
+      M = H$(14,L)
+      IF M = 10
+        LOCATE 27 Y
+        PRINT "Victoire !"
       ELSE
-        PRINT N$(H$(14,L))
+        J = 3-(N$(1,M) = 39)   ; sans l'article : 13 caracteres au plus
+        FOR I J 15
+          IF N$(I,M)>32
+            CHAR 27+I-J Y N$(I,M)
+          ENDIF
+        NEXT
       ENDIF
     ENDIF
   NEXT

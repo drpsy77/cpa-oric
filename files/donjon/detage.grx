@@ -48,6 +48,8 @@ FOR A 0 8
 NEXT
 CALL PEUPLE
 E(0) = 2                       ; etage pret
+E(18) = 180                    ; tours avant le premier rodeur (DJEU)
+E(19) = 70                     ; puis avant le suivant, de moins en moins
 BSAVE C$ NIVEAU
 BSAVE E PARTIE
 IF E(16)                       ; venu de DPLAN
@@ -241,7 +243,11 @@ SUB PEUPLE
     K = 9
     CALL MONSTRE
   ENDIF
-  REPEAT 3+ET+RND(3)
+  NB = 5+ET+RND(4)
+  IF NB>15                     ; 16 lignes, dragon compris
+    NB = 15
+  ENDIF
+  REPEAT NB
     RS = RH
     WHILE RS = RH              ; pas dans la salle du heros
       CALL SALLE
