@@ -3,7 +3,7 @@
 Éditeur plein écran des fichiers `.SPR` de GRAPHER (format : `grapher.md` § 10.1) : sprites
 (genre 0 : dessin et silhouette) et tuiles ou caractères (genre 1 : dessin seul, copiés dans
 la police par `TFONT`). Il remplace HEX et `tools/mkspr.py` pour fabriquer ces fichiers sur
-l'Oric. Un `.COM` (10 460 octets ; 10 281 en anglais), rien de résident. Avec un LOCI,
+l'Oric. Un `.COM` (10 714 octets ; 10 527 en anglais), rien de résident. Avec un LOCI,
 la souris USB sert aussi (§ 3.1) ; tout se fait au clavier. Sur les disquettes qui
 ont GRAPHER : `cpa.dsk`, `cpa-exemples.dsk`, `cpa-anim.dsk` et leurs jumelles
 anglaises.
@@ -12,9 +12,10 @@ anglaises.
 
     EDSPRITE             nouveau fichier (sans nom : demandé à l'enregistrement)
     EDSPRITE HEROS       ouvre HEROS.SPR (le type est ajouté), ou le crée
+                         (question : Sprites ou Tuiles, S/T)
 
 Un nouveau fichier a un sprite `SP01` de 2 × 2 caractères (genre 0) ou un caractère `CAR1`
-(genre 1). Un fichier qui n'est pas un `.SPR` (signature `SPR`, version 1, genre 0 ou 1,
+(genre 1) ; une autre touche que `T` donne des sprites. Un fichier qui n'est pas un `.SPR` (signature `SPR`, version 1, genre 0 ou 1,
 tailles de 1 à 4, longueur juste) est refusé : `Pas un fichier .SPR`. Lancé en mode SPLIT,
 EDSPRITE passe en texte et y revient en sortant, l'image intacte.
 
@@ -125,8 +126,10 @@ Une souris USB branchée sur le LOCI est prise au lancement ; sans LOCI (ou dans
 
 ## 4. Menus (FUNCT)
 
-- **Fichier** : Nouveau `^N` (question : sprites ou tuiles), Ouvrir... `^O`, Enregistrer `^S`,
-  Enreg. sous..., Quitter `^Q`. Un fichier modifié demande confirmation avant d'être
+- **Fichier** : Nouveau `^N` (question : sprites ou tuiles), Ouvrir... `^O` (un nom nouveau : même
+  question), Enregistrer `^S`, Enreg. sous..., En tuiles... (tout le fichier passe de sprites à
+  tuiles : les dessins restent, les masques sont perdus ; confirmation, pas d'annulation, mais le
+  fichier du disque ne change qu'à l'enregistrement), Quitter `^Q`. Un fichier modifié demande confirmation avant d'être
   abandonné.
 - **Edit** : Annuler `^Z`, Couper `^X`, Copier `^C`, Coller `^V`, Effacer. Dans la sélection,
   ils agissent sur le sprite entier (couper le retire, sauf s'il est le dernier ; coller

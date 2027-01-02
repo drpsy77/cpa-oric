@@ -2,7 +2,7 @@
 ; anglaise est dans progs/msg/en/edsprite.msg, mêmes étiquettes. Inclus par
 ; progs/edsprite.s. Menus : .byt nombre d'articles, largeur (plus long
 ; libellé). Messages de la ligne d'état : 37 caractères au plus.
-mn_fic  .byt 5,15
+mn_fic  .byt 6,15
         .asc "Fichier",0
         .asc "Nouveau      ^N",0
         .byt MA_TYPE
@@ -16,6 +16,9 @@ mn_fic  .byt 5,15
         .asc "Enreg. sous...",0
         .byt MA_TYPE
         .word c_84
+        .asc "En tuiles...",0
+        .byt MA_TYPE
+        .word c_a3
         .asc "Quitter      ^Q",0
         .byt MA_TYPE
         .word c_85
@@ -126,6 +129,7 @@ K_TIL   = "T"           ;   ou tuiles
 m_bad     .asc "Pas un fichier .SPR",13,10,"$"
 m_bad2    .asc "Pas un fichier .SPR : nouveau",0
 m_new     .asc "Nouveau fichier",0
+m_tuil    .asc "Deja des tuiles",0
 m_noname  .asc "(sans nom)",0
 m_real    .asc "Reel",0
 m_codes   .asc "Codes",0
@@ -159,6 +163,7 @@ q_code    .asc "Premier code (32-127) : ",0
 q_size    .asc "Taille (ex. 2X2) : ",0
 q_name    .asc "Nom (4 car.) : ",0
 q_genre   .asc "Sprites ou Tuiles (S/T) ?",0
+q_tuil    .asc "En tuiles, sans les masques (O/N) ?",0
 q_lose    .asc "Abandonner les modifs (O/N) ?",0
 q_open    .asc "Ouvrir : ",0
 q_saveas  .asc "Enregistrer sous : ",0

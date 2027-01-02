@@ -20,20 +20,20 @@ Comparaison avec CP/M 2.2 et applications de CP/M qui manquent à CP/A : § 11.
 | LOGO | 28 | 0 | 123 | 12 | 33 | **196** | 44 | **240** |
 | CMDER | 21 | 0 | 40 | 17 | 12 | **90** | 23 | **113** |
 | HEX | 7 | 0 | 6 | 0 | 6 | **19** | 5 | **24** |
-| EDSPRITE | 14 | 5 | 51 | 8 | 6 | **84** | 21 | **105** |
+| EDSPRITE | 14 | 5 | 54 | 8 | 6 | **87** | 21 | **108** |
 | EDSOUND | 7 | 5 | 36 | 4 | 4 | **56** | 8 | **64** |
 | VOIR | 0 | 10 | 3 | 0 | 6 | **19** | 12 | **31** |
 | USB | 28 | 10 | 41 | 28 | 12 | **119** | 28 | **147** |
 | ASM | 0 | 5 | 0 | 4 | 0 | **9** | 15 | **24** |
 | DEBUG | 21 | 5 | 28 | 9 | 12 | **75** | 13 | **88** |
-| *Applications* | *182* | *67* | *514* | *129* | *130* | ***1022*** | *254* | ***1276*** |
+| *Applications* | *182* | *67* | *517* | *129* | *130* | ***1025*** | *254* | ***1279*** |
 | Exemples | 7 | 10 | 27 | 64 | 6 | **114** | 17 | **131** |
 | Outillage PC | 7 | 15 | 39 | 170 | 24 | **255** | 53 | **308** |
-| **Total** | **241** | **97** | **766** | **415** | **238** | **1757** | **399** | **2156** |
+| **Total** | **241** | **97** | **769** | **415** | **238** | **1760** | **399** | **2159** |
 
-Points ajustés (indicatif, § 9) : 1 757 × 1,05 ≈ 1 845.
+Points ajustés (indicatif, § 9) : 1 760 × 1,05 ≈ 1 848.
 
-Nombre de fonctions comptées : 34 ILF, 19 EIF, 244 EI, 101 EO, 79 EQ.
+Nombre de fonctions comptées : 34 ILF, 19 EIF, 245 EI, 101 EO, 79 EQ.
 <!-- synthese:fin -->
 
 Lecture (comptage de référence) :
@@ -733,6 +733,7 @@ REN, SET, STAT, COPY, FORMAT, DISKCOPY, XDO, HELP, MEM, POKE, GO, VSYNC.
 | EDS.T19 | Dessiner à la souris (pointeur, bouton gauche, gomme, masque ; trait tenu) | EI | 1 | 5 | F | 3 |
 | EDS.T20 | Choisir à la souris (sprite de la liste, décor, défilement) | EI | 1 | 3 | F | 3 |
 | EDS.T21 | Vitesse de la souris (gardée) | EI | 1 | 2 | F | 3 |
+| EDS.T22 | Passer le fichier de sprites à tuiles (confirmation) | EI | 1 | 2 | F | 3 |
 
 | Id | Algorithme | Où | Points |
 |---|---|---|---:|
@@ -930,49 +931,49 @@ Programmes qui tournent sur le Mac ou sous Linux : construction, images, tests.
 <!-- mesures:debut -->
 | Composant | Fichiers | Code | Commentaires | Vides | Générées | % comment. | Octets produits | Code / PF | Octets / PF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 379 | 11 % | 44 578 | 33 | 122 |
+| Système et commandes | 70 | 12 086 | 1 487 | 571 | 2 379 | 11 % | 44 580 | 33 | 122 |
 | EDIT | 4 | 3 535 | 195 | 127 | 5 | 5 % | 8 704 | 50 | 123 |
-| GRAPHER + GRXASM | 27 | 17 111 | 1 447 | 529 | 0 | 8 % | 42 511 | 60 | 150 |
+| GRAPHER + GRXASM | 27 | 17 110 | 1 447 | 529 | 0 | 8 % | 42 606 | 60 | 150 |
 | LOGO | 12 | 9 450 | 627 | 319 | 853 | 6 % | 20 005 | 48 | 102 |
 | CMDER | 3 | 7 305 | 368 | 225 | 0 | 5 % | 18 689 | 81 | 208 |
 | HEX | 3 | 1 621 | 96 | 63 | 0 | 6 % | 3 840 | 85 | 202 |
-| EDSPRITE | 4 | 5 018 | 299 | 146 | 0 | 6 % | 10 460 | 60 | 125 |
-| EDSOUND | 4 | 4 014 | 280 | 140 | 0 | 7 % | 8 510 | 72 | 152 |
+| EDSPRITE | 4 | 5 124 | 303 | 148 | 0 | 6 % | 10 714 | 59 | 123 |
+| EDSOUND | 4 | 4 068 | 283 | 140 | 0 | 7 % | 8 648 | 73 | 154 |
 | VOIR | 7 | 1 481 | 191 | 65 | 0 | 11 % | 3 353 | 78 | 176 |
 | USB | 44 | 10 708 | 1 027 | 398 | 0 | 9 % | 24 585 | 90 | 207 |
 | ASM | 4 | 3 041 | 153 | 86 | 70 | 5 % | 7 322 | 338 | 814 |
 | DEBUG | 4 | 2 427 | 135 | 87 | 0 | 5 % | 6 490 | 32 | 87 |
 | Exemples | 37 | 1 192 | 77 | 62 | 0 | 6 % | 244 | 10 | 2 |
-| Outillage PC | 240 | 17 895 | 3 369 | 1 558 | 0 | 16 % | — | 70 | — |
-| **Total** | 463 | 96 884 | 9 751 | 4 376 | 3 307 | 9 % | 199 291 | 55 | 113 |
+| Outillage PC | 246 | 18 837 | 3 425 | 1 604 | 0 | 15 % | — | 74 | — |
+| **Total** | 469 | 97 985 | 9 814 | 4 424 | 3 307 | 9 % | 199 780 | 56 | 114 |
 
 Octets du système : code résident 13 334 (`$C000-$F416`), page `$FF00` 240, chargeur d'amorçage 768 ; le reste : les commandes `.COM` du système. Exemples : HELLO et GTEST seulement (les `.GRX` et `.LOG` sont interprétés) ; données binaires des exemples (`.ANI`, `.HIZ`, `.SPR`, `.GIF`) : 71 815 octets.
 
 | Composant | Documentation (lignes) | Aide de HELP (entrées) | Doc / PF | Commits |
 |---|---:|---:|---:|---:|
-| Système et commandes | 1 881 | 90 | 5,1 | 135 |
+| Système et commandes | 1 882 | 90 | 5,1 | 139 |
 | EDIT | 94 | 19 | 1,3 | 14 |
-| GRAPHER + GRXASM | 1 225 | 83 | 4,3 | 50 |
+| GRAPHER + GRXASM | 1 225 | 83 | 4,3 | 53 |
 | LOGO | 350 | 67 | 1,8 | 26 |
 | CMDER | 235 | 26 | 2,6 | 20 |
 | HEX | 34 | 10 | 1,8 | 4 |
-| EDSPRITE | 171 | 13 | 2,0 | 8 |
-| EDSOUND | 197 | 15 | 3,5 | 2 |
+| EDSPRITE | 174 | 13 | 2,0 | 8 |
+| EDSOUND | 200 | 15 | 3,6 | 4 |
 | VOIR | 78 | — | 4,1 | 13 |
 | USB | 80 | 13 | 0,7 | 31 |
 | ASM | 63 | 17 | 7,0 | 7 |
 | DEBUG | 40 | 17 | 0,5 | 3 |
 | Exemples | 0 | — | 0,0 | 31 |
-| Outillage PC | 372 | — | 1,5 | 191 |
-| Transverse (projet) | 2 991 | — | — | 156 |
-| Traduction anglaise (docs/en) | 3 543 | — | — | 83 |
-| **Total** | 11 354 | 370 | 6,5 | 322 |
+| Outillage PC | 374 | — | 1,5 | 204 |
+| Transverse (projet) | 3 007 | — | — | 165 |
+| Traduction anglaise (docs/en) | 3 547 | — | — | 85 |
+| **Total** | 11 383 | 370 | 6,5 | 340 |
 
 Lignes de documentation : lignes non vides de `docs/*.md` (`manuel.md` réparti par section), `README.md`, `CLAUDE.md` ; aide de HELP : entrées de `tools/gen_readme_txt.py`. Un commit compte pour chaque composant qu'il touche (la colonne ne s'additionne pas).
 
-Historique : 322 commits du 2026-10-04 au 2026-12-29.
+Historique : 340 commits du 2026-10-04 au 2027-01-02.
 
-Réutilisation : 68 298 lignes de code écrites dans `progs/`, 80 536 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
+Réutilisation : 68 445 lignes de code écrites dans `progs/`, 80 730 lignes assemblées dans les `.COM` (bibliothèques incluses comptées dans chaque programme qui les inclut) : taux 1,18 (sans compter les bibliothèques que GRXASM recopie dans les programmes traduits).
 <!-- mesures:fin -->
 
 ## 8. Qualité
@@ -1059,6 +1060,7 @@ Total 40 : facteur 0,65 + 0,01 × 40 = **1,05**.
 | 2026-12-27 | EDSOUND | 0.9 | 1 721 | 399 | 2 120 | 319 | `EDSOUND.COM` : éditeur plein écran des sons `.SFX` (`test_edsound.py`) ; joueur de séquences `snd_inc.s` (`test_snd.py`), `mksfx.py` ; `DUN.SFX` ; `test_asm.sh` en parallèle |
 | 2026-12-28 | code de la console | 0.9 | 1 728 | 399 | 2 127 | 320 | console à distance : lecture seule sans le code, à la maison comme sur Internet (`remote_code.py`, `test_remote_code.py`) ; taper depuis la passerelle avec le code |
 | 2026-12-29 | son et RUN de GRAPHER | 0.9 | 1 757 | 399 | 2 156 | 322 | GRAPHER et GRXASM : `SOUND`, `NOISE`, `ENV`, `SFX`, `QUIET`, `PLAYING`, `NOTE` (`snd.inc`, au-dessus de `snd_inc.s`), `RUN NOM` ; `run_com.py` relève les registres de l'AY |
+| 2027-01-02 | EDSPRITE en tuiles | 0.9 | 1 760 | 399 | 2 159 | 341 | EDSPRITE : sprites ou tuiles demandé pour un nom nouveau, conversion de sprites en tuiles |
 
 ## 11. Comparaisons
 

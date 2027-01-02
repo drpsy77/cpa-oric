@@ -1,7 +1,7 @@
 ; edsprite.msg : menus et messages d'EDSPRITE.COM en anglais (le français est
 ;   dans progs/msg/fr/edsprite.msg, mêmes étiquettes). Inclus par
 ;   progs/edsprite.s.
-mn_fic  .byt 5,15
+mn_fic  .byt 6,15
         .asc "File",0
         .asc "New          ^N",0
         .byt MA_TYPE
@@ -15,6 +15,9 @@ mn_fic  .byt 5,15
         .asc "Save as...",0
         .byt MA_TYPE
         .word c_84
+        .asc "To tiles...",0
+        .byt MA_TYPE
+        .word c_a3
         .asc "Quit         ^Q",0
         .byt MA_TYPE
         .word c_85
@@ -125,6 +128,7 @@ K_TIL   = "T"           ;   or tiles
 m_bad     .asc "Not a .SPR file",13,10,"$"
 m_bad2    .asc "Not a .SPR file: new one",0
 m_new     .asc "New file",0
+m_tuil    .asc "Already tiles",0
 m_noname  .asc "(no name)",0
 m_real    .asc "Real",0
 m_codes   .asc "Codes",0
@@ -158,6 +162,7 @@ q_code    .asc "First code (32-127): ",0
 q_size    .asc "Size (e.g. 2X2): ",0
 q_name    .asc "Name (4 chars): ",0
 q_genre   .asc "Sprites or Tiles (S/T)?",0
+q_tuil    .asc "To tiles, without masks (Y/N)?",0
 q_lose    .asc "Discard the changes (Y/N)?",0
 q_open    .asc "Open: ",0
 q_saveas  .asc "Save as: ",0

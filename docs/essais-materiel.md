@@ -39,6 +39,9 @@ cela retienne la version 1.0.
 - `RUN` pendant un son tenu : silence, la phase suivante démarre ; durée du passage ;
 - ESC, une erreur, la fin du programme pendant un son : silence, clavier normal au prompt.
 
+**EDSPRITE : nom nouveau, En tuiles** : `EDSPRITE NEUF` demande `Sprites ou Tuiles (S/T) ?` ;
+Fichier, En tuiles... sur `PILIER.SPR`, puis `^S` : la liste et « Reel » le montrent en tuiles.
+
 **Souris USB du LOCI dans EDSPRITE** (`docs/edsprite.md` § 3.1 ; souris branchée sur le
 LOCI, ou sur la Pi du banc oric-rpi) :
 

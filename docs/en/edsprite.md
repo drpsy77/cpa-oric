@@ -7,7 +7,7 @@
 Full-screen editor for GRAPHER's `.SPR` files (format: `grapher.md` § 10.1): sprites (kind
 0: drawing and mask) and tiles or characters (kind 1: drawing only, copied into the font by
 `TFONT`). It replaces HEX and `tools/mkspr.py` for making these files on the Oric. One `.COM`
-(10,281 bytes; 10,460 in French), nothing resident. With a LOCI, the USB mouse works too
+(10,527 bytes; 10,714 in French), nothing resident. With a LOCI, the USB mouse works too
 (§ 3.1); everything can be done from the keyboard. On the disks that have GRAPHER: `cpa.dsk`,
 `cpa-exemples.dsk`, `cpa-anim.dsk` and their English twins.
 
@@ -15,9 +15,10 @@ Full-screen editor for GRAPHER's `.SPR` files (format: `grapher.md` § 10.1): sp
 
     EDSPRITE             new file (no name: asked for when saving)
     EDSPRITE HEROS       opens HEROS.SPR (the type is added), or creates it
+                         (question: Sprites or Tiles, S/T)
 
-A new file has one 2 × 2 character sprite `SP01` (kind 0) or one character `CAR1` (kind 1). A
-file that is not a `.SPR` (signature `SPR`, version 1, kind 0 or 1, sizes from 1 to 4, right
+A new file has one 2 × 2 character sprite `SP01` (kind 0) or one character `CAR1` (kind 1);
+any key other than `T` gives sprites. A file that is not a `.SPR` (signature `SPR`, version 1, kind 0 or 1, sizes from 1 to 4, right
 length) is refused: `Not a .SPR file`. Started in SPLIT mode, EDSPRITE switches to text and
 goes back to SPLIT when it ends, picture intact.
 
@@ -124,8 +125,10 @@ without a mouse), nothing changes.
 
 ## 4. Menus (FUNCT)
 
-- **File**: New `^N` (question: sprites or tiles), Open... `^O`, Save `^S`, Save as...,
-  Quit `^Q`. A changed file asks for confirmation before being dropped.
+- **File**: New `^N` (question: sprites or tiles), Open... `^O` (a new name: same question),
+  Save `^S`, Save as..., To tiles... (the whole file goes from sprites to tiles: the drawings
+  stay, the masks are lost; confirmation, no undo, but the file on disk only changes when
+  saved), Quit `^Q`. A changed file asks for confirmation before being dropped.
 - **Edit**: Undo `^Z`, Cut `^X`, Copy `^C`, Paste `^V`, Clear. In the selection they act on
   the whole sprite (cut removes it, unless it is the last one; paste inserts the copy after
   the current one; clear makes it all clear); in drawing, on the character under the cursor.

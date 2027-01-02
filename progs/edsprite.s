@@ -171,12 +171,7 @@ cp      lda FCB1,x
         lda #<m_bad
         ldy #>m_bad
         jmp fatal
-nf      lda #0
-        jsr new_file
-        lda #<m_new
-        ldy #>m_new
-        jsr set_msg
-        jmp gfx
+nf      sta asknew              ; genre demandé une fois l'écran prêt
 noname  lda #0
         jsr new_file
 gfx     ldx #F_GFX              ; lancé depuis le mode SPLIT ?
@@ -237,8 +232,12 @@ hs      lda HIST,x              ;   le décor de l'aperçu (code PCD)
         jsr mo_init
         lda #0
         jsr sel
-        jmp main
+        lda asknew
+        beq m
+        jsr new_ask
+m       jmp main
 .)
+asknew  .byt 0                  ; 1 : EDSPRITE NOM, NOM.SPR n'existe pas
 
 ; def_ext : type vide -> SPR
 def_ext
@@ -289,7 +288,7 @@ mouse   jsr ptr_off
         jsr ptr_on
         jmp wait
 
-; dispatch : A = touche ou code de menu ($81-$A0)
+; dispatch : A = touche ou code de menu ($81-$A3)
 dispatch
 .(
         cmp #$F0
@@ -313,7 +312,7 @@ arr     and #$07                ; SHIFT ou CTRL + flèche ($F0-$F7)
         lda av_hi,x
         sta t0+1
         jmp (t0)
-menu    cmp #$A3
+menu    cmp #$A4
         bcs none
         sec
         sbc #$81
@@ -372,18 +371,18 @@ cv_hi   .byt >k_none,>k_none,>k_none,>k_copy,>k_none,>k_none,>k_none,>k_none
 ; SHIFT + gauche droite bas haut, CTRL + gauche droite bas haut
 av_lo   .byt <k_sleft,<k_sright,<k_sdown,<k_sup,<k_prev,<k_next,<k_last,<k_first
 av_hi   .byt >k_sleft,>k_sright,>k_sdown,>k_sup,>k_prev,>k_next,>k_last,>k_first
-; menus ($81-$A2), dans l'ordre des articles (Détourer, $A1, et Souris, $A2,
-; ajoutés à la fin)
+; menus ($81-$A3), dans l'ordre des articles (Détourer, $A1, Souris, $A2, et
+; En tuiles, $A3, ajoutés à la fin)
 mv_lo   .byt <k_newf,<k_open,<k_save,<k_saveas,<k_quit
         .byt <k_undo,<k_cut,<k_copy,<k_paste,<k_erase
         .byt <k_snew,<k_sdup,<k_sdel,<k_sren,<k_ssize,<k_sfwd,<k_sback,<k_zsel,<k_zedit
         .byt <k_inv,<k_mirh,<k_mirv,<k_rot,<k_shl,<k_shr,<k_shu,<k_shd,<k_sil,<k_font
-        .byt <k_hex,<k_decor,<k_anim,<k_detour,<k_mouse
+        .byt <k_hex,<k_decor,<k_anim,<k_detour,<k_mouse,<k_tuil
 mv_hi   .byt >k_newf,>k_open,>k_save,>k_saveas,>k_quit
         .byt >k_undo,>k_cut,>k_copy,>k_paste,>k_erase
         .byt >k_snew,>k_sdup,>k_sdel,>k_sren,>k_ssize,>k_sfwd,>k_sback,>k_zsel,>k_zedit
         .byt >k_inv,>k_mirh,>k_mirv,>k_rot,>k_shl,>k_shr,>k_shu,>k_shd,>k_sil,>k_font
-        .byt >k_hex,>k_decor,>k_anim,>k_detour,>k_mouse
+        .byt >k_hex,>k_decor,>k_anim,>k_detour,>k_mouse,>k_tuil
 
 ; ---------------------------------------------------------------------
 ; Sprite courant
@@ -4080,6 +4079,112 @@ k_newf
 r       rts
 .)
 
+; new_ask : nom nouveau (EDSPRITE NOM, Ouvrir) : un fichier de sprites, affiché,
+;   puis la question ; T : des tuiles ; autre touche : des sprites
+new_ask
+.(
+        lda #0
+        jsr new_file
+        lda #0
+        jsr sel
+        jsr render
+        lda #<q_genre
+        ldy #>q_genre
+        jsr ask_yn2
+        bcs s
+        tax
+        beq s
+        jsr new_file
+        lda #0
+        jsr sel
+s       lda #<m_new
+        ldy #>m_new
+        jmp set_msg
+.)
+
+; k_tuil : le fichier passe de sprites à tuiles : chaque case garde son dessin,
+;   perd sa silhouette (sur place : la destination ne dépasse jamais la source)
+k_tuil
+.(
+        lda genre
+        beq qu
+        lda #<m_tuil
+        ldy #>m_tuil
+        jmp set_msg
+qu      lda #<q_tuil
+        ldy #>q_tuil
+        jsr ask_yn
+        bcs go
+        rts
+go      lda #<(BUF+8)
+        sta src
+        sta dst
+        lda #>(BUF+8)
+        sta src+1
+        sta dst+1
+        lda BUF+4
+        sta jj
+sp      ldy #0                  ; cases : largeur x hauteur
+        lda (src),y
+        tax
+        iny
+        lda #0
+w       clc
+        adc (src),y
+        dex
+        bne w
+        sta cnt
+        jsr cp8                 ; en-tête du sprite
+c       jsr cp8                 ; dessin
+        lda #8                  ; silhouette : sautée
+        jsr adds
+        dec cnt
+        bne c
+        dec jj
+        bne sp
+        sec
+        lda dst
+        sbc #<BUF
+        sta fsize
+        lda dst+1
+        sbc #>BUF
+        sta fsize+1
+        lda #1
+        sta genre
+        sta BUF+5
+        sta modif
+        lda #8
+        sta cs
+        ldx #0                  ; ni annulation ni presse-papiers : les cases
+        stx undok               ;   n'ont plus la même taille
+        stx clipk
+        stx mink
+        txa
+f       sta mflag,x
+        inx
+        bne f
+        lda cur
+        jmp sel
+cp8     ldy #7                  ; 8 octets, src et dst avancent
+cp      lda (src),y
+        sta (dst),y
+        dey
+        bpl cp
+        clc
+        lda dst
+        adc #8
+        sta dst
+        bcc cp1
+        inc dst+1
+cp1     lda #8
+adds    clc
+        adc src
+        sta src
+        bcc ad1
+        inc src+1
+ad1     rts
+.)
+
 ; ask_yn2 : question A/Y ; S -> A = 0, T -> A = 1, C=0 ; autre : C=1
 ask_yn2
 .(
@@ -4134,19 +4239,15 @@ c       lda fcb_new,x
         sta hasname
         jsr load_file
         bcc ok
-        pha                     ; échec : fichier neuf, même nom
+        cmp #1                  ; échec : fichier neuf, même nom
+        beq nf
         lda #0
         jsr new_file
-        pla
-        cmp #1
-        beq nf
         lda #<m_bad2
         ldy #>m_bad2
         jsr set_msg
         jmp ok
-nf      lda #<m_new
-        ldy #>m_new
-        jsr set_msg
+nf      jmp new_ask
 ok      lda #0
         jmp sel
 bad     lda #<m_badfn
@@ -4670,6 +4771,7 @@ c_9f    .byt $9F,0
 c_a0    .byt $A0,0
 c_a1    .byt $A1,0
 c_a2    .byt $A2,0
+c_a3    .byt $A3,0
 
 gq_get   .byt G_GETMODE,0,0,0,0,0
 gq_text  .byt G_MODE,0,0,0,0,0

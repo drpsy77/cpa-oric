@@ -282,6 +282,18 @@ def scenarios():
     # CTRL-S ; « Enreg. sous » par le menu Fichier (FUNCT, 4 fois bas)
     spr = open(os.path.join(RACINE, "files/heros.spr"), "rb").read()
     autre_spr = spr[:-16] + bytes(16)
+    tuiles = "\x05\x04\x04\x04\x04\x04\n|"            # Fichier, En tuiles...
+    def neuf(g):
+        """fichier neuf (0 : sprites, 1 : tuiles), un point posé au coin"""
+        d = b"SPR\1\1" + bytes((g, 0, 0)) + (b"\1\1\0\0CAR1" if g else b"\2\2\0\0SP01") + b" " + bytes(7)
+        return (d + (b"" if g else b" ")).ljust(128, b"\0")
+    def en_tuiles(b):
+        d, p = b[:5] + b"\1" + b[6:8], 8
+        for _ in range(b[4]):
+            n = b[p] * b[p + 1]
+            d += b[p:p + 8] + b"".join(b[p + 8 + 16 * k:p + 16 + 16 * k] for k in range(n))
+            p += 8 + 16 * n
+        return d + bytes(-len(d) % 128)
     es = "EDSPRITE HEROS\n| \x1cs|"
     esous = "EDSPRITE HEROS\n|\x05\x04\x04\x04\x04\n%s\n|"
     L += [
@@ -306,6 +318,18 @@ def scenarios():
           [("HEROS.SPR", spr, False), ("AUTRE.SPR", autre_spr, False)],
           esous % "AUTRE" + "O|", "AUTRE.SPR", "nouveau", "enregistre",
           nouveau=spr + bytes(-len(spr) % 128)),
+        S("EDSPRITE nom nouveau, sprites", "EDSPRITE", [], "EDSPRITE NEUF\n|S| \x1cs|",
+          "NEUF.SPR", "nouveau", "enregistre", nouveau=neuf(0)),
+        S("EDSPRITE nom nouveau, tuiles", "EDSPRITE", [], "EDSPRITE NEUF\n|T| \x1cs|",
+          "NEUF.SPR", "nouveau", "enregistre", nouveau=neuf(1)),
+        S("EDSPRITE ouvrir un nom nouveau, tuiles", "EDSPRITE", [("HEROS.SPR", spr, False)],
+          "EDSPRITE HEROS\n|\x1coNEUF\n|T| \x1cs|",
+          "NEUF.SPR", "nouveau", "enregistre", nouveau=neuf(1)),
+        S("EDSPRITE en tuiles", "EDSPRITE", [("HEROS.SPR", spr, False)],
+          "EDSPRITE HEROS\n|" + tuiles + "O|\x1cs|", "HEROS.SPR", "nouveau", "enregistre",
+          nouveau=en_tuiles(spr)),
+        S("EDSPRITE en tuiles, N", "EDSPRITE", [("HEROS.SPR", spr, False)],
+          "EDSPRITE HEROS\n|" + tuiles + "N|", "HEROS.SPR", "ancien", interdit="deja"),
         S("EDSPRITE RESET", "EDSPRITE", [("HEROS.SPR", spr, False)], es, "HEROS.SPR",
           "reset", ref="EDSPRITE normal"),
     ]
